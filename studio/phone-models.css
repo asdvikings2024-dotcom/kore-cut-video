@@ -36,3 +36,36 @@
 @media(prefers-reduced-motion:reduce){#koreMixDialog .picker-empty-import{animation:none}}
 #koreMixDialog .kt-pick{width:100%;min-height:56px;border-radius:18px;font:700 17px inherit;animation:ktPulse 2s ease-in-out infinite}
 #koreMixDialog .kt-pick[hidden]{display:none}
+
+/* ===== Scelta media modello — stile CapCut (telefono) ===== */
+@media(max-width:759px){
+#koreMixDialog.kt-cc{padding:0!important}
+#koreMixDialog.kt-cc .kore-caption-panel{display:flex!important;flex-direction:column!important;height:100dvh!important;max-height:100dvh!important;width:100%!important;padding:0!important;border-radius:0!important;gap:0!important;overflow:hidden!important}
+#koreMixDialog.kt-cc .kore-procedure-close,#koreMixDialog.kt-cc>.kore-caption-panel>h3,#koreMixDialog.kt-cc .scene-summary,#koreMixDialog.kt-cc .scene-instructions,#koreMixDialog.kt-cc .scene-filter-row,#koreMixDialog.kt-cc>.kore-caption-panel>h4,#koreMixDialog.kt-cc .scene-library-disclosure>summary,#koreMixDialog.kt-cc .scene-draft-status,#koreMixDialog.kt-cc .kore-model-sound>small,#koreMixDialog.kt-cc .model-personal-audio,#koreMixDialog.kt-cc .picker-count span{display:none!important}
+#koreMixDialog.kt-cc .picker-head{flex:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 6px!important}
+#koreMixDialog.kt-cc .picker-add{flex:0 0 auto;align-self:center;margin:4px 0 6px!important;min-height:38px!important;padding:6px 22px!important;font-weight:700}
+#koreMixDialog.kt-cc .phone-picker-tabs{flex:0 0 auto}
+#koreMixDialog.kt-cc .scene-library-disclosure{flex:1 1 auto!important;min-height:0;display:flex!important;flex-direction:column;margin:0!important;padding:0!important;border:0!important}
+#koreMixDialog.kt-cc #sceneLibrary{flex:1 1 auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:min-content;gap:2px!important;max-height:none!important;min-height:0!important;height:auto!important;overflow-y:auto!important;margin:0!important;padding:0!important;align-content:start}
+#koreMixDialog.kt-cc.kore-media-flow .scene-media{aspect-ratio:1/1!important;height:auto!important;min-height:0!important;max-height:none!important;border:0!important;border-radius:0!important;background:#222!important}
+#koreMixDialog.kt-cc .scene-media :is(img,video){width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important}
+#koreMixDialog.kt-cc .scene-media:after{display:none!important}
+#koreMixDialog.kt-cc.kore-media-flow .scene-media.media-picked{box-shadow:inset 0 0 0 3px #ff3d9a!important}
+#koreMixDialog.kt-cc.kore-media-flow .scene-media.media-picked :is(img,video){opacity:.62}
+#koreMixDialog.kt-cc.kore-media-flow .picker-check{right:6px!important;top:6px!important;min-width:26px!important;height:26px!important;border:2px solid #fff!important;background:#0006;font:700 12px inherit;opacity:1!important}
+#koreMixDialog.kt-cc.kore-media-flow .media-picked .picker-check{background:#ff2f8f!important;border-color:#fff!important}
+#koreMixDialog.kt-cc .picker-kind{position:absolute;left:5px;bottom:4px;font-size:11px;color:#fff;text-shadow:0 1px 4px #000}
+#koreMixDialog.kt-cc.kore-media-flow .picker-bottom{flex:0 0 auto!important;max-height:none!important;overflow:visible!important;padding:8px 12px calc(10px + env(safe-area-inset-bottom))!important;border-radius:18px 18px 0 0!important;display:flex;flex-direction:column;gap:6px}
+#koreMixDialog.kt-cc .picker-count{margin:0!important}
+#koreMixDialog.kt-cc .picker-count strong{font-size:13px}
+#koreMixDialog.kt-cc #sceneSlots{display:flex!important;flex-flow:row nowrap!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;padding:2px 0 4px!important;scroll-snap-type:none!important}
+#koreMixDialog.kt-cc .scene-slot{flex:0 0 52px!important;width:52px!important;min-height:0!important;height:64px!important;padding:0!important;border-radius:9px!important;display:block!important;background:#ffffff10!important}
+#koreMixDialog.kt-cc .scene-slot>button:first-child{width:100%!important;height:100%!important;min-height:0!important;padding:0!important;border-radius:9px!important;display:block!important}
+#koreMixDialog.kt-cc .scene-slot .scene-duration,#koreMixDialog.kt-cc .scene-slot .scene-filename{display:none!important}
+#koreMixDialog.kt-cc .scene-number{position:absolute;left:3px;top:3px;font-size:10px;padding:1px 5px}
+#koreMixDialog.kt-cc .scene-plus{position:absolute;inset:0;margin:auto;width:24px;height:24px;font-size:18px;box-shadow:none}
+#koreMixDialog.kt-cc details:not(.scene-library-disclosure){display:none}
+#koreMixDialog.kt-cc .kore-model-sound{padding:0!important;background:transparent!important}
+#koreMixDialog.kt-cc .kt-next,#koreMixDialog.kt-cc .kt-pick{width:100%;min-height:52px;border-radius:16px;font:700 17px inherit}
+}
+#koreMixDialog.kt-cc .scene-plus:empty{display:none!important}

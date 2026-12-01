@@ -24,6 +24,16 @@ let pass=0,fail=0;const check=(name,ok,extra='')=>{ok?pass++:fail++;console.log(
  check('modelli: tocco sul modello apre l\'anteprima',await ev(()=>!document.body.classList.contains('kgrid')&&!!document.querySelector('.model-feed-card')));
  await ev(()=>document.querySelector('.kt-gridbtn').click());await wait(500);
  check('modelli: tasto Tutti torna alla griglia',await ev(()=>document.body.classList.contains('kgrid')));
+ // Scelta media del modello (stile CapCut)
+ await ev(()=>document.querySelectorAll('.kt-tile')[2].click());await wait(1200);
+ await ev(()=>document.querySelector('.model-feed-card .primary').click());await wait(2000);
+ const fx=path.join(__dirname,'fixtures/');
+ await p.setInputFiles('#sceneImport',[fx+'photo.jpg',fx+'photo.jpg',fx+'clip.webm']);await wait(3500);
+ check('picker: 3 contenuti selezionati e numerati',await ev(()=>document.querySelectorAll('.scene-media.media-picked').length===3&&document.querySelector('.picker-check').textContent==='1'));
+ await ev(()=>document.querySelectorAll('.scene-media')[1].click());await wait(300);
+ check('picker: secondo tocco deseleziona',await ev(()=>document.querySelectorAll('.scene-media.media-picked').length===2));
+ await ev(()=>document.querySelector('.kt-next').click());await wait(1500);
+ check('picker: Avanti completa tutte le scene',await ev(()=>{const d=document.getElementById('koreMixDialog');return !d||d.classList.contains('hidden')||d.querySelectorAll('.scene-slot').length===0||[...d.querySelectorAll('.scene-slot')].every(s=>s.querySelector('.scene-assigned-thumb'))}));
  await p.goto(base+'?t='+Date.now());await wait(2500);
  // Editor + video
  await ev(()=>document.getElementById('mobileStartEditor').click());await wait(800);

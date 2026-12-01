@@ -42,13 +42,45 @@ if(home&&strip&&select){
  setTimeout(sync,600);if(!home.classList.contains('hidden'))setGrid(true);
 }
 
-// Scelta media del modello: se la libreria è vuota, un tocco su una scena apre subito la galleria.
+// Scelta media del modello in stile CapCut: griglia grande, selezione multipla numerata, Avanti che completa le scene.
 new MutationObserver(()=>{
- const d=document.getElementById('koreMixDialog');if(!d||d.dataset.ktReady)return;d.dataset.ktReady='1';
+ const d=document.getElementById('koreMixDialog');if(!d||d.dataset.ktReady)return;d.dataset.ktReady='1';d.classList.add('kt-cc');
  const create=d.querySelector('#sceneCreate');
- if(create){const pick=document.createElement('button');pick.type='button';pick.className='primary kt-pick';pick.textContent='＋ Scegli foto e video';pick.onclick=()=>d.querySelector('#sceneImport')?.click();create.before(pick);
-  const upd=()=>{const empty=!d.querySelector('.scene-media');pick.hidden=!empty;create.hidden=empty};upd();new MutationObserver(upd).observe(d,{childList:true,subtree:true})}
+ const det=()=>d.querySelector('.scene-library-disclosure');
+ const slotsFilled=()=>[...d.querySelectorAll('.scene-slot')].filter(s=>s.querySelector('.scene-assigned-thumb'));
+ const next=document.createElement('button');next.type='button';next.className='primary kt-next';
+ const pick=document.createElement('button');pick.type='button';pick.className='primary kt-pick';pick.textContent='＋ Scegli foto e video';pick.onclick=()=>d.querySelector('#sceneImport')?.click();
+ if(create){create.before(pick,next)}
+ const upd=()=>{
+  const dt=det();if(dt&&!dt.open)dt.open=true;
+  const empty=!d.querySelector('.scene-media'),total=d.querySelectorAll('.scene-slot').length,filled=slotsFilled().length,chosen=d.querySelectorAll('.scene-media.media-picked').length;
+  pick.hidden=!empty;next.hidden=empty;if(create)create.hidden=true;
+  next.disabled=!chosen&&!filled;
+  const t=filled>=total&&total?'Avanti →':'Avanti · '+filled+'/'+total+(chosen?' · completa':'');if(next.textContent!==t)next.textContent=t;
+ };
+ upd();new MutationObserver(upd).observe(d,{childList:true,subtree:true});
+ const wait=()=>new Promise(r=>setTimeout(r,0));
+ // Avanti: riempie le scene vuote ripetendo in ordine i contenuti scelti, poi crea.
+ next.onclick=async()=>{
+  const total=d.querySelectorAll('.scene-slot').length;let guard=total*3;d.dataset.ktFill='1';
+  while(slotsFilled().length<total&&guard-->0){
+   const chosen=[...d.querySelectorAll('.scene-media.media-picked')];if(!chosen.length)break;
+   const n=slotsFilled().length;chosen[n%chosen.length].click();await wait();
+   if(slotsFilled().length===n){ // contenuto non adatto (video troppo corto): prova col successivo
+    const alt=chosen[(n+1)%chosen.length];if(alt!==chosen[n%chosen.length]){alt.click();await wait()}
+    if(slotsFilled().length===n)break}
+  }
+  delete d.dataset.ktFill;if(create&&!create.disabled)create.click();
+ };
  d.addEventListener('click',e=>{
+  const media=e.target.closest('.scene-media');
+  if(media){ // tocco su contenuto già scelto = deselezione (rimuove l'ultimo uso)
+   if(d.dataset.ktFill||!media.classList.contains('media-picked'))return;
+   const nums=(media.querySelector('.picker-check')?.textContent||'').split(',').map(Number).filter(Boolean);
+   if(!nums.length)return;e.stopPropagation();e.preventDefault();
+   const slot=d.querySelectorAll('.scene-slot')[nums[nums.length-1]-1];slot?.querySelector('button')?.click();
+   const rm=[...d.querySelectorAll('button')].find(b=>/^Rimuovi contenuto/.test(b.textContent));rm?.click();
+   return}
   const slot=e.target.closest('.scene-slot');if(!slot)return;
   if(d.querySelector('.scene-media'))return;
   const input=d.querySelector('#sceneImport');if(input&&!input.disabled){e.stopPropagation();input.click()}
