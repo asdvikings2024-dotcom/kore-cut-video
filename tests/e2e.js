@@ -32,6 +32,10 @@ let pass=0,fail=0;const check=(name,ok,extra='')=>{ok?pass++:fail++;console.log(
  check('picker: 3 contenuti selezionati e numerati',await ev(()=>document.querySelectorAll('.scene-media.media-picked').length===3&&document.querySelector('.picker-check').textContent==='1'));
  await ev(()=>document.querySelectorAll('.scene-media')[1].click());await wait(300);
  check('picker: secondo tocco deseleziona',await ev(()=>document.querySelectorAll('.scene-media.media-picked').length===2));
+ await ev(()=>document.querySelectorAll('.scene-slot')[2].querySelector('button').click());await wait(900);
+ check('picker: tocco scena video apre scelta punto di inizio',await ev(()=>!!document.querySelector('.kt-trim input[type=range]')));
+ await ev(()=>{const r=document.querySelector('.kt-trim input[type=range]');r.value=r.max;r.dispatchEvent(new Event('input'));document.querySelector('.kt-ok').click()});await wait(500);
+ check('picker: punto di inizio salvato',await ev(()=>!document.querySelector('.kt-trim')&&Number([...document.querySelectorAll('label')].find(l=>/Secondo iniziale/.test(l.textContent))?.querySelector('input')?.value)>0));
  await ev(()=>document.querySelector('.kt-next').click());await wait(1500);
  check('picker: Avanti completa tutte le scene',await ev(()=>{const d=document.getElementById('koreMixDialog');return !d||d.classList.contains('hidden')||d.querySelectorAll('.scene-slot').length===0||[...d.querySelectorAll('.scene-slot')].every(s=>s.querySelector('.scene-assigned-thumb'))}));
  await p.goto(base+'?t='+Date.now());await wait(2500);

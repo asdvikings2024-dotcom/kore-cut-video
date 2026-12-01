@@ -55,3 +55,11 @@ html[data-kore-theme=aurea-light] body select.kore-theme-select[data-kore-theme]
 .mobile-start-content{padding-bottom:110px!important}
 html[data-kore-theme=aurea-light] body #resumeSceneDraft.projects-home-card,html[data-kore-theme=aurea-light] body #mobileStart button.projects-home-card{background:linear-gradient(120deg,#b00af518,#ffffffb8)!important;color:#1b1020!important;border-color:#1b102026!important}
 html[data-kore-theme=aurea-light] .projects-home-card *{color:inherit}
+
+/* Editor telefono: timeline sempre leggibile (non sopra il video) e niente testo sovrapposto in alto.
+   Senza @media: il compilatore Aurea salta solo le regole con data-kore-theme al primo livello. */
+body.kore-cap header .pill{display:none!important}
+html[data-kore-theme=aurea-light] body.kore-cap:not(.mobile-home-open) .bottom>#koreCap:not([hidden]){background:#f6f1f6!important;color:#1b1520!important;box-shadow:0 -1px 0 #1b152018}
+html[data-kore-theme=aurea-light] body.kore-cap #koreCap .kc-clock,html[data-kore-theme=aurea-light] body.kore-cap #koreCap .kc-tick{color:#1b1520!important;text-shadow:none!important}
+html[data-kore-theme=aurea-dark] body.kore-cap:not(.mobile-home-open) .bottom>#koreCap:not([hidden]){background:#0e0b12!important}
+body.kore-cap #mobilePreviewBadge{display:none!important}

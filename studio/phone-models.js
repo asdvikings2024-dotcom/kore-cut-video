@@ -78,11 +78,33 @@ new MutationObserver(()=>{
    if(d.dataset.ktFill||!media.classList.contains('media-picked'))return;
    const nums=(media.querySelector('.picker-check')?.textContent||'').split(',').map(Number).filter(Boolean);
    if(!nums.length)return;e.stopPropagation();e.preventDefault();
-   const slot=d.querySelectorAll('.scene-slot')[nums[nums.length-1]-1];slot?.querySelector('button')?.click();
-   const rm=[...d.querySelectorAll('button')].find(b=>/^Rimuovi contenuto/.test(b.textContent));rm?.click();
+   d.dataset.ktFill='1';const slot=d.querySelectorAll('.scene-slot')[nums[nums.length-1]-1];slot?.querySelector('button')?.click();
+   const rm=[...d.querySelectorAll('button')].find(b=>/^Rimuovi contenuto/.test(b.textContent));rm?.click();delete d.dataset.ktFill;
    return}
   const slot=e.target.closest('.scene-slot');if(!slot)return;
-  if(d.querySelector('.scene-media'))return;
+  if(d.querySelector('.scene-media')){if(!d.dataset.ktFill&&slot.querySelector('video.scene-assigned-thumb')){const k=[...d.querySelectorAll('.scene-slot')].indexOf(slot);setTimeout(()=>trimSheet(d,k),30)};return}
   const input=d.querySelector('#sceneImport');if(input&&!input.disabled){e.stopPropagation();input.click()}
  },true);
 }).observe(document.body,{childList:true});
+
+// Punto di inizio del video in una scena: anteprima del fotogramma e cursore.
+function trimSheet(d,idx){
+ const slot=d.querySelectorAll('.scene-slot')[idx];if(!slot)return;const src=slot.querySelector('video.scene-assigned-thumb')?.src;if(idx<0||!src)return;
+ d.querySelector('.kt-trim')?.remove();
+ const secs=parseFloat((slot.querySelector('.scene-duration')?.textContent||'1').replace(',','.'))||1;
+ const inp=[...d.querySelectorAll('label')].find(l=>/Secondo iniziale video/.test(l.textContent))?.querySelector('input');
+ const sh=document.createElement('div');sh.className='kt-trim';
+ sh.innerHTML='<div class="kt-trim-box"><div class="kt-trim-top"><strong>Scena '+(idx+1)+'</strong><span class="kt-trim-info"></span></div><video playsinline muted preload="auto"></video><input type="range" min="0" max="1" step="0.01" value="0" aria-label="Punto di inizio"><p>Scorri per scegliere da dove parte questa scena.</p><div class="kt-trim-act"><button type="button" class="kt-rep">Cambia video</button><button type="button" class="kt-del">Rimuovi</button><button type="button" class="primary kt-ok">Fatto</button></div></div>';
+ const v=sh.querySelector('video'),r=sh.querySelector('input'),info=sh.querySelector('.kt-trim-info');
+ const fmt=t=>t.toFixed(2).replace('.',',')+' s';
+ const show=()=>{info.textContent='Inizio '+fmt(+r.value)+' · dura '+fmt(secs)};
+ v.src=src.split('#')[0];
+ v.addEventListener('loadedmetadata',()=>{const max=Math.max(0,(v.duration||0)-secs);r.max=String(max);r.value=String(Math.min(max,Number(inp?.value)||0));v.currentTime=+r.value;show()},{once:true});
+ r.oninput=()=>{v.currentTime=+r.value;show()};
+ const close=()=>sh.remove();
+ sh.querySelector('.kt-ok').onclick=()=>{if(inp){inp.value=r.value;inp.dispatchEvent(new Event('change'))}close()};
+ sh.querySelector('.kt-rep').onclick=()=>{close();[...d.querySelectorAll('button')].find(b=>/Sostituisci dalla galleria/.test(b.textContent))?.click()};
+ sh.querySelector('.kt-del').onclick=()=>{close();[...d.querySelectorAll('button')].find(b=>/^Rimuovi contenuto/.test(b.textContent))?.click()};
+ sh.addEventListener('click',e=>{if(e.target===sh)close()});
+ d.querySelector('.kore-caption-panel').append(sh);show();
+}
