@@ -12,10 +12,18 @@ let pass=0,fail=0;const check=(name,ok,extra='')=>{ok?pass++:fail++;console.log(
  check('la pagina si carica senza errori',errors.length===0,errors.join('|'));
  check('home visibile',await ev(()=>!!document.getElementById('mobileStartModels')));
  // Modelli
- await ev(()=>document.getElementById('mobileStartModels').click());await wait(1200);
- await ev(()=>{const s=[...document.querySelectorAll('select')].find(x=>[...x.options].some(o=>o.value==='wow'));s.value='wow';s.dispatchEvent(new Event('change',{bubbles:true}))});await wait(600);
- const wow=await ev(()=>{const m=document.body.innerText.match(/\d+ \/ (\d+)/g)||[];return Number((m.pop()||'0').split('/')[1])});
+ await ev(()=>document.getElementById('mobileStartModels').click());await wait(1500);
+ await ev(()=>document.querySelector('.kt-chips button[data-v=wow]')?.click());await wait(1000);
+ const wow=await ev(()=>document.querySelectorAll('.kt-tile').length);
  check('almeno 50 modelli WOW',wow>=50,String(wow));
+ await p.goto(base+'?t='+Date.now());await wait(2500);
+ // Modelli a griglia (stile CapCut)
+ await ev(()=>document.getElementById('mobileStartModels').click());await wait(2000);
+ check('modelli: griglia con categorie',(await ev(()=>document.querySelectorAll('.kt-tile').length))>=50&&(await ev(()=>document.querySelectorAll('.kt-chips button').length))>=5);
+ await ev(()=>document.querySelectorAll('.kt-tile')[2].click());await wait(1500);
+ check('modelli: tocco sul modello apre l\'anteprima',await ev(()=>!document.body.classList.contains('kgrid')&&!!document.querySelector('.model-feed-card')));
+ await ev(()=>document.querySelector('.kt-gridbtn').click());await wait(500);
+ check('modelli: tasto Tutti torna alla griglia',await ev(()=>document.body.classList.contains('kgrid')));
  await p.goto(base+'?t='+Date.now());await wait(2500);
  // Editor + video
  await ev(()=>document.getElementById('mobileStartEditor').click());await wait(800);
@@ -33,6 +41,7 @@ let pass=0,fail=0;const check=(name,ok,extra='')=>{ok?pass++:fail++;console.log(
  await ev(()=>document.querySelector('.kfx button')?.click());
  // Musica
  await ev(()=>[...document.querySelectorAll('#koreRail button')].find(x=>x.textContent.includes('Audio')).click());await wait(500);
+ check('almeno 20 basi musicali con categorie',(await ev(()=>document.querySelectorAll('.kfx-song').length))>=20&&(await ev(()=>document.querySelectorAll('.kfx-cats button').length))>=4);
  await ev(()=>document.querySelectorAll('.kfx-add')[3].click());await wait(2500);
  r=await rows();check('musica KORE aggiunta',r.some(x=>x.some(c=>c.k==='audio')));
  // Taglia a tempo

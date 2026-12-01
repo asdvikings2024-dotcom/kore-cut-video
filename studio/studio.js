@@ -343,7 +343,7 @@ async function createKoreSoundMedia(id,seconds){
 
 window.koreFxTools={filters:effectFilters,thumb(w=132){try{const h=Math.round(w*canvas.height/canvas.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),v=document.querySelector('#nativePreview video')||document.getElementById('nativePreview');let ok=false;if(v&&v.videoWidth&&v.readyState>=2){try{x.drawImage(v,0,0,w,h);ok=true}catch(e){}}if(!ok)x.drawImage(canvas,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let sum=0;for(let i=0;i<d.length;i+=40)sum+=d[i]+d[i+1]+d[i+2];if(sum<30)return null;return c.toDataURL('image/jpeg',.7)}catch(e){return null}}};
 window.koreMusicApi={
- list:()=>KORE_SOUNDS.filter(x=>x.v2).map(x=>({id:x.id,name:x.name.split(' · ')[0],mood:x.name.split(' · ').slice(1).join(' · ')})),
+ list:()=>KORE_SOUNDS.filter(x=>x.v2).map(x=>({id:x.id,name:x.name.split(' · ')[0],mood:x.name.split(' · ').slice(1).join(' · '),cat:window.koreMusic?.info?.(x.id)?.cat||'Altro',bpm:window.koreMusic?.info?.(x.id)?.bpm||0})),
  async preview(id,button){await listenKoreSound(id,button)},
  stop(){stopKoreSound()},
  async add(id){if(exporting)return false;const from=time,len=Math.max(8,Math.min(120,Math.ceil(Math.max(endTime()-from,10))));const m=await createKoreSoundMedia(id,len);mutate(()=>{const c={id:uid(),kind:'audio',media:m.id,track:ensureAudioTrack(),start:from,in:0,out:Math.min(len,m.el.duration||len),speed:1,volume:.7,opacity:1,audioFadeIn:.05,audioFadeOut:.4,koreOriginal:true};project.clips.push(c);selected=c.id});return true}

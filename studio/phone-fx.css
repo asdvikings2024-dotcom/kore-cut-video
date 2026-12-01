@@ -51,3 +51,8 @@ body.kfx-open #koreRail{display:none!important}
 .kfx-th[data-fx=fxHolo]::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#00fff555,#a56eff55)}
 @media(prefers-reduced-motion:reduce){.kfx-th{animation:none!important}}
 .kfx-th{flex:0 0 auto;width:100%}.kfx-grid{grid-auto-rows:max-content;align-content:start}.kfx-grid .kfx-c{flex:none}
+.kfx-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.kfx-cats::-webkit-scrollbar{display:none}
+.kfx-cats button{flex:0 0 auto;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #ffffff2b;background:#ffffff10;color:inherit;font:650 13px inherit}
+.kfx-cats button[aria-pressed=true]{background:linear-gradient(135deg,#ff2d92,#8a5cff);border-color:transparent;color:#fff}
+.kfx-music{overflow-y:auto!important;max-height:82vh!important}.kfx-music .kfx-h{position:sticky;top:0;z-index:2}.kfx-music-list{max-height:none!important;overflow:visible!important}
+.kfx-music>*{flex-shrink:0}.kfx-cats{min-height:44px}
