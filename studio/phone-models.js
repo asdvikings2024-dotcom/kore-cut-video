@@ -11,7 +11,7 @@ if(home&&strip&&select){
  home.querySelector('.mobile-home-head')?.append(gridBtn);
 
  const setGrid=on=>{document.body.classList.toggle('kgrid',on);if(on)list.scrollTop=list.scrollTop};
- gridBtn.onclick=()=>{const h=strip.clientHeight||1,i=Math.round(strip.scrollTop/h);setGrid(true);requestAnimationFrame(()=>{const t=list.children[i];t?.scrollIntoView({block:'center'})})};
+ gridBtn.onclick=()=>{const i=window.koreModels?.index?.()||0;setGrid(true);requestAnimationFrame(()=>{const t=list.children[i];t?.scrollIntoView({block:'center'})})};
 
  function buildChips(){
   chips.replaceChildren();
@@ -20,21 +20,20 @@ if(home&&strip&&select){
  }
  let lastSig='';
  function buildGrid(){
-  const cards=[...strip.querySelectorAll('.model-feed-card')];const sig=cards.map(c=>c.getAttribute('aria-label')).join('|');if(sig===lastSig)return;lastSig=sig;
-  list.replaceChildren();count.textContent=cards.length?cards.length+' modelli':'Nessun modello trovato';
-  cards.forEach((c,i)=>{
-   const name=c.querySelector('h2')?.textContent||'Modello',det=c.querySelector('small')?.textContent||'',isNew=/🔥|WOW/i.test(name);
-   const t=document.createElement('button');t.type='button';t.className='kt-tile';t.dataset.i=i;t.setAttribute('aria-label','Apri anteprima '+name);
-   const img=document.createElement('span');img.className='kt-img';img.style.backgroundImage=c.style.backgroundImage;img.style.animationDelay=(-(i%7)*.8)+'s';
-   const badge=document.createElement('span');badge.className='kt-badge';badge.textContent=isNew?'🔥 WOW':'';if(!isNew)badge.hidden=true;
+  const data=window.koreModels?.meta?.()||[];const sig=data.map(d=>d.name).join('|');if(sig===lastSig)return;lastSig=sig;
+  const frag=document.createDocumentFragment();count.textContent=data.length?data.length+' modelli':'Nessun modello trovato';
+  data.forEach((d,i)=>{
+   const t=document.createElement('button');t.type='button';t.className='kt-tile';t.dataset.i=i;t.setAttribute('aria-label','Apri anteprima '+d.name);
+   const img=document.createElement('span');img.className='kt-img';img.style.backgroundImage='url(./demo-'+d.subject+'.jpg)';let h=0;for(const ch of d.name)h=(h*31+ch.charCodeAt(0))>>>0;img.style.filter='hue-rotate('+((h%11)*32-160)+'deg) saturate(1.1)';
+   const badge=document.createElement('span');badge.className='kt-badge';badge.textContent='🔥 WOW';if(!d.wow)badge.hidden=true;
    const play=document.createElement('span');play.className='kt-play';play.textContent='▶';
-   const meta=document.createElement('span');meta.className='kt-meta';const b=document.createElement('b');b.textContent=name;const sm=document.createElement('small');sm.textContent=det.replace(/ ?foto o video/,' clip');let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))>>>0;img.style.filter='hue-rotate('+((h%11)*32-160)+'deg) saturate(1.1)';meta.append(b,sm);
-   t.append(img,badge,play,meta);
-   t.onclick=()=>{setGrid(false);requestAnimationFrame(()=>{strip.scrollTo({top:i*strip.clientHeight,behavior:'instant'})})};
-   list.append(t);
+   const meta=document.createElement('span');meta.className='kt-meta';const b=document.createElement('b');b.textContent=d.name;const sm=document.createElement('small');sm.textContent=d.detail;meta.append(b,sm);
+   t.append(img,badge,play,meta);frag.append(t);
   });
+  list.replaceChildren(frag);
  }
- new MutationObserver(()=>buildGrid()).observe(strip,{childList:true});
+ list.addEventListener('click',e=>{const t=e.target.closest('.kt-tile');if(!t)return;window.koreModels?.openAt(Number(t.dataset.i))});
+ document.addEventListener('kore-models-changed',()=>{lastSig='';buildGrid()});
  const sync=()=>{buildChips();buildGrid()};
  select.addEventListener('change',()=>chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.v===select.value))));
  // all'apertura dei modelli parte sempre la griglia
@@ -42,3 +41,16 @@ if(home&&strip&&select){
  new MutationObserver(()=>{const hidden=home.classList.contains('hidden');if(wasHidden&&!hidden){setGrid(true);sync()}wasHidden=hidden}).observe(home,{attributes:true,attributeFilter:['class']});
  setTimeout(sync,600);if(!home.classList.contains('hidden'))setGrid(true);
 }
+
+// Scelta media del modello: se la libreria è vuota, un tocco su una scena apre subito la galleria.
+new MutationObserver(()=>{
+ const d=document.getElementById('koreMixDialog');if(!d||d.dataset.ktReady)return;d.dataset.ktReady='1';
+ const create=d.querySelector('#sceneCreate');
+ if(create){const pick=document.createElement('button');pick.type='button';pick.className='primary kt-pick';pick.textContent='＋ Scegli foto e video';pick.onclick=()=>d.querySelector('#sceneImport')?.click();create.before(pick);
+  const upd=()=>{const empty=!d.querySelector('.scene-media');pick.hidden=!empty;create.hidden=empty};upd();new MutationObserver(upd).observe(d,{childList:true,subtree:true})}
+ d.addEventListener('click',e=>{
+  const slot=e.target.closest('.scene-slot');if(!slot)return;
+  if(d.querySelector('.scene-media'))return;
+  const input=d.querySelector('#sceneImport');if(input&&!input.disabled){e.stopPropagation();input.click()}
+ },true);
+}).observe(document.body,{childList:true});
