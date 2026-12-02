@@ -1,0 +1,17 @@
+.k-empty-cta{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#fff;pointer-events:none}
+.k-empty-cta[hidden]{display:none}
+.k-empty-cta>*{pointer-events:auto}
+.k-empty-cta strong{font-size:22px;letter-spacing:.2px}
+.k-empty-cta small{opacity:.7;font-size:13px}
+.k-empty-plus{position:relative;width:120px;height:120px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#ff2f8f,#8a4dff);box-shadow:0 0 0 0 #ff2f8f88,0 10px 50px #ff2f8f66;animation:kEmptyPulse 2.4s ease-out infinite;transition:transform .2s}
+.k-empty-plus span{font-size:64px;line-height:1;font-weight:300}
+.k-empty-plus:hover{transform:scale(1.07)}
+.k-empty-plus:before{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid #ff6fb866;animation:kEmptySpin 8s linear infinite;border-top-color:transparent;border-left-color:transparent}
+@keyframes kEmptyPulse{0%{box-shadow:0 0 0 0 #ff2f8f88,0 10px 50px #ff2f8f66}70%{box-shadow:0 0 0 34px #ff2f8f00,0 10px 50px #ff2f8f66}100%{box-shadow:0 0 0 0 #ff2f8f00,0 10px 50px #ff2f8f66}}
+@keyframes kEmptySpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.k-empty-plus,.k-empty-plus:before{animation:none}}
+/* niente ripetizioni: un solo "Importa" nella libreria, il resto nascosto finché non serve */
+@media(min-width:760px){
+ body.k-empty #dockImport,body.k-empty .toolbar .audio-import-button,body.k-empty #showMedia,body.k-empty .desktop-audio-drop,body.k-empty #mediaLibrary .asset-hint,body.k-empty #projectMedia .asset-hint,body.k-empty .desktop-project-media h3,body.k-empty #status{display:none!important}
+ .toolbar .audio-import-button{display:none}
+}
