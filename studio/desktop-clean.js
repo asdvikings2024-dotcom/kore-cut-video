@@ -39,7 +39,8 @@
   sec('Testo e sottotitoli',['addCaptions','captionStyles','videoTranscribe','speechKaraoke','importSrt','exportSrt'].map(byId));
   sec('Aggiungi',['showTransitions','showTemplates','addtrack','addImageLayer','addTitleLayer','addVideoTrack'].map(byId));
   sec('Sulla clip selezionata',[...document.querySelectorAll('.editbar button')]);
-  sec('Progetto',[...[...document.querySelectorAll('#exportPanel button')].filter(b=>b.id!=='export'),byId('redo'),byId('new')]);
+  const wm={get textContent(){return 'Filigrana KORE: '+(window.koreWatermark?.on?'attiva':'spenta')},click(){const v=window.koreWatermark?.toggle();toast('Filigrana KORE '+(v?'attiva sul video esportato':'spenta'))}};
+  sec('Progetto',[wm,...[...document.querySelectorAll('#exportPanel button')].filter(b=>b.id!=='export'),byId('redo'),byId('new')]);
   sh.classList.add('on')};
  const items=[['play','▶','Riproduci',()=>byId('play')?.click()],['add','＋','Foto e video',()=>input.click()],['ov','◫','Sovrapponi',()=>window.koreOverlay?.open()],['split','✂','Dividi',()=>byId('split')?.click()],['txt','T','Testo',()=>byId('addText')?.click()],['aud','♫','Audio',()=>clickBtn(/Importa audio/)],['fx','✦','Effetti',()=>byId('showEffects')?.click()],['more','⋯','Altro',more],['undo','↶','Annulla',()=>byId('undo')?.click()],['lib','▣','Libreria',()=>{const on=document.body.classList.toggle('k-lib');document.querySelector('#kDock [data-k=lib]')?.classList.toggle('on',on)}],['prop','⚙','Proprietà',()=>{const on=document.body.classList.toggle('k-insp');document.querySelector('#kDock [data-k=prop]')?.classList.toggle('on',on)}],['fs','⛶','Schermo intero',toggleFs],['exp','↥','Esporta',()=>byId('export')?.click()]];
  const dock=document.createElement('nav');dock.id='kDock';dock.setAttribute('aria-label','Comandi rapidi');
