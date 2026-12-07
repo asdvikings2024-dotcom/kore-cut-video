@@ -43,3 +43,12 @@
 #phoneOverlayDialog .po-cropbar button{min-height:46px;border:1px solid #ffffff33;border-radius:12px;background:#ffffff14;color:#fff;font-weight:700;font-size:15px}
 #phoneOverlayDialog .po-cropbar button:last-child{background:#ff2d92;border-color:#ff87bd}
 #phoneOverlayDialog .po-modes[hidden],#phoneOverlayDialog .po-actions[hidden]{display:none!important}
+
+/* canvas sempre dentro il riquadro e centrato (prima restava tagliato in basso) */
+body #phoneOverlayDialog .po-stage{grid-template-columns:100%;grid-template-rows:100%;min-height:0}
+body #phoneOverlayDialog .po-stage canvas{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;margin:auto}
+/* tablet/desktop: finestra al centro dello schermo */
+@media (min-width:760px){
+ body #phoneOverlayDialog{margin:auto 0;left:50%;right:auto;transform:translateX(-50%);border-radius:22px;max-width:620px;max-height:90dvh}
+ body #phoneOverlayDialog .po-stage{height:min(40dvh,360px)}
+}
