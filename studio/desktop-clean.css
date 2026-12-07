@@ -79,3 +79,13 @@
 .k-empty-cta.loading .k-empty-plus{animation:none;opacity:.75}
 .k-empty-cta.loading .k-empty-plus span{display:inline-block;animation:kEmptySpin 1.2s linear infinite}
 @media(min-width:760px){#koreImportFeedback{bottom:auto!important;top:70px!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:min(560px,92vw);box-sizing:border-box}}
+/* Pannello Proprietà: cassetto a destra con altezza esplicita (prima si allungava fuori schermo) */
+@media(min-width:760px){
+ body.k-dock.k-insp #inspector{position:fixed!important;top:calc(env(safe-area-inset-top) + 64px)!important;right:8px!important;left:auto!important;bottom:auto!important;width:min(380px,92vw)!important;height:calc(100dvh - 64px - env(safe-area-inset-top) - 112px)!important;max-height:calc(100dvh - 64px - env(safe-area-inset-top) - 112px)!important;min-height:0!important;overflow-y:auto!important;z-index:55;border-radius:20px;-webkit-overflow-scrolling:touch}
+ body.k-dock.k-app.k-insp #inspector{top:calc(env(safe-area-inset-top) + 12px)!important;height:calc(100dvh - 12px - env(safe-area-inset-top) - 112px)!important;max-height:calc(100dvh - 12px - env(safe-area-inset-top) - 112px)!important}
+}
+
+/* Proprietà: cassetto solo sopra l'anteprima, così barra comandi e timeline restano usabili */
+@media(min-width:760px){
+ body.k-dock.k-insp #inspector,body.k-dock.k-app.k-insp #inspector{top:var(--kst-top,70px)!important;height:var(--kst-h,300px)!important;max-height:var(--kst-h,300px)!important;background:#1b1228!important;background-image:none!important;border:1px solid #ff4fa044}
+}

@@ -51,4 +51,7 @@
  const lay=document.querySelector('main.layout'),bot=lay&&lay.querySelector('.bottom');if(lay&&bot)lay.insertBefore(dock,bot);else document.body.append(dock);
  const dockOn=()=>{const on=wide()&&!document.body.classList.contains('mobile-home-open');document.body.classList.toggle('k-dock',on)};
  new MutationObserver(dockOn).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',dockOn);dockOn();
+ const fitInsp=()=>{const st=document.querySelector('main.layout>.stage');if(!st)return;const r=st.getBoundingClientRect();document.body.style.setProperty('--kst-top',Math.round(r.top+8)+'px');document.body.style.setProperty('--kst-h',Math.max(180,Math.round(r.height-16))+'px')};
+ fitInsp();addEventListener('resize',fitInsp);if(window.ResizeObserver){const st=document.querySelector('main.layout>.stage');if(st)new ResizeObserver(fitInsp).observe(st)}
+ new MutationObserver(fitInsp).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();
