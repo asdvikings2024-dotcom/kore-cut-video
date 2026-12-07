@@ -111,3 +111,12 @@ body.k-dock .desktop-audio-drop{display:none!important}
 #transitionSide button[aria-pressed="true"]{background:#ff2d92;border-color:#ff87bd}
 .trn-dur{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font-size:13px}
 .trn-dur input{width:100%;min-height:34px}
+
+/* anteprima grande: timeline compatta; con pannelli aperti o tasto Anteprima la timeline si nasconde */
+body.k-dock #timeline{max-height:150px;overflow-y:auto}
+body.k-dock.k-focus .tracktop,body.k-dock.k-focus #timeline{display:none!important}
+#koreExportDialog .big-save{width:100%;min-height:64px;font-size:20px;font-weight:800;border-radius:18px;background:linear-gradient(135deg,#ff2d92,#a56eff);color:#fff;border:0;margin-bottom:8px}
+body.k-dock.k-focus .bottom{grid-template-rows:none!important;grid-auto-rows:auto!important;min-height:0!important}
+body.k-dock #kDock{gap:4px;justify-content:center}
+body.k-dock #kDock button{flex:1 1 0;min-width:0;max-width:92px;padding:6px 2px}
+body.k-dock #kDock button small{font-size:10.5px}
