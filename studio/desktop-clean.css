@@ -103,3 +103,11 @@ body.k-dock #koreTouchEditor{position:fixed!important;top:var(--kst-top,70px)!im
 body.k-dock.k-insp #koreTouchEditor{display:none!important}
 body.k-dock #koreTouchEditor button{min-height:38px;padding:6px 8px;font-size:13px}
 body.k-dock .desktop-audio-drop{display:none!important}
+
+/* transizioni: dove applicare e durata (sempre visibili in cima alla lista) */
+.trn-ctl{display:grid;gap:6px;margin:0 0 8px;position:sticky;top:0;z-index:3;padding:6px 0;background:#1b1325}
+#transitionSide{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#transitionSide button{min-height:40px;padding:4px 6px;border-radius:12px;border:1px solid #ffffff33;background:#2a1d33;color:#fff;font-weight:700;font-size:13px}
+#transitionSide button[aria-pressed="true"]{background:#ff2d92;border-color:#ff87bd}
+.trn-dur{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font-size:13px}
+.trn-dur input{width:100%;min-height:34px}
