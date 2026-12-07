@@ -16,33 +16,46 @@
  .toolbar .audio-import-button{display:none}
 }
 
-/* ===== Barra comandi grande (tablet / computer) ===== */
-#kDock{display:none}
+/* ===== Modalità tablet/computer: barra comandi fissa in basso, editor che sta tutto nello schermo ===== */
+#kDock,#kMore{display:none}
 @media(min-width:760px){
- body.k-dock{padding-bottom:96px!important}
- body.k-dock #kDock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:6px;padding:8px;max-width:calc(100vw - 16px);overflow-x:auto;border-radius:24px;background:#16101cf2;border:1px solid #ff4fa055;box-shadow:0 12px 40px #000a,0 0 30px #ff2f8f33;backdrop-filter:blur(14px)}
- #kDock button{flex:0 0 auto;min-width:78px;height:68px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:18px;background:#ffffff12;color:#fff;cursor:pointer;font:600 13px inherit}
+ body.k-dock{padding-bottom:0!important;overflow:hidden}
+ body.k-dock #kDock{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:6px;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));overflow-x:auto;background:#120d18;border-top:1px solid #ff4fa044;box-shadow:0 -10px 40px #000a}
+ #kDock button{flex:0 0 auto;min-width:68px;height:70px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:16px;background:#ffffff12;color:#fff;cursor:pointer;font:600 13px inherit}
  #kDock button span{font-size:26px;line-height:1}
- #kDock button small{font-size:12px;font-weight:600;white-space:nowrap}
+ #kDock button small{font-size:11px;font-weight:600;white-space:nowrap}
  #kDock button:active{transform:scale(.94);background:#ff2f8f55}
- #kDock [data-k=add],#kDock [data-k=exp]{background:linear-gradient(135deg,#ff2f8f,#8a4dff)}
- body.k-dock #phoneClipBar{display:none!important}
+ #kDock button.on{background:#ff2f8f55}
+ #kDock [data-k=add],#kDock [data-k=exp],#kDock [data-k=play]{background:linear-gradient(135deg,#ff2f8f,#8a4dff)}
+ /* tutto nello schermo: l'anteprima prende lo spazio libero */
+ body.k-dock main.layout{height:calc(100dvh - 58px - 92px - env(safe-area-inset-bottom))!important;min-height:0;grid-template-rows:minmax(160px,1fr) auto!important}
+ body.k-dock .stage{min-height:0}
+ body.k-dock .bottom{overflow:hidden}
+ /* via le righe di pulsanti piccoli: sono tutte nel pannello "Altro" */
+ body.k-dock .toolbar,body.k-dock .editbar,body.k-dock #phoneClipBar,body.k-dock #status,body.k-dock #phoneTimelineHandle,body.k-dock #exportPanel #export,body.k-dock header .pill,body.k-dock #workspaceFocus,body.k-dock #workspaceHelp,body.k-dock #openHighlights{display:none!important}
+ body.k-dock:not(.k-lib) #assetDock{display:none!important}
  body.k-app header{display:none!important}
- #kDockToast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:70;max-width:min(560px,90vw);padding:12px 18px;border-radius:16px;background:#1c1721;color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+ body.k-app main.layout{height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important}
+ #kDockToast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:70;max-width:min(560px,90vw);padding:12px 18px;border-radius:16px;background:#1c1721;color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
  #kDockToast.on{opacity:1}
+ #kMore.on{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:#000b}
+ #kMore .km-box{width:min(980px,100%);max-height:84dvh;overflow-y:auto;padding:16px 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#1a1320;color:#fff}
+ #kMore .km-head{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:6px}
+ #kMore .km-x{width:46px;height:46px;border-radius:50%;border:0;background:#ffffff1c;color:#fff;font-size:18px}
+ #kMore h4{margin:14px 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#ff9fd0}
+ #kMore .km-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+ #kMore .km-grid button{min-height:58px;padding:8px 12px;border-radius:14px;border:0;background:#ffffff14;color:#fff;font:600 15px inherit;text-align:center}
+ #kMore .km-grid button.danger{background:#ff3b5c33;color:#ffb3c0}
+ #kMore .km-grid button:disabled{opacity:.35}
 }
-/* Tablet / touch: pulsanti della timeline e della barra modifiche più grandi */
-@media(min-width:760px) and (pointer:coarse){
- .editbar button,.toolbar button,.transport button,.tracktop button,#timelineZoomControls button{min-height:52px!important;min-width:52px;font-size:16px!important;padding:8px 14px!important}
-}
-
 @media(min-width:760px) and (max-width:1199px){
  body.k-dock:not(.k-insp) #inspector{display:none!important}
- body.k-dock.k-insp #inspector{position:fixed!important;top:8px;right:8px;bottom:112px;width:min(360px,92vw)!important;height:auto!important;z-index:55;overflow-y:auto;box-shadow:0 10px 50px #000c}
+ body.k-dock.k-insp #inspector{position:fixed!important;top:66px;right:8px;bottom:100px;width:min(360px,92vw)!important;height:auto!important;z-index:55;overflow-y:auto;box-shadow:0 10px 50px #000c}
 }
+@media(min-width:760px){body.k-app:not(.k-insp) #inspector{display:none!important}}
 @media(min-width:760px){
- body.k-app #assetDock{display:none!important}
- body.k-app:not(.k-insp) #inspector{display:none!important}
- #kDock button.on{background:#ff2f8f55}
- body.k-dock .editbar button{height:auto!important;min-height:52px!important}
+ body.k-dock #timeline{max-height:150px;overflow-y:auto}
+ body.k-dock .bottom{gap:6px!important;padding-top:6px!important}
+ body.k-dock #exportPanel{margin:0!important}
 }
+@media(min-width:760px){body.k-dock #exportPanel{display:none!important}}

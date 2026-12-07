@@ -29,7 +29,19 @@
   if(on&&!fsEl()&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches))toast('Questo browser non permette lo schermo intero vero: ho nascosto le barre dell’app. Per averlo del tutto: Condividi → Aggiungi a Home.');
   setApp(on)};
  document.addEventListener('fullscreenchange',()=>{if(!fsEl()&&document.body.classList.contains('k-app')&&document.documentElement.dataset.kFs==='1')setApp(false);document.documentElement.dataset.kFs=fsEl()?'1':''});
- const items=[['add','＋','Foto e video',()=>input.click()],['ov','◫','Sovrapponi',()=>window.koreOverlay?.open()],['split','✂','Dividi',()=>document.getElementById('split')?.click()],['txt','T','Testo',()=>document.getElementById('addText')?.click()],['aud','♫','Audio',()=>clickBtn(/Importa audio/)],['fx','✦','Effetti',()=>clickBtn(/^✦?\s*Effetti$/)],['prop','⚙','Proprietà',()=>{const on=document.body.classList.toggle('k-insp');document.querySelector('#kDock [data-k=prop]')?.classList.toggle('on',on)}],['fs','⛶','Schermo intero',toggleFs],['exp','↥','Esporta',()=>document.getElementById('export')?.click()]];
+ const byId=id=>document.getElementById(id);
+ const more=()=>{
+  let sh=document.getElementById('kMore');
+  if(!sh){sh=document.createElement('div');sh.id='kMore';sh.innerHTML='<div class="km-box"><div class="km-head"><strong>Tutti gli strumenti</strong><button type="button" class="km-x" aria-label="Chiudi">✕</button></div><div class="km-body"></div></div>';document.body.append(sh);sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.km-x'))sh.classList.remove('on')})}
+  const body=sh.querySelector('.km-body');body.textContent='';
+  const sec=(title,list)=>{const h=document.createElement('h4');h.textContent=title;const g=document.createElement('div');g.className='km-grid';body.append(h,g);
+   for(const src of list){if(!src)continue;const t=document.createElement('button');t.type='button';t.textContent=src.textContent.trim();if(src.disabled)t.disabled=true;if(/Elimina/.test(t.textContent))t.classList.add('danger');t.onclick=()=>{sh.classList.remove('on');src.click()};g.append(t)}};
+  sec('Testo e sottotitoli',['addCaptions','captionStyles','videoTranscribe','speechKaraoke','importSrt','exportSrt'].map(byId));
+  sec('Aggiungi',['showTransitions','showTemplates','addtrack','addImageLayer','addTitleLayer','addVideoTrack'].map(byId));
+  sec('Sulla clip selezionata',[...document.querySelectorAll('.editbar button')]);
+  sec('Progetto',[...[...document.querySelectorAll('#exportPanel button')].filter(b=>b.id!=='export'),byId('redo'),byId('new')]);
+  sh.classList.add('on')};
+ const items=[['play','▶','Riproduci',()=>byId('play')?.click()],['add','＋','Foto e video',()=>input.click()],['ov','◫','Sovrapponi',()=>window.koreOverlay?.open()],['split','✂','Dividi',()=>byId('split')?.click()],['txt','T','Testo',()=>byId('addText')?.click()],['aud','♫','Audio',()=>clickBtn(/Importa audio/)],['fx','✦','Effetti',()=>byId('showEffects')?.click()],['more','⋯','Altro',more],['undo','↶','Annulla',()=>byId('undo')?.click()],['lib','▣','Libreria',()=>{const on=document.body.classList.toggle('k-lib');document.querySelector('#kDock [data-k=lib]')?.classList.toggle('on',on)}],['prop','⚙','Proprietà',()=>{const on=document.body.classList.toggle('k-insp');document.querySelector('#kDock [data-k=prop]')?.classList.toggle('on',on)}],['fs','⛶','Schermo intero',toggleFs],['exp','↥','Esporta',()=>byId('export')?.click()]];
  const dock=document.createElement('nav');dock.id='kDock';dock.setAttribute('aria-label','Comandi rapidi');
  for(const [k,ic,lb,fn] of items){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.innerHTML='<span aria-hidden="true">'+ic+'</span><small>'+lb+'</small>';b.onclick=fn;dock.append(b)}
  document.body.append(dock);
