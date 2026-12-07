@@ -44,7 +44,7 @@
  const items=[['play','▶','Riproduci',()=>byId('play')?.click()],['add','＋','Foto e video',()=>input.click()],['ov','◫','Sovrapponi',()=>window.koreOverlay?.open()],['split','✂','Dividi',()=>byId('split')?.click()],['txt','T','Testo',()=>byId('addText')?.click()],['aud','♫','Audio',()=>clickBtn(/Importa audio/)],['fx','✦','Effetti',()=>byId('showEffects')?.click()],['more','⋯','Altro',more],['undo','↶','Annulla',()=>byId('undo')?.click()],['lib','▣','Libreria',()=>{const on=document.body.classList.toggle('k-lib');document.querySelector('#kDock [data-k=lib]')?.classList.toggle('on',on)}],['prop','⚙','Proprietà',()=>{const on=document.body.classList.toggle('k-insp');document.querySelector('#kDock [data-k=prop]')?.classList.toggle('on',on)}],['fs','⛶','Schermo intero',toggleFs],['exp','↥','Esporta',()=>byId('export')?.click()]];
  const dock=document.createElement('nav');dock.id='kDock';dock.setAttribute('aria-label','Comandi rapidi');
  for(const [k,ic,lb,fn] of items){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.innerHTML='<span aria-hidden="true">'+ic+'</span><small>'+lb+'</small>';b.onclick=fn;dock.append(b)}
- document.body.append(dock);
+ const lay=document.querySelector('main.layout'),bot=lay&&lay.querySelector('.bottom');if(lay&&bot)lay.insertBefore(dock,bot);else document.body.append(dock);
  const dockOn=()=>{const on=wide()&&!document.body.classList.contains('mobile-home-open');document.body.classList.toggle('k-dock',on)};
  new MutationObserver(dockOn).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',dockOn);dockOn();
 })();

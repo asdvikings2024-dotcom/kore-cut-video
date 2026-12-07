@@ -59,3 +59,12 @@
  body.k-dock #exportPanel{margin:0!important}
 }
 @media(min-width:760px){body.k-dock #exportPanel{display:none!important}}
+
+/* Menu icone grandi: sopra la timeline, tra anteprima e montaggio */
+@media(min-width:760px){
+ body.k-dock main.layout #kDock{position:static!important;left:auto;right:auto;bottom:auto;width:auto;box-shadow:none;border-top:1px solid #ff4fa033;border-bottom:1px solid #ff4fa033;padding:8px 10px}
+ body.k-dock main.layout{height:calc(100dvh - 58px)!important;grid-template-rows:minmax(160px,1fr) auto auto!important}
+ body.k-app main.layout{height:100dvh!important}
+ #kDockToast{bottom:24px!important}
+}
+@media(min-width:760px){body.k-dock main.layout>.stage{grid-row:1!important}body.k-dock main.layout>#kDock{grid-row:2!important}body.k-dock main.layout>.bottom{grid-row:3!important}}
