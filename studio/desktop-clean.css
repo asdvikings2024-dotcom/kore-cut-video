@@ -75,3 +75,7 @@
 #koreVideoAsrDialog .kore-speech-actions button.primary{min-height:54px;font-size:17px}
 #koreVideoAsrDialog .kore-speech-status{position:sticky;bottom:84px;z-index:5;background:#1a1320;border-radius:12px;margin:6px 0}
 #koreVideoAsrDialog .kore-caption-panel>button:first-child{position:static!important;margin-left:auto}
+
+.k-empty-cta.loading .k-empty-plus{animation:none;opacity:.75}
+.k-empty-cta.loading .k-empty-plus span{display:inline-block;animation:kEmptySpin 1.2s linear infinite}
+@media(min-width:760px){#koreImportFeedback{bottom:auto!important;top:70px!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:min(560px,92vw);box-sizing:border-box}}

@@ -15,6 +15,9 @@
  if(pm)new MutationObserver(upd).observe(pm,{childList:true,subtree:true});
  new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']});
  addEventListener('resize',upd);upd();
+ // durante il caricamento il grande ＋ diventa "Carico…" (niente doppi tocchi) e il messaggio sta in alto
+ const strong=cta.querySelector('strong'),small=cta.querySelector('small'),btn=cta.querySelector('button');let was=false;
+ setInterval(()=>{const f=document.getElementById('koreImportFeedback');const loading=!!f&&/Caricamento/.test(f.textContent);if(loading===was)return;was=loading;cta.classList.toggle('loading',loading);btn.disabled=loading;strong.textContent=loading?'Carico i tuoi file…':'Aggiungi foto e video';small.textContent=loading?'I video lunghi richiedono qualche secondo: non chiudere la pagina':'Tocca il più oppure trascina qui i tuoi file'},300);
  ['dragover','drop'].forEach(t=>host.addEventListener(t,e=>{if(!cta.hidden){e.preventDefault();if(t==='drop'&&e.dataTransfer?.files?.length){const dt=new DataTransfer();[...e.dataTransfer.files].forEach(f=>dt.items.add(f));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))}}}));
 
  // Barra comandi grande in basso (tablet e computer): tutto ciò che serve a portata di dito, come un'app.
