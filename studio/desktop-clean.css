@@ -68,3 +68,10 @@
  #kDockToast{bottom:24px!important}
 }
 @media(min-width:760px){body.k-dock main.layout>.stage{grid-row:1!important}body.k-dock main.layout>#kDock{grid-row:2!important}body.k-dock main.layout>.bottom{grid-row:3!important}}
+
+/* Sottotitoli AI: pulsante Genera e stato sempre visibili (prima erano in fondo a un modulo lungo) */
+#koreVideoAsrDialog .kore-caption-panel{position:relative}
+#koreVideoAsrDialog .kore-speech-actions:last-child,#koreVideoAsrDialog .kore-caption-panel>.kore-speech-actions:last-of-type{position:sticky;bottom:0;z-index:5;margin:0 -6px;padding:10px 6px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#1a1320cc,#1a1320 30%);backdrop-filter:blur(8px)}
+#koreVideoAsrDialog .kore-speech-actions button.primary{min-height:54px;font-size:17px}
+#koreVideoAsrDialog .kore-speech-status{position:sticky;bottom:84px;z-index:5;background:#1a1320;border-radius:12px;margin:6px 0}
+#koreVideoAsrDialog .kore-caption-panel>button:first-child{position:static!important;margin-left:auto}
