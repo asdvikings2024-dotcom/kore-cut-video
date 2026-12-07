@@ -45,3 +45,29 @@ export function snapWordsToSpeech(cues,pauses){
   return best&&best[1]-best[0]>=.06?{...cue,start:best[0],end:best[1]}:cue;
  });
 }
+
+// Precisione al centesimo: porta inizio e fine di ogni parola sul parlato vero. Whisper sbaglia spesso di 100-300 ms;
+// qui si cerca, in una finestra attorno ai tempi stimati, il primo e l'ultimo istante in cui la voce supera la soglia.
+// Non sposta mai una parola oltre la vicina e lascia com'è ciò che non ha voce credibile.
+export function refineWordsByEnergy(cues,samples,rate=16000,{frame=.01,reach=.18,rel=.16}={}){
+ if(!Array.isArray(cues)||!cues.length||!samples||samples.length<rate)return cues;
+ const size=Math.max(1,Math.round(rate*frame)),rms=[];
+ for(let i=0;i+size<=samples.length;i+=size){let e=0;for(let j=i;j<i+size;j+=2)e+=samples[j]*samples[j];rms.push(Math.sqrt(e/(size/2)))}
+ const sorted=[...rms].sort((a,b)=>a-b),speech=sorted[Math.floor(sorted.length*.92)],noise=sorted[Math.floor(sorted.length*.1)];
+ if(!(speech>=.006)||speech<noise*2.5)return cues;
+ const thr=Math.max(speech*rel,noise*2.2),total=rms.length*frame,voiced=t=>{const i=Math.floor(t/frame);return i>=0&&i<rms.length&&rms[i]>thr};
+ const out=[];let prevEnd=0;
+ for(let k=0;k<cues.length;k++){
+  const c=cues[k],next=cues[k+1];
+  const lo=Math.max(prevEnd,c.start-reach),hi=Math.min(next?next.start:total,c.end+reach);
+  let s=c.start,e=c.end;
+  // inizio: primo istante con voce, cercando da (inizio - reach) verso l'interno, ma senza saltare oltre metà parola
+  const mid=(c.start+c.end)/2;
+  for(let t=lo;t<mid;t+=frame){if(voiced(t)){s=t;break}}
+  for(let t=hi;t>mid;t-=frame){if(voiced(t)){e=t+frame;break}}
+  if(e-s<.06){s=c.start;e=c.end}
+  s=Math.max(prevEnd,s);if(e<=s){s=c.start;e=c.end}
+  out.push({...c,start:s,end:e});prevEnd=e;
+ }
+ return out;
+}

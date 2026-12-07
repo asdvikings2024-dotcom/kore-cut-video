@@ -1,1 +1,10 @@
-{"name":"kore-studio","private":true,"scripts":{"test":"node tests/e2e.js"},"devDependencies":{"playwright":"^1.49.0"}}
+{
+  "name": "kore-studio",
+  "private": true,
+  "scripts": {
+    "test": "node tests/asr-timing.test.mjs && node tests/e2e.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
