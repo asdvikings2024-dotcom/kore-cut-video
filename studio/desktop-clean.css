@@ -89,3 +89,11 @@
 @media(min-width:760px){
  body.k-dock.k-insp #inspector,body.k-dock.k-app.k-insp #inspector{top:var(--kst-top,70px)!important;height:var(--kst-h,300px)!important;max-height:var(--kst-h,300px)!important;background:#1b1228!important;background-image:none!important;border:1px solid #ff4fa044}
 }
+/* Pannello "Altro": scorre col dito anche su iPad (altezza legata al contenitore, non a dvh) */
+@media(min-width:760px){
+ #kMore.on{align-items:flex-end;padding-top:max(24px,env(safe-area-inset-top))}
+ #kMore .km-box{max-height:100%!important;height:auto;min-height:0;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+ #kMore .km-head{position:sticky;top:-16px;z-index:2;margin:-16px -18px 6px;padding:16px 18px 10px;background:#1a1320}
+ #kMore .km-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ #kMore .km-grid button{min-height:54px}
+}
