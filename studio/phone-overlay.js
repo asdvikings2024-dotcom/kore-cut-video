@@ -155,6 +155,7 @@ function extras(panel){
  const row=el('div',{className:'kore-extra'});
  const mk=(label,aria,fn)=>{const b=el('button',{type:'button',textContent:label,ariaLabel:aria});b.onclick=fn;row.append(b);return b};
  const turn=d=>{const v=Number($('rotation').value)||0;set('rotation',Math.round(((v+d+540)%360)-180))};
+ mk('⇤ Sinistra','Allinea a sinistra',()=>window.koreTouchAlign('left'));mk('⇥ Destra','Allinea a destra',()=>window.koreTouchAlign('right'));mk('⤒ Alto','Allinea in alto',()=>window.koreTouchAlign('top'));mk('⤓ Basso','Allinea in basso',()=>window.koreTouchAlign('bottom'));
  mk('⟲ 15°','Ruota a sinistra',()=>turn(-15));mk('⟳ 15°','Ruota a destra',()=>turn(15));
  mk('◐ −','Più trasparente',()=>set('opacity',Math.max(10,(Number($('opacity').value)||100)-15)));
  mk('◐ +','Meno trasparente',()=>set('opacity',Math.min(100,(Number($('opacity').value)||100)+15)));
