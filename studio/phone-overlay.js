@@ -85,7 +85,7 @@ async function chooseImage(file){
 async function addToProject(files,label){
  if(typeof window.koreOverlayImport!=='function')return toast('Funzione non disponibile in questa versione.');
  $('phoneMoreDialog')?.close?.();
- const r=await window.koreOverlayImport(files);
+ let r={imported:0};for(const f of files){const x=await window.koreOverlayImport([f]);if(x?.imported){r={imported:r.imported+x.imported,clipId:x.clipId}}}
  if(!r||!r.imported)return toast('Non sono riuscito ad aggiungerlo. Riprova con un altro file.');
  document.body.classList.remove('mobile-timeline-open');$('mobileTimeline')?.setAttribute('aria-pressed','false');
  if(r.clipId)window.koreTouchEdit?.(r.clipId);
@@ -106,12 +106,12 @@ async function confirmAdd(){
 function build(){
  if($('phoneOverlayDialog'))return;
  dialog=el('dialog',{id:'phoneOverlayDialog'});dialog.setAttribute('aria-labelledby','phoneOverlayTitle');
- const imageInput=el('input',{type:'file',accept:'image/*',hidden:true}),videoInput=el('input',{type:'file',accept:'video/*',hidden:true});
+ const imageInput=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true}),videoInput=el('input',{type:'file',accept:'video/*,image/*',multiple:true,hidden:true});
  const head=el('div',{className:'po-head'},el('h2',{id:'phoneOverlayTitle',textContent:'Sovrapponi sul video'}),el('button',{type:'button',textContent:'✕',ariaLabel:'Chiudi'}));
  head.querySelector('button').onclick=()=>dialog.close();
  const pick=el('div',{className:'po-pick'},
-  Object.assign(el('button',{type:'button',className:'po-big'},el('span',{textContent:'▧'}),el('b',{textContent:'Foto o logo'}),el('small',{textContent:'Con sfondo trasparente e AI'})),{onclick:()=>imageInput.click()}),
-  Object.assign(el('button',{type:'button',className:'po-big'},el('span',{textContent:'▶'}),el('b',{textContent:'Video'}),el('small',{textContent:'Un secondo video sopra il primo'})),{onclick:()=>videoInput.click()}));
+  Object.assign(el('button',{type:'button',className:'po-big'},el('span',{textContent:'▧'}),el('b',{textContent:'Foto o logo'}),el('small',{textContent:'Una sola per togliere lo sfondo, o tante insieme'})),{onclick:()=>imageInput.click()}),
+  Object.assign(el('button',{type:'button',className:'po-big'},el('span',{textContent:'▶'}),el('b',{textContent:'Video'}),el('small',{textContent:'Scegline anche tanti insieme'})),{onclick:()=>videoInput.click()}));
  const modes=el('div',{className:'po-modes',role:'group',ariaLabel:'Sfondo'});
  for(const [mode,label] of [['orig','Originale'],['color','Logo · togli colore'],['ai','Foto · AI']]){const b=el('button',{type:'button',textContent:label});b.dataset.mode=mode;b.setAttribute('aria-pressed',String(mode==='orig'));b.onclick=()=>apply(mode);modes.append(b)}
  const tol=el('label',{className:'po-tol'},el('span',{textContent:'Precisione'}),el('input',{type:'range',min:6,max:90,step:1,value:28}));tol.dataset.tol='1';tol.hidden=true;
@@ -123,8 +123,8 @@ function build(){
  const cropBtn=el('button',{type:'button',textContent:'✂ Ritaglia'});cropBtn.onclick=startCrop;modes.append(cropBtn);
  const edit=el('div',{className:'po-edit'},stage,modes,tol,status,el('div',{className:'po-actions'},back,add));
  dialog.append(head,pick,edit,imageInput,videoInput);
- imageInput.onchange=()=>{const f=imageInput.files?.[0];imageInput.value='';chooseImage(f)};
- videoInput.onchange=async()=>{const f=videoInput.files?.[0];videoInput.value='';if(f){dialog.close();await addToProject([f],'Video')}};
+ imageInput.onchange=async()=>{const fs=[...(imageInput.files||[])];imageInput.value='';if(fs.length>1){dialog.close();await addToProject(fs,fs.length+' foto')}else chooseImage(fs[0])};
+ videoInput.onchange=async()=>{const fs=[...(videoInput.files||[])];videoInput.value='';if(fs.length){dialog.close();await addToProject(fs,fs.length>1?fs.length+' file':'Video')}};
  dialog.addEventListener('close',reset);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  document.body.append(dialog);
 }

@@ -27,7 +27,7 @@ let pass=0,fail=0;const check=(name,ok,extra='')=>{ok?pass++:fail++;console.log(
  // Barra comandi grande (tablet) con Sovrapponi e schermo intero
  await p.setViewportSize({width:820,height:1180});await wait(400);
  await ev(()=>document.getElementById('desktopStartEditor')?.click()||[...document.querySelectorAll('button,a,label')].find(e=>/Apri editor/.test(e.textContent))?.click());await wait(900);
- check('tablet: barra comandi con Sovrapponi e Schermo intero',await ev(()=>{const d=document.getElementById('kDock');return !!d&&d.offsetHeight>0&&/Sovrapponi/.test(d.textContent)&&/Schermo intero/.test(d.textContent)}));
+ check('tablet: barra comandi con Sovrapponi e Schermo intero',await ev(()=>{const d=document.getElementById('kDock');return !!d&&d.offsetHeight>0&&/Sovrapposizioni/.test(d.textContent)&&/Schermo intero/.test(d.textContent)}));
  await ev(()=>document.querySelector('#kDock [data-k=ov]').click());await wait(500);
  check('tablet: Sovrapponi apre il pannello',await ev(()=>document.getElementById('phoneOverlayDialog')?.open===true));
  await ev(()=>document.getElementById('phoneOverlayDialog').close());
