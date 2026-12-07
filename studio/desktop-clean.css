@@ -15,3 +15,34 @@
  body.k-empty #dockImport,body.k-empty .toolbar .audio-import-button,body.k-empty #showMedia,body.k-empty .desktop-audio-drop,body.k-empty #mediaLibrary .asset-hint,body.k-empty #projectMedia .asset-hint,body.k-empty .desktop-project-media h3,body.k-empty #status{display:none!important}
  .toolbar .audio-import-button{display:none}
 }
+
+/* ===== Barra comandi grande (tablet / computer) ===== */
+#kDock{display:none}
+@media(min-width:760px){
+ body.k-dock{padding-bottom:96px!important}
+ body.k-dock #kDock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:6px;padding:8px;max-width:calc(100vw - 16px);overflow-x:auto;border-radius:24px;background:#16101cf2;border:1px solid #ff4fa055;box-shadow:0 12px 40px #000a,0 0 30px #ff2f8f33;backdrop-filter:blur(14px)}
+ #kDock button{flex:0 0 auto;min-width:78px;height:68px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:18px;background:#ffffff12;color:#fff;cursor:pointer;font:600 13px inherit}
+ #kDock button span{font-size:26px;line-height:1}
+ #kDock button small{font-size:12px;font-weight:600;white-space:nowrap}
+ #kDock button:active{transform:scale(.94);background:#ff2f8f55}
+ #kDock [data-k=add],#kDock [data-k=exp]{background:linear-gradient(135deg,#ff2f8f,#8a4dff)}
+ body.k-dock #phoneClipBar{display:none!important}
+ body.k-app header{display:none!important}
+ #kDockToast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:70;max-width:min(560px,90vw);padding:12px 18px;border-radius:16px;background:#1c1721;color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+ #kDockToast.on{opacity:1}
+}
+/* Tablet / touch: pulsanti della timeline e della barra modifiche più grandi */
+@media(min-width:760px) and (pointer:coarse){
+ .editbar button,.toolbar button,.transport button,.tracktop button,#timelineZoomControls button{min-height:52px!important;min-width:52px;font-size:16px!important;padding:8px 14px!important}
+}
+
+@media(min-width:760px) and (max-width:1199px){
+ body.k-dock:not(.k-insp) #inspector{display:none!important}
+ body.k-dock.k-insp #inspector{position:fixed!important;top:8px;right:8px;bottom:112px;width:min(360px,92vw)!important;height:auto!important;z-index:55;overflow-y:auto;box-shadow:0 10px 50px #000c}
+}
+@media(min-width:760px){
+ body.k-app #assetDock{display:none!important}
+ body.k-app:not(.k-insp) #inspector{display:none!important}
+ #kDock button.on{background:#ff2f8f55}
+ body.k-dock .editbar button{height:auto!important;min-height:52px!important}
+}

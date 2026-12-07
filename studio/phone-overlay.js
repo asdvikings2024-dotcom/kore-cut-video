@@ -179,5 +179,6 @@ window.koreCutoutAI=async id=>{
  finally{try{engine?.dispose()}catch(e){}cutBusy=false}
 };
 
+window.koreOverlay={open(){build();reset();dialog.showModal()}};
 function init(){build();watchPanel();let tries=0;const t=setInterval(()=>{if(addButton()||++tries>75)clearInterval(t)},200)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

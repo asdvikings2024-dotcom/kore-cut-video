@@ -16,4 +16,23 @@
  new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']});
  addEventListener('resize',upd);upd();
  ['dragover','drop'].forEach(t=>host.addEventListener(t,e=>{if(!cta.hidden){e.preventDefault();if(t==='drop'&&e.dataTransfer?.files?.length){const dt=new DataTransfer();[...e.dataTransfer.files].forEach(f=>dt.items.add(f));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))}}}));
+
+ // Barra comandi grande in basso (tablet e computer): tutto ciò che serve a portata di dito, come un'app.
+ const clickBtn=re=>{const b=[...document.querySelectorAll('button')].find(b=>!b.closest('#kDock')&&re.test(b.textContent.trim()));b?.click();return !!b};
+ const toast=t=>{let e=document.getElementById('kDockToast');if(!e){e=document.createElement('div');e.id='kDockToast';document.body.append(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),4200)};
+ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ const setApp=on=>{document.body.classList.toggle('k-app',on);const b=document.querySelector('#kDock [data-k=fs] small');if(b)b.textContent=on?'Esci':'Schermo intero'};
+ const toggleFs=async()=>{
+  const on=!document.body.classList.contains('k-app');
+  try{const d=document.documentElement;if(on){await (d.requestFullscreen?.()||d.webkitRequestFullscreen?.())}else if(fsEl()){await (document.exitFullscreen?.()||document.webkitExitFullscreen?.())}}
+  catch(e){}
+  if(on&&!fsEl()&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches))toast('Questo browser non permette lo schermo intero vero: ho nascosto le barre dell’app. Per averlo del tutto: Condividi → Aggiungi a Home.');
+  setApp(on)};
+ document.addEventListener('fullscreenchange',()=>{if(!fsEl()&&document.body.classList.contains('k-app')&&document.documentElement.dataset.kFs==='1')setApp(false);document.documentElement.dataset.kFs=fsEl()?'1':''});
+ const items=[['add','＋','Foto e video',()=>input.click()],['ov','◫','Sovrapponi',()=>window.koreOverlay?.open()],['split','✂','Dividi',()=>document.getElementById('split')?.click()],['txt','T','Testo',()=>document.getElementById('addText')?.click()],['aud','♫','Audio',()=>clickBtn(/Importa audio/)],['fx','✦','Effetti',()=>clickBtn(/^✦?\s*Effetti$/)],['prop','⚙','Proprietà',()=>{const on=document.body.classList.toggle('k-insp');document.querySelector('#kDock [data-k=prop]')?.classList.toggle('on',on)}],['fs','⛶','Schermo intero',toggleFs],['exp','↥','Esporta',()=>document.getElementById('export')?.click()]];
+ const dock=document.createElement('nav');dock.id='kDock';dock.setAttribute('aria-label','Comandi rapidi');
+ for(const [k,ic,lb,fn] of items){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.innerHTML='<span aria-hidden="true">'+ic+'</span><small>'+lb+'</small>';b.onclick=fn;dock.append(b)}
+ document.body.append(dock);
+ const dockOn=()=>{const on=wide()&&!document.body.classList.contains('mobile-home-open');document.body.classList.toggle('k-dock',on)};
+ new MutationObserver(dockOn).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',dockOn);dockOn();
 })();

@@ -24,6 +24,14 @@ let pass=0,fail=0;const check=(name,ok,extra='')=>{ok?pass++:fail++;console.log(
  check('modelli: tocco sul modello apre l\'anteprima',await ev(()=>!document.body.classList.contains('kgrid')&&!!document.querySelector('.model-feed-card')));
  await ev(()=>document.querySelector('.kt-gridbtn').click());await wait(500);
  check('modelli: tasto Tutti torna alla griglia',await ev(()=>document.body.classList.contains('kgrid')));
+ // Barra comandi grande (tablet) con Sovrapponi e schermo intero
+ await p.setViewportSize({width:820,height:1180});await wait(400);
+ await ev(()=>document.getElementById('desktopStartEditor')?.click()||[...document.querySelectorAll('button,a,label')].find(e=>/Apri editor/.test(e.textContent))?.click());await wait(900);
+ check('tablet: barra comandi con Sovrapponi e Schermo intero',await ev(()=>{const d=document.getElementById('kDock');return !!d&&d.offsetHeight>0&&/Sovrapponi/.test(d.textContent)&&/Schermo intero/.test(d.textContent)}));
+ await ev(()=>document.querySelector('#kDock [data-k=ov]').click());await wait(500);
+ check('tablet: Sovrapponi apre il pannello',await ev(()=>document.getElementById('phoneOverlayDialog')?.open===true));
+ await ev(()=>document.getElementById('phoneOverlayDialog').close());
+ await p.setViewportSize({width:393,height:766});await wait(500);
  // Scelta media del modello (stile CapCut)
  await ev(()=>document.querySelectorAll('.kt-tile')[2].click());await wait(1200);
  await ev(()=>document.querySelector('.model-feed-card .primary').click());await wait(2000);
