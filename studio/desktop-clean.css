@@ -97,3 +97,9 @@
  #kMore .km-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
  #kMore .km-grid button{min-height:54px}
 }
+
+/* tablet: pannello tocco di lato (non copre la timeline) e niente riga audio ingombrante */
+body.k-dock #koreTouchEditor{position:fixed!important;top:var(--kst-top,70px)!important;bottom:auto!important;left:auto!important;right:10px!important;transform:none!important;width:min(380px,34vw)!important;max-width:none!important;max-height:var(--kst-h,300px)!important;overflow-y:auto!important;box-sizing:border-box}
+body.k-dock.k-insp #koreTouchEditor{display:none!important}
+body.k-dock #koreTouchEditor button{min-height:38px;padding:6px 8px;font-size:13px}
+body.k-dock .desktop-audio-drop{display:none!important}

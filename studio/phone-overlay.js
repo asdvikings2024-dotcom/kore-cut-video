@@ -82,14 +82,24 @@ async function chooseImage(file){
   dialog.querySelector('[data-tol] input').value=28;
  }catch(e){state=null;toast(e.message||'File non valido')}
 }
-async function addToProject(files,label){
+async function addToProject(files,label,opts){
  if(typeof window.koreOverlayImport!=='function')return toast('Funzione non disponibile in questa versione.');
  $('phoneMoreDialog')?.close?.();
- let r={imported:0};for(const f of files){const x=await window.koreOverlayImport([f]);if(x?.imported){r={imported:r.imported+x.imported,clipId:x.clipId}}}
+ let r={imported:0};for(const f of files){const x=await window.koreOverlayImport([f],opts);if(x?.imported){r={imported:r.imported+x.imported,clipId:x.clipId}}}
  if(!r||!r.imported)return toast('Non sono riuscito ad aggiungerlo. Riprova con un altro file.');
  document.body.classList.remove('mobile-timeline-open');$('mobileTimeline')?.setAttribute('aria-pressed','false');
  if(r.clipId)window.koreTouchEdit?.(r.clipId);
  toast(label+' aggiunto · trascinalo con un dito, due dita per ingrandire e ruotare');
+}
+
+async function composeLogos(files){
+ const imgs=[];for(const f of files){try{const u=URL.createObjectURL(f);const im=new Image();im.src=u;await im.decode();imgs.push({im,u})}catch{}}
+ if(!imgs.length)return null;
+ const n=imgs.length,cols=n<=3?n:Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),cw=600,ch=360,pad=36;
+ const c=document.createElement('canvas');c.width=cols*cw;c.height=rows*ch;const g=c.getContext('2d');
+ imgs.forEach(({im,u},i)=>{const col=i%cols,row=Math.floor(i/cols),s=Math.min((cw-pad*2)/im.naturalWidth,(ch-pad*2)/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;g.drawImage(im,col*cw+(cw-w)/2,row*ch+(ch-h)/2,w,h);URL.revokeObjectURL(u)});
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+ return blob?new File([blob],'loghi-insieme.png',{type:'image/png'}):null;
 }
 async function confirmAdd(){
  if(!state||state.busy)return;const {result,file}=state;let out=file;
@@ -106,12 +116,13 @@ async function confirmAdd(){
 function build(){
  if($('phoneOverlayDialog'))return;
  dialog=el('dialog',{id:'phoneOverlayDialog'});dialog.setAttribute('aria-labelledby','phoneOverlayTitle');
- const imageInput=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true}),videoInput=el('input',{type:'file',accept:'video/*,image/*',multiple:true,hidden:true});
+ const imageInput=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true}),videoInput=el('input',{type:'file',accept:'video/*,image/*',multiple:true,hidden:true}),logosInput=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true});
  const head=el('div',{className:'po-head'},el('h2',{id:'phoneOverlayTitle',textContent:'Sovrapponi sul video'}),el('button',{type:'button',textContent:'✕',ariaLabel:'Chiudi'}));
  head.querySelector('button').onclick=()=>dialog.close();
  const pick=el('div',{className:'po-pick'},
   Object.assign(el('button',{type:'button',className:'po-big'},el('span',{textContent:'▧'}),el('b',{textContent:'Foto o logo'}),el('small',{textContent:'Una sola per togliere lo sfondo, o tante insieme'})),{onclick:()=>imageInput.click()}),
-  Object.assign(el('button',{type:'button',className:'po-big'},el('span',{textContent:'▶'}),el('b',{textContent:'Video'}),el('small',{textContent:'Scegline anche tanti insieme'})),{onclick:()=>videoInput.click()}));
+  Object.assign(el('button',{type:'button',className:'po-big'},el('span',{textContent:'▶'}),el('b',{textContent:'Video'}),el('small',{textContent:'Scegline anche tanti insieme'})),{onclick:()=>videoInput.click()}),
+  Object.assign(el('button',{type:'button',className:'po-big'},el('span',{textContent:'▦'}),el('b',{textContent:'Più loghi insieme'}),el('small',{textContent:'Tutti sullo stesso livello, in fila'})),{onclick:()=>logosInput.click()}));
  const modes=el('div',{className:'po-modes',role:'group',ariaLabel:'Sfondo'});
  for(const [mode,label] of [['orig','Originale'],['color','Logo · togli colore'],['ai','Foto · AI']]){const b=el('button',{type:'button',textContent:label});b.dataset.mode=mode;b.setAttribute('aria-pressed',String(mode==='orig'));b.onclick=()=>apply(mode);modes.append(b)}
  const tol=el('label',{className:'po-tol'},el('span',{textContent:'Precisione'}),el('input',{type:'range',min:6,max:90,step:1,value:28}));tol.dataset.tol='1';tol.hidden=true;
@@ -122,7 +133,8 @@ function build(){
  const back=el('button',{type:'button',className:'po-back',textContent:'Cambia file'});back.dataset.back='1';back.onclick=reset;
  const cropBtn=el('button',{type:'button',textContent:'✂ Ritaglia'});cropBtn.onclick=startCrop;modes.append(cropBtn);
  const edit=el('div',{className:'po-edit'},stage,modes,tol,status,el('div',{className:'po-actions'},back,add));
- dialog.append(head,pick,edit,imageInput,videoInput);
+ dialog.append(head,pick,edit,imageInput,videoInput,logosInput);
+ logosInput.onchange=async()=>{const fs=[...(logosInput.files||[])];logosInput.value='';if(!fs.length)return;dialog.close();const f=fs.length>1?await composeLogos(fs):fs[0];if(f)await addToProject([f],fs.length>1?fs.length+' loghi':'Logo',{zoom:fs.length>1?.8:.45});else toast('Non riesco a leggere questi loghi.')};
  imageInput.onchange=async()=>{const fs=[...(imageInput.files||[])];imageInput.value='';if(fs.length>1){dialog.close();await addToProject(fs,fs.length+' foto')}else chooseImage(fs[0])};
  videoInput.onchange=async()=>{const fs=[...(videoInput.files||[])];videoInput.value='';if(fs.length){dialog.close();await addToProject(fs,fs.length>1?fs.length+' file':'Video')}};
  dialog.addEventListener('close',reset);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
