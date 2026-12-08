@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {cleanCues,parseVocab} from '../studio/asr-clean.js';
+const mk=(words)=>words.map((text,i)=>({text,start:i*.4,end:i*.4+.35}));
+const t=cues=>cleanCues(cues,{vocab:parseVocab('KORE, Vikings, beach volley')}).map(c=>c.text).join(' ');
+assert.equal(t(mk(['ciao','a','tutti','siamo','i','vichings'])),'Ciao a tutti siamo i Vikings');
+assert.equal(t(mk(['questo','è','il','core','studio'])),'Questo è il KORE studio');
+assert.equal(t(mk(['il','il','il','il','pallone'])),'Il pallone');
+assert.equal(t(mk(['no','no','basta'])),'No no basta');
+assert.equal(t(mk(['bella','partita',',','grazie','.','ora','si','gioca'])),'Bella partita, grazie. Ora si gioca');
+assert.equal(t(mk(['ciao','Sottotitoli','creati','dalla','comunità','Amara.org'])),'Ciao');
+assert.equal(t(mk(['beach','volei'])),'Beach volley');
+assert.equal(t(mk(['andiamo','a','casa'])),'Andiamo a casa');
+assert.equal(cleanCues(mk(['core']),{vocab:[]})[0].text,'Core');
+console.log('asr-clean ok');
