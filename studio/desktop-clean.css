@@ -120,3 +120,7 @@ body.k-dock.k-focus .bottom{grid-template-rows:none!important;grid-auto-rows:aut
 body.k-dock #kDock{gap:4px;justify-content:center}
 body.k-dock #kDock button{flex:1 1 0;min-width:0;max-width:92px;padding:6px 2px}
 body.k-dock #kDock button small{font-size:10.5px}
+
+#kSocialBadge{margin-left:8px;padding:6px 12px;min-height:36px;border-radius:999px;border:1px solid #4be3a0;background:#0f2a22;color:#b9ffe0;font-weight:700;font-size:13px;white-space:nowrap}
+#kSocialBadge[data-over="1"]{border-color:#ff5a6e;background:#3a1019;color:#ffc2c9}
+.k-sdlg button{display:block;width:100%;min-height:50px;margin-top:8px}
