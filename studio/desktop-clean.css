@@ -124,3 +124,26 @@ body.k-dock #kDock button small{font-size:10.5px}
 #kSocialBadge{margin-left:8px;padding:6px 12px;min-height:36px;border-radius:999px;border:1px solid #4be3a0;background:#0f2a22;color:#b9ffe0;font-weight:700;font-size:13px;white-space:nowrap}
 #kSocialBadge[data-over="1"]{border-color:#ff5a6e;background:#3a1019;color:#ffc2c9}
 .k-sdlg button{display:block;width:100%;min-height:50px;margin-top:8px}
+
+/* Best Moment */
+#koreBestDialog{width:min(560px,94vw);max-height:92dvh;overflow:auto;border-radius:22px;padding:18px;box-sizing:border-box}
+#koreBestDialog header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#koreBestDialog h3{margin:0;font-size:22px}
+.k-bm-x{min-width:44px;min-height:44px;border-radius:14px}
+.k-bm-sub{font-size:14px;opacity:.85;line-height:1.4}
+.k-bm-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.k-bm-chip{min-height:48px;min-width:64px;padding:6px 14px;border-radius:14px;border:1px solid #ffffff33;background:#2a1d33;color:#fff;font-weight:800;font-size:16px}
+.k-bm-chip[aria-pressed="true"]{background:#ff2d92;border-color:#ff87bd}
+.k-bm-custom{display:flex;gap:6px;align-items:center;font-size:13px}
+.k-bm-custom input{width:70px;min-height:44px;font-size:16px;border-radius:12px;border:1px solid #ffffff33;background:#1b1325;color:#fff;padding:0 8px}
+.k-bm-check{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 10px}
+.k-bm-check input{width:22px;height:22px}
+.k-bm-run,.k-bm-apply{width:100%;min-height:56px;font-size:18px;font-weight:800;border-radius:16px;border:0;color:#fff;background:linear-gradient(135deg,#ff2d92,#a56eff);margin-top:6px}
+.k-bm-apply:disabled{opacity:.4}
+.k-bm-state{display:block;min-height:22px;margin:8px 0;font-size:14px;color:#ffd1ea}
+.k-bm-list{margin:0 0 6px;padding-left:22px;display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.k-bm-list input{width:20px;height:20px;vertical-align:middle}
+.k-bm-note{font-size:12.5px;opacity:.75}
+#koreBestDialog input[type=checkbox]{width:22px!important;height:22px!important;min-height:22px!important;flex:none;margin:0}
+#koreBestDialog .k-bm-list li{display:flex;gap:10px;align-items:center;min-height:36px}
+#koreBestDialog .k-bm-check{justify-content:flex-start}

@@ -43,7 +43,9 @@
    for(const src of list){if(!src)continue;const t=document.createElement('button');t.type='button';t.textContent=src.textContent.trim();if(src.disabled)t.disabled=true;if(/Elimina/.test(t.textContent))t.classList.add('danger');t.onclick=()=>{sh.classList.remove('on');if(/^(showTransitions|showTemplates|showEffects|showMedia)$/.test(src.id||''))openLib();src.click()};g.append(t)}};
   sec('Testo e sottotitoli',['addCaptions','captionStyles','videoTranscribe','speechKaraoke','importSrt','exportSrt'].map(byId));
   const ovt={get textContent(){return '◫ Sovrapposizioni (foto/video sopra)'},click(){window.koreOverlay?.open()}};
-  sec('Aggiungi',[ovt,'showTransitions','showTemplates','addtrack','addImageLayer','addTitleLayer','addVideoTrack'].map(byId));
+  const bmt={get textContent(){return '⚡ Best Moment (riassunto da video lungo)'},click(){window.koreBestOpen?.()}};const cpt={get textContent(){return '✂ Togli pause (taglia i silenzi)'},click(){window.koreCutPauses?.()}};
+  sec('Intelligenza AI',[bmt,cpt,byId('videoTranscribe')]);
+  sec('Aggiungi',[ovt,...['showTransitions','showTemplates','addtrack','addImageLayer','addTitleLayer','addVideoTrack'].map(byId)]);
   sec('Sulla clip selezionata',[...document.querySelectorAll('.editbar button')]);
   const wm={get textContent(){return 'Filigrana KORE: '+(window.koreWatermark?.on?'attiva':'spenta')},click(){const v=window.koreWatermark?.toggle();toast('Filigrana KORE '+(v?'attiva sul video esportato':'spenta'))}};
   sec('Progetto',[wm,...[...document.querySelectorAll('#exportPanel button')].filter(b=>b.id!=='export'),byId('redo'),byId('new')]);
