@@ -94,6 +94,9 @@ let pass=0,fail=0;const check=(name,ok,extra='')=>{ok?pass++:fail++;console.log(
  check('selettore tema nella home',await p.evaluate(()=>[...document.querySelectorAll('.k-themes')].every(k=>k.querySelectorAll('button').length===2)));
  check('effetti speciali: 19 effetti + 5 movimenti nel menu',(await ev(()=>[...document.querySelectorAll('#effect option')].filter(o=>/^(fxSp|motionSp[A-Z])/.test(o.value)).length))>=24);
  check('modelli speciali: 19 nella categoria Speciali',(await ev(()=>{const s=document.getElementById('mobileModelCategory');return [...s.options].some(o=>o.value==='special')}))===true);
+ await p.evaluate(()=>window.koreStage.enter());await wait(900);
+ check('tutto schermo: pulsanti a schermo e video grande',await p.evaluate(()=>!document.getElementById('kStageHud').hidden&&document.querySelectorAll('#kStageHud .ks-btn').length>=10&&document.getElementById('preview').getBoundingClientRect().height>500));
+ await p.evaluate(()=>window.koreStage.exit());await wait(300);
  check('nessun errore JavaScript durante i test',errors.length===0,errors.join('|'));
  await b.close();server.close();
  console.log('\n'+pass+' ok, '+fail+' falliti');process.exit(fail?1:0);

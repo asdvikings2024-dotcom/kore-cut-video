@@ -33,3 +33,4 @@ function tick(){
  bar.hidden=false;place();const key=i.id+':'+i.style+':'+i.total+':'+all;if(key!==lastKey){lastKey=key;refreshScope();mark()}
 }
 setInterval(tick,350);
+window.koreStylesShow=()=>{dismissed=null;tick()};
