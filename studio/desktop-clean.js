@@ -62,3 +62,11 @@
  fitInsp();addEventListener('resize',fitInsp);if(window.ResizeObserver){const st=document.querySelector('main.layout>.stage');if(st)new ResizeObserver(fitInsp).observe(st)}
  new MutationObserver(fitInsp).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();
+// Pulsante "Fatto" sempre presente nel riquadro Proprietà (in alto a destra)
+(()=>{
+ const insp=document.getElementById('inspector');if(!insp)return;
+ const done=document.createElement('button');done.type='button';done.id='kInspDone';done.textContent='✓ Fatto';done.setAttribute('aria-label','Chiudi le proprietà');
+ done.onclick=()=>{document.body.classList.remove('k-insp');document.querySelector('#kDock [data-k=prop]')?.classList.remove('on')};
+ const place=()=>{if(insp.firstElementChild!==done)insp.prepend(done)};
+ place();new MutationObserver(place).observe(insp,{childList:true});
+})();

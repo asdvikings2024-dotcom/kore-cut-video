@@ -218,3 +218,7 @@ body.k-stage.k-lib #kStyleBar{left:314px}
 #tracks .clip.kt-th::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#000b,#0000 38%,#0000 62%,#000a);pointer-events:none}
 #tracks .clip.kt-th>*{position:relative;z-index:1;font-weight:700;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 8px #000}
 #tracks .clip.kt-th.selected{box-shadow:0 0 0 2px #ff2d92,0 0 18px #ff2d9288}
+
+/* Fatto nel riquadro proprietà */
+#kInspDone{display:none}
+body.k-dock.k-insp #kInspDone{display:block;width:100%;position:sticky;top:0;z-index:5;margin:0 0 8px auto;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff2d92,#c13cff);color:#fff;font:800 15px/1 system-ui;box-shadow:0 4px 18px #ff2d9255}
