@@ -2,13 +2,16 @@
 // di cambiare stile/effetto karaoke in un tocco, anche dopo averli creati.
 const FONT={montserrat:'Montserrat',outfit:'Outfit',anton:'Anton',space:'Space Grotesk',playfair:'Playfair Display',oswald:'Oswald',bebas:'Bebas Neue',mono:'Space Mono',righteous:'Righteous'};
 let bar,strip,scopeBtn,title,all=true,dismissed=null,built=false,lastKey='';
+function hide(){dismissed=window.koreStyles?.info()?.id||'x';if(bar)bar.hidden=true;clearTimeout(idle)}
+let idle=0;const poke=()=>{clearTimeout(idle);idle=setTimeout(hide,12000)};
+addEventListener('pointerdown',e=>{if(!bar||bar.hidden)return;if(e.target.closest?.('#kStyleBar,#kStageHud,#kDock,dialog'))return;hide()},true);
 function build(){
  if(built||!window.koreStyles)return;built=true;
  bar=document.createElement('div');bar.id='kStyleBar';bar.hidden=true;bar.setAttribute('role','region');bar.setAttribute('aria-label','Stile sottotitoli');
  const head=document.createElement('div');head.className='ksb-head';
  title=document.createElement('strong');title.textContent='🎨 Stile sottotitoli';
  scopeBtn=document.createElement('button');scopeBtn.type='button';scopeBtn.className='ksb-scope';scopeBtn.onclick=()=>{all=!all;refreshScope()};
- const close=document.createElement('button');close.type='button';close.className='ksb-x';close.textContent='✕';close.setAttribute('aria-label','Chiudi stili');close.onclick=()=>{dismissed=window.koreStyles.info()?.id||'x';bar.hidden=true};
+ const close=document.createElement('button');close.type='button';close.className='ksb-x';close.textContent='✓ Fatto';close.setAttribute('aria-label','Chiudi stili');close.onclick=hide;
  head.append(title,scopeBtn,close);
  strip=document.createElement('div');strip.className='ksb-strip';
  for(const s of window.koreStyles.list()){
@@ -16,7 +19,7 @@ function build(){
   const aa=document.createElement('span');aa.className='ksb-aa';aa.textContent='Aa';aa.style.color=s.fontColor;aa.style.fontFamily=(FONT[s.fontFamily]||'Outfit')+', sans-serif';
   aa.style.webkitTextStroke=s.stroke&&s.stroke.toLowerCase()!=='#000000'?'1px '+s.stroke:'0';aa.style.textShadow=s.karaoke?'0 0 10px '+s.accent+', 0 2px 0 '+s.accent:'0 2px 3px #000a';
   const nm=document.createElement('small');nm.textContent=s.name;
-  b.append(aa,nm);b.onclick=()=>{window.koreStyles.apply(s.id,all);mark()};strip.append(b);
+  b.append(aa,nm);b.onclick=()=>{window.koreStyles.apply(s.id,all);mark();poke()};strip.append(b);
  }
  bar.append(head,strip);document.body.append(bar);refreshScope();
 }
@@ -30,7 +33,7 @@ function tick(){
  build();if(!built)return;
  const i=window.koreStyles.info(),busy=document.body.classList.contains('exporting')||document.querySelector('dialog[open],.kore-caption-dialog:not(.hidden),.modal:not(.hidden)');
  if(!i||busy||dismissed===i.id){if(!i)dismissed=null;bar.hidden=true;return}
- bar.hidden=false;place();const key=i.id+':'+i.style+':'+i.total+':'+all;if(key!==lastKey){lastKey=key;refreshScope();mark()}
+ if(bar.hidden)poke();bar.hidden=false;place();const key=i.id+':'+i.style+':'+i.total+':'+all;if(key!==lastKey){lastKey=key;refreshScope();mark()}
 }
 setInterval(tick,350);
 window.koreStylesShow=()=>{dismissed=null;tick()};

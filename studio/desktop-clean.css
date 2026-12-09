@@ -226,3 +226,5 @@ body.k-dock.k-insp #kInspDone{display:block;width:100%;position:sticky;top:0;z-i
 dialog.kore-text-tools header{display:flex!important;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2}
 dialog.kore-text-tools header button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff2d92,#c13cff);color:#fff;font-weight:800}
 dialog.kore-text-tools input[type=text]{-webkit-appearance:none;appearance:none;width:100%;min-height:50px;padding:0 14px;border:2px solid #ff2d92;border-radius:12px;background:rgb(18,10,28)!important;color:rgb(255,255,255)!important;-webkit-text-fill-color:#fff;caret-color:#ff2d92;font-size:18px}
+
+#kStyleBar .ksb-x{width:auto!important;min-width:88px;padding:0 18px!important;border-radius:999px!important;background:linear-gradient(135deg,#ff2d92,#c13cff)!important;color:#fff!important;font-weight:800;font-size:14px}
