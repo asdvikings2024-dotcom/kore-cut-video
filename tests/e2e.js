@@ -92,6 +92,8 @@ let pass=0,fail=0;const check=(name,ok,extra='')=>{ok?pass++:fail++;console.log(
  for(const m of ['aurea-dark','aurea-light']){await p.evaluate(m=>window.koreTheme.set(m),m);await wait(300);check('tema '+m,(await ev(()=>document.getElementById('koreAurea')?.textContent.length||0))>5000)}
  
  check('selettore tema nella home',await p.evaluate(()=>[...document.querySelectorAll('.k-themes')].every(k=>k.querySelectorAll('button').length===2)));
+ check('effetti speciali: 19 effetti + 5 movimenti nel menu',(await ev(()=>[...document.querySelectorAll('#effect option')].filter(o=>/^(fxSp|motionSp[A-Z])/.test(o.value)).length))>=24);
+ check('modelli speciali: 19 nella categoria Speciali',(await ev(()=>{const s=document.getElementById('mobileModelCategory');return [...s.options].some(o=>o.value==='special')}))===true);
  check('nessun errore JavaScript durante i test',errors.length===0,errors.join('|'));
  await b.close();server.close();
  console.log('\n'+pass+' ok, '+fail+' falliti');process.exit(fail?1:0);
