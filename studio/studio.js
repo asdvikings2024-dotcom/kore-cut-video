@@ -18,6 +18,7 @@ import {sceneReady,sceneTarget,mediaMatchesFilter} from './scene-selection.js?v=
 import {encodeNormalizedWav} from './audio-tools.js?v=projects-6';
 import {drawStudioVideo,STUDIO_VIDEO_EFFECTS} from './creative-effects.js?v=objects-5';
 import {SPECIAL_FX,SPECIAL_MOTION,drawSpecial,drawSpecialSource,specialMotion} from './special-fx.js?v=sp-3';
+import {offlineSupported,offlineExport} from './offline-export.js?v=off-1';
 import {installMobileExperience} from './mobile-experience.js?v=phone-4';
 import { openPhotoEditor } from '/studio/photo-editor.js?v=smart-21';
 'use strict';
@@ -1462,6 +1463,8 @@ function createExportPanel(size){
  };
 }
 
+function storyLimit(){try{return $('storyCap')?.value==='60'?60:Infinity}catch(e){return Infinity}}
+$('storyCap')&&(()=>{try{const v=localStorage.getItem('koreStoryCap');if(v!==null)$('storyCap').value=v}catch(e){}$('storyCap').addEventListener('change',()=>{try{localStorage.setItem('koreStoryCap',$('storyCap').value)}catch(e){}})})();
 async function exportVideo({download=true,onProgress=status,signal=null}={}){
  if(exporting||!project.clips.length)return;
  if(project.clips.some(c=>c.kind!=='title'&&!media.get(c.media)?.ready))return status('Impossibile esportare: seleziona e ricollega i media mancanti nella timeline.');
@@ -1478,6 +1481,43 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
   report('Preparazione di audio e video…');
   if(project.clips.some(clip=>clip.background))await prepareBackgroundModel();
   await prepareTitleFonts();checkCancelled();
+  if(!window.koreForceRealtime){
+   try{
+    const needAudio=!window.koreOfflineNoAudio&&project.clips.some(c=>c.kind!=='title'&&isTimedMedia(media.get(c.media))&&(c.volume??1)>0);
+    const sup=await offlineSupported({width:canvas.width,height:canvas.height,needAudio});
+    if(!sup.ok)throw new Error('non disponibile: '+sup.why);
+    const total0=Math.min(endTime(),storyLimit());if(!Number.isFinite(total0)||total0<=0)throw Error('La timeline non contiene una durata esportabile.');
+    report('Esportazione fluida: ogni fotogramma viene creato con calma…');
+    const seekTo=async(m,target)=>{const el=m.el;if(!el||el.readyState<1)return;try{el.pause()}catch(e){}if(Math.abs(el.currentTime-target)<.0005&&el.readyState>=2)return;await new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(tm);el.removeEventListener('seeked',fin);res()};const tm=setTimeout(fin,2500);el.addEventListener('seeked',fin);try{el.currentTime=target}catch(e){fin()}});if(el.requestVideoFrameCallback){await new Promise(res=>{const tm=setTimeout(res,60);el.requestVideoFrameCallback(()=>{clearTimeout(tm);res()})})}};
+    const renderFrame=async t=>{time=t;for(const c of activeClips(t)){const m=getClipMedia(c);if(m?.kind==='video')await seekTo(m,clamp(sourceTime(c,t),c.in,c.out))}draw()};
+    const mixAudio=async()=>{
+     if(!needAudio)return null;if(total0>1200)throw new Error('audio troppo lungo per il mix offline');
+     const clips=project.clips.filter(c=>c.kind!=='title'&&isTimedMedia(media.get(c.media))&&(c.volume??1)>0);
+     const off=new OfflineAudioContext(2,Math.ceil(total0*48000),48000),cache=new Map();let used=0;
+     for(const c of clips){const m=media.get(c.media);let buf=cache.get(m.id);
+      if(buf===undefined){try{buf=await off.decodeAudioData(await m.blob.arrayBuffer())}catch(e){buf=null}cache.set(m.id,buf)}
+      if(!buf)continue;checkCancelled();
+      const src=off.createBufferSource(),g=off.createGain();src.buffer=buf;src.playbackRate.value=c.speed||1;
+      const len=duration(c),step=.04;g.gain.setValueAtTime(0,0);
+      for(let l=0;l<=len+1e-6;l+=step){const tt=c.start+Math.min(l,len-1e-4);g.gain.setValueAtTime(clamp(c.volume??1,0,1)*((c.audioFadeIn||c.audioFadeOut)?audioFadeGain(c,tt):1)*clipAlpha(c,tt)*overlapAlpha(c,tt)*outgoingOverlapAlpha(c,tt),c.start+l)}
+      g.gain.setValueAtTime(0,c.start+len);
+      src.connect(g).connect(off.destination);src.start(c.start,c.in,Math.max(.01,c.out-c.in));src.stop(c.start+len);used++}
+     if(!used)return null;
+     return await off.startRendering();
+    };
+    const result=await offlineExport({canvas,total:total0,fps:30,bitrate:base>=1080?16000000:base>=720?8000000:4000000,renderFrame,mixAudio,report,checkCancelled});
+    const blob=result.blob;if(blob.size<1024)throw new Error('file vuoto');
+    let shareOk=false;try{shareOk=!!navigator.canShare?.({files:[new File([blob],'x.mp4',{type:blob.type})]})}catch(e){}
+    if(download&&!shareOk)saveHighlightFile(blob,'KORE-Studio-'+Date.now()+'.mp4');
+    panel?.complete({blob,extension:'mp4',stats:'Esportazione fluida · 30 fps esatti · '+result.frames+' fotogrammi in '+Math.round(result.seconds)+' s'},size,needAudio);
+    status('Esportazione fluida completata (30 fps esatti).');
+    return {blob,extension:'mp4'};
+   }catch(e){
+    if(e.name==='AbortError')throw e;
+    console.warn('Esportazione fluida non riuscita, uso quella in tempo reale:',e);
+    report('Modalità fluida non disponibile ('+e.message+'): uso l’esportazione in tempo reale…');time=0;
+   }
+  }
   plan=await prepareExportAudio(audioCtx);checkCancelled();
   const withAudio=plan.nodes.length>0;
   if(plan.warnings.length)throw Error('Impossibile preparare '+plan.warnings.length+' sorgenti audio: '+plan.warnings[0]+'. Esportazione interrotta per evitare audio mancante.');if(plan.expected&&!plan.nodes.length)throw Error('Impossibile caricare l’audio dei video. Esportazione interrotta per evitare un file silenzioso.');
@@ -1488,7 +1528,7 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
   rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:base>=1080?16000000:base>=720?8000000:4000000,audioBitsPerSecond:192000});
   const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   let recorderError=null;const done=new Promise((resolve,reject)=>{rec.onerror=e=>{recorderError=e.error||new Error('Encoding fallito');reject(recorderError)};rec.onstop=resolve});done.catch(()=>{});
-  const total=endTime();if(!Number.isFinite(total)||total<=0)throw Error('La timeline non contiene una durata esportabile.');
+  const total=Math.min(endTime(),storyLimit());if(!Number.isFinite(total)||total<=0)throw Error('La timeline non contiene una durata esportabile.');
   if(withAudio){for(const n of plan.nodes){try{n.el.currentTime=n.c.in}catch(e){}}}
   await prepareExportVideo();checkCancelled();time=0;
   for(const clip of project.clips.filter(clip=>clip.background)){
