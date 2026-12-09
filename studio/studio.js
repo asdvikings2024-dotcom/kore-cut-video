@@ -2054,7 +2054,7 @@ function openHighlights(reelMode=false){
  <div id="reelStage" class="${reelMode?'reel-stage hidden':''}"><video id="highlightPreview" class="hidden" controls playsinline preload="metadata"></video><div id="reelOverlay" class="hidden" aria-hidden="true"></div><div id="reelGuide" class="reel-guide hidden" aria-hidden="true"></div></div>
  <div id="reelReview" class="reel-review hidden"><div class="reel-tabs" role="group" aria-label="Versioni Reel"><button type="button" data-reel="0">Azione</button><button type="button" data-reel="1">Recap</button><button type="button" data-reel="2">Storia</button></div><button type="button" id="reelPlay">Riproduci Reel</button><label>Titolo <input id="reelTitle" type="text" maxlength="64" placeholder="Scrivi un titolo"></label><label><input id="reelSafe" type="checkbox"> Mostra area sicura social</label></div>
  <div id="highlightList"></div>
- <div class="highlight-actions hidden" id="highlightActions"><label>Formato <select id="highlightRatio"><option value="source">Come il video</option><option value="9:16">Verticale 9:16</option><option value="16:9">Orizzontale 16:9</option><option value="1:1">Quadrato</option></select></label><button type="button" id="highlightMontage">Scarica montaggio</button><button type="button" id="highlightZip">Scarica clip (ZIP)</button></div>`;
+ <div class="highlight-actions hidden" id="highlightActions"><label>Formato <select id="highlightRatio"><option value="source">Come il video</option><option value="9:16">Verticale 9:16</option><option value="16:9">Orizzontale 16:9</option><option value="1:1">Quadrato</option></select></label><button type="button" id="highlightAdd" class="primary">＋ Aggiungi al progetto</button><button type="button" id="highlightNew">⟲ Nuovo progetto con questi</button><button type="button" id="highlightMontage">Salva montaggio in Galleria</button><button type="button" id="highlightZip">Salva clip in Galleria</button></div><div id="highlightSaveSlot"></div>`;
  document.body.append(dialog);dialog.showModal();
  const get=id=>dialog.querySelector('#'+id),source=get('highlightSource'),file=get('highlightFile'),preview=get('highlightPreview'),list=get('highlightList'),message=get('highlightStatus');
  const controller=new AbortController();
@@ -2064,7 +2064,7 @@ function openHighlights(reelMode=false){
   get('highlightCount').closest('label').hidden=true;
   get('highlightLength').closest('label').hidden=true;
   get('highlightAnalyze').textContent='Crea tre proposte';
-  get('highlightMontage').textContent='Scarica Reel';
+  get('highlightMontage').textContent='Salva Reel in Galleria';get('highlightAdd').hidden=get('highlightNew').hidden=true;
   get('highlightRatio').value='9:16';
   get('highlightRatio').closest('label').hidden=true;
   get('highlightZip').hidden=true;
@@ -2138,7 +2138,7 @@ function openHighlights(reelMode=false){
  }
  function refreshExportButtons(){
   const selected=results.filter(row=>row.approved&&row.end-row.start>=.25);
-  get('highlightMontage').disabled=get('highlightZip').disabled=busy||!selected.length;
+  get('highlightMontage').disabled=get('highlightZip').disabled=get('highlightAdd').disabled=get('highlightNew').disabled=busy||!selected.length;
  }
  function showResults(duration){
   list.replaceChildren();
@@ -2157,7 +2157,7 @@ function openHighlights(reelMode=false){
     };
     entry.append(legend,range,replace);list.append(entry);return;
    }
-   entry.innerHTML=`<legend>Estratto ${index+1}</legend><label><input type="checkbox" checked> Includi</label><label>Inizio (s) <input type="number" min="0" step=".01"></label><label>Fine (s) <input type="number" min="0" step=".01"></label><button type="button">Riproduci</button><button type="button">Scarica</button>`;
+   entry.innerHTML=`<legend>Estratto ${index+1}</legend><label><input type="checkbox" checked> Includi</label><label>Inizio (s) <input type="number" min="0" step=".01"></label><label>Fine (s) <input type="number" min="0" step=".01"></label><button type="button">Riproduci</button><button type="button">Salva</button>`;
    const [approved,start,end]=entry.querySelectorAll('input'),[play,download]=entry.querySelectorAll('button');
    start.value=row.start.toFixed(2);end.value=row.end.toFixed(2);start.max=end.max=duration.toFixed(2);
    approved.onchange=()=>{row.approved=approved.checked;refreshExportButtons()};
@@ -2215,6 +2215,31 @@ function openHighlights(reelMode=false){
   }
   return {tracks,clips,ratio:reelMode?'9:16':chosen==='source'?preview.videoWidth+':'+preview.videoHeight:chosen};
  }
+ // Il salvataggio in Galleria su iOS richiede un tocco dell'utente: dopo l'esportazione compare un grande pulsante.
+ function offerSave(files){
+  const slot=get('highlightSaveSlot');slot.replaceChildren();
+  const list=files.map(f=>new File([f.blob],f.name,{type:f.blob.type}));
+  let can=false;try{can=!!navigator.canShare?.({files:list})}catch{}
+  const b=document.createElement('button');b.type='button';b.className='big-save';b.textContent=list.length>1?'💾 Salva '+list.length+' video in Galleria':'💾 Salva in Galleria';
+  const hint=document.createElement('small');hint.textContent=can?'Si apre il foglio di iOS: tocca «Salva '+(list.length>1?list.length+' video':'video')+'» e finiscono nella Galleria (Foto).':'Su questo dispositivo i file vengono scaricati uno alla volta.';
+  b.onclick=async()=>{if(can){try{await navigator.share({files:list});message.textContent='Salvataggio completato.'}catch(e){if(e.name!=='AbortError')message.textContent='Condivisione non riuscita: '+e.message}}else{for(const f of files){saveHighlightFile(f.blob,f.name);await new Promise(r=>setTimeout(r,500))}message.textContent='Video scaricati.'}};
+  slot.append(b,hint);slot.scrollIntoView?.({block:'center'});
+ }
+ // Porta gli estratti scelti nel progetto: aggiunti in fondo alla timeline oppure in un progetto nuovo.
+ async function useInProject(rows,replace){
+  if(busy||exporting||!rows.length||!item)return;
+  try{
+   if(!media.has(item.id))await loadMedia(item.id,item.blob,item.name,'video');
+   const chosen=get('highlightRatio').value,ratio=chosen==='source'?(preview.videoWidth?preview.videoWidth+':'+preview.videoHeight:project.ratio):chosen;
+   if(replace){await persist();activeProjectKey=null;project=emptyProject();selected=null;time=0;history=[];future=[];playing=false}
+   const add=()=>{let cursor=project.clips.filter(c=>c.track==='v1').reduce((m,c)=>Math.max(m,c.start+(c.out-c.in)/c.speed),0),first=null;for(const row of rows){const c={id:uid(),kind:'video',media:item.id,track:'v1',start:cursor,in:row.start,out:row.end,speed:1,opacity:1,zoom:1,rotation:0,x:0,y:0,effect:'original'};cursor+=row.end-row.start;project.clips.push(c);first=first||c.id}selected=first;if(replace)project.ratio=ratio};
+   if(replace)add();else mutate(add);
+   release();
+   if(document.body.classList.contains('mobile-home-open'))$('mobileStartEditor').click();$('welcome').classList.add('hidden');
+   syncVideoPlayback(true);canvasSize();refresh();
+   status(rows.length+(rows.length===1?' estratto portato':' estratti portati')+' nel progetto.');
+  }catch(error){message.textContent='Non riesco a portarli nel progetto: '+error.message}
+ }
  async function exportRows(rows,mode,index=1){
   if(busy||exporting||!rows.length||!item)return;
   if(!preview.videoWidth){message.textContent='Attendi che il lettore abbia caricato il video.';return}
@@ -2234,9 +2259,8 @@ function openHighlights(reelMode=false){
     const name=mode==='montage'?(reelMode?'KORE-Reel.':'KORE-Momenti-migliori.')+result.extension:'KORE-Estratto-'+String(mode==='zip'?position+1:index).padStart(2,'0')+'.'+result.extension;
     files.push({name,blob:result.blob});
    }
-   if(mode==='zip'){message.textContent='Preparazione archivio…';saveHighlightFile(await zipHighlightFiles(files),'KORE-Estratti.zip')}
-   else saveHighlightFile(files[0].blob,files[0].name);
-   message.textContent=mode==='zip'?files.length+' estratti pronti nel file ZIP.':'Video scaricato.';
+   offerSave(files);
+   message.textContent=files.length>1?files.length+' video pronti. Tocca «Salva in Galleria» qui sotto.':'Video pronto. Tocca «Salva in Galleria» qui sotto.';
   }catch(error){message.textContent='Esportazione non riuscita: '+error.message}
   finally{
    project=savedProject;selected=savedSelection;time=savedTime;
@@ -2247,6 +2271,8 @@ function openHighlights(reelMode=false){
  }
  get('highlightMontage').onclick=()=>exportRows(results.filter(row=>row.approved),'montage');
  get('highlightZip').onclick=()=>exportRows(results.filter(row=>row.approved),'zip');
+ get('highlightAdd').onclick=()=>useInProject(results.filter(row=>row.approved),false);
+ get('highlightNew').onclick=()=>useInProject(results.filter(row=>row.approved),true);
 }
 $('openHighlights').onclick=()=>openHighlights();
 $('startHighlights').onclick=()=>openHighlights();

@@ -151,3 +151,6 @@ body.k-dock #kDock button small{font-size:10.5px}
 /* Timeline: clip sollevata con pressione lunga */
 #tracks .clip.lifting{z-index:60!important;opacity:.92;box-shadow:0 12px 30px #000b,0 0 0 2px #ff2d92!important;transition:none!important;touch-action:none}
 #tracks .trackbody.drop-target{outline:2px dashed #ff2d92;outline-offset:-2px;background:#ff2d9222}
+#highlightSaveSlot{margin-top:10px}
+#highlightSaveSlot .big-save{width:100%;min-height:64px;font-size:20px;font-weight:800;border-radius:18px;background:linear-gradient(135deg,#ff2d92,#a56eff);color:#fff;border:0}
+#highlightSaveSlot small{display:block;margin-top:6px;opacity:.8;text-align:center}
