@@ -147,3 +147,7 @@ body.k-dock #kDock button small{font-size:10.5px}
 #koreBestDialog input[type=checkbox]{width:22px!important;height:22px!important;min-height:22px!important;flex:none;margin:0}
 #koreBestDialog .k-bm-list li{display:flex;gap:10px;align-items:center;min-height:36px}
 #koreBestDialog .k-bm-check{justify-content:flex-start}
+
+/* Timeline: clip sollevata con pressione lunga */
+#tracks .clip.lifting{z-index:60!important;opacity:.92;box-shadow:0 12px 30px #000b,0 0 0 2px #ff2d92!important;transition:none!important;touch-action:none}
+#tracks .trackbody.drop-target{outline:2px dashed #ff2d92;outline-offset:-2px;background:#ff2d9222}

@@ -1355,6 +1355,9 @@ function trimEnd(){const c=selectedClip();if(!c||time<=c.start+.1||time>=c.start
 function duplicate(){const c=selectedClip();if(!c)return;mutate(()=>{const copy={...clone(c),id:uid(),start:c.start+duration(c)};project.clips.push(copy);selected=copy.id});status('Clip duplicata')}
 function move(dir){const c=selectedClip();if(!c)return;mutate(()=>{c.start=Math.max(0,c.start+dir*.5)});status('Clip spostata di 0,5 secondi')}
 function setProp(key,value){if(key==='audioFadeIn'||key==='audioFadeOut')value=clamp(Number(value)||0,0,5);const c=selectedClip();if(!c)return;mutate(()=>{const at=time-c.start;const frame=(c.keyframes||[]).find(f=>Math.abs(f.at-at)<.12);if(frame&&animatedProps.includes(key))frame[key]=value;else {c[key]=value;if(key==='text'&&c.transcriptCues)delete c.transcriptCues}});status('Modifica applicata')}
+// Dalla schermata iniziale, "Crea un video" deve partire da un progetto pulito: il vecchio resta in I tuoi progetti.
+const startedFromHome=()=>document.body.classList.contains('mobile-home-open')||!$('welcome').classList.contains('hidden');
+async function freshProjectFromHome(){if(exporting||!project.clips.length)return;try{await persist()}catch{}activeProjectKey=null;project=emptyProject();selected=null;time=0;history=[];future=[];playing=false;syncVideoPlayback(true);$('play').textContent='▶';updateMobilePlayback();canvasSize();refresh();status('Nuovo progetto')}
 async function reset(){
  if(!confirm('Creare un nuovo progetto? Il progetto precedente rimane in I tuoi progetti.'))return;
  await persist();
@@ -1517,7 +1520,7 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
  }catch(e){status(e.name==='AbortError'?'Esportazione annullata. Il progetto è rimasto intatto.':'Esportazione non riuscita: '+e.message);panel?.failed(e);if(rec?.state==='recording'){try{rec.stop()}catch(_){}}}
  finally{exportSignal?.removeEventListener('abort',cancelRecorder);try{await screenLock?.release()}catch(e){}try{plan?.nodes.forEach(n=>{try{n.el.pause();n.el.removeAttribute('src');n.el.load();n.source.disconnect();n.gain.disconnect()}catch(e){}});await audioCtx?.close()}catch(e){}stream?.getTracks().forEach(t=>t.stop());canvas.width=prevW;canvas.height=prevH;time=prev;exporting=false;syncVideoPlayback(true);$('export').disabled=false;refresh()}
 }
-$('add').onclick=()=>{window.koreImportTarget=null;$('import').click()};$('import').onchange=e=>{const libraryOnly=libraryImport;libraryImport=false;importFiles([...e.target.files],{libraryOnly});e.target.value=''};$('import').addEventListener('cancel',()=>{libraryImport=false});$('play').onclick=togglePlay;$('seek').oninput=e=>{playing=false;$('play').textContent='▶';updateMobilePlayback();seek(Number(e.target.value)/1000*endTime())};
+$('add').onclick=()=>{window.koreImportTarget=null;$('import').click()};$('import').onchange=async e=>{const libraryOnly=libraryImport;libraryImport=false;const files=[...e.target.files],home=startedFromHome();e.target.value='';if(home&&files.length&&!libraryOnly)await freshProjectFromHome();importFiles(files,{libraryOnly})};$('import').addEventListener('cancel',()=>{libraryImport=false});$('play').onclick=togglePlay;$('seek').oninput=e=>{playing=false;$('play').textContent='▶';updateMobilePlayback();seek(Number(e.target.value)/1000*endTime())};
 $('undo').onclick=()=>{if(!history.length)return;future.push(clone(project));project=history.pop();selected=null;canvasSize();syncVideoPlayback(true);refresh();persist();status('Modifica annullata')};
 $('redo').onclick=()=>{if(!future.length)return;history.push(clone(project));project=future.pop();selected=null;canvasSize();syncVideoPlayback(true);refresh();persist();status('Modifica ripristinata')};
 $('split').onclick=split;$('trimStart').onclick=trimStart;$('trimEnd').onclick=trimEnd;$('duplicate').onclick=duplicate;$('crossfade').onclick=()=>{const c=selectedClip();if(!c)return;const prev=project.clips.filter(p=>p.id!==c.id&&p.track===c.track&&p.start<c.start).sort((a,b)=>b.start-a.start)[0];if(!prev)return status('Serve una clip precedente sulla stessa traccia.');const span=Math.min(clamp(c.transitionDuration??.7,.1,2),duration(prev)/2,duration(c)/2);if(span<=.05)return status('Clip troppo corta per la dissolvenza.');mutate(()=>{c.start=Math.max(prev.start+.05,prev.start+duration(prev)-span);c.transitionPreset='crossfade';c.fadeIn=0;c.fadeOut=0});status('Dissolvenza tra clip: sovrapposizione '+span.toFixed(2)+'s')};$('remove').onclick=()=>{if(!selectedClip())return;mutate(()=>{project.clips=project.clips.filter(c=>c.id!==selected);selected=null})};
@@ -1624,10 +1627,26 @@ function enableClipDragging(){
   if(!clip||exporting||e.button!==0)return;
   dragState={id:clip.id,pointer:e.pointerId,x:e.clientX,scroll:timeline.scrollLeft,edge:e.target.closest('.clip-trim')?.dataset.edge||null,moved:false};
   el.setPointerCapture(e.pointerId);
+  // Tocco: tenendo premuto ~0,4 s la clip si "solleva" e si può trascinare ovunque nella timeline (anche su un'altra traccia).
+  if(e.pointerType!=='mouse'&&!dragState.edge){const st=dragState;st.touch=true;st.y=e.clientY;st.timer=setTimeout(()=>{if(dragState!==st||st.moved)return;st.armed=true;el.classList.add('lifting');el.style.pointerEvents='none';try{navigator.vibrate?.(18)}catch{}status('Trascina la clip dove vuoi, anche su un\'altra traccia')},380)}
  });
+ container.addEventListener('touchmove',e=>{if(dragState?.armed&&e.cancelable)e.preventDefault()},{passive:false});
  container.addEventListener('pointermove',e=>{
   const state=dragState;
   if(!state||state.pointer!==e.pointerId)return;
+  if(state.touch&&!state.armed){
+   const sel=container.querySelector('.clip[data-id="'+state.id+'"]')?.classList.contains('selected');
+   if(!sel){if(Math.hypot(e.clientX-state.x,e.clientY-(state.y||0))>9)clearTimeout(state.timer);return}
+   clearTimeout(state.timer);
+  }
+  if(state.armed){
+   const r=timeline.getBoundingClientRect();
+   if(e.clientX>r.right-48)timeline.scrollLeft+=14;else if(e.clientX<r.left+48)timeline.scrollLeft-=14;
+   const lift=container.querySelector('.clip[data-id="'+state.id+'"]');
+   if(lift)lift.style.transform='translateY('+(e.clientY-state.y)+'px)';
+   const under=document.elementFromPoint(e.clientX,e.clientY)?.closest('.trackbody');
+   container.querySelectorAll('.trackbody.drop-target').forEach(n=>{if(n!==under)n.classList.remove('drop-target')});under?.classList.add('drop-target');
+  }
   const delta=e.clientX-state.x+timeline.scrollLeft-state.scroll;
   if(Math.abs(delta)>(state.edge?2:5))state.moved=true;
   if(!state.moved)return;
@@ -1642,7 +1661,8 @@ function enableClipDragging(){
  container.addEventListener('pointerup',e=>{
   const state=dragState;
   if(!state||state.pointer!==e.pointerId)return;
-  dragState=null;
+  clearTimeout(state.timer);dragState=null;
+  container.querySelectorAll('.trackbody.drop-target').forEach(n=>n.classList.remove('drop-target'));
   const clip=project.clips.find(c=>c.id===state.id);
   if(!clip)return;
   if(!state.moved){if(!state.edge)selectTimelineClip(clip,e);return}
@@ -1661,7 +1681,7 @@ function enableClipDragging(){
   });
   status(state.edge?'Durata clip: '+duration(clip).toFixed(2)+' s':'Clip spostata sulla timeline');
  });
- container.addEventListener('pointercancel',()=>{dragState=null;refresh()});
+ container.addEventListener('pointercancel',()=>{if(dragState)clearTimeout(dragState.timer);dragState=null;refresh()});
  container.addEventListener('click',e=>{
   const el=e.target.closest('.clip');
   if(el&&e.detail===0){const clip=project.clips.find(c=>c.id===el.dataset.id);if(clip)selectTimelineClip(clip)}
@@ -1835,7 +1855,7 @@ function setupMobileHome(){
  $('mobileSearch').addEventListener('input',updateFilter);
  $('mobileExportTop').onclick=()=>$('export').click();$('mobilePlay').onclick=togglePlay;$('mobileAdd').onclick=()=>{pending=null;pendingStart=false;window.koreImportTarget=null};$('mobileTimeline').onclick=()=>{const open=document.body.classList.toggle('mobile-timeline-open');$('mobileTimeline').setAttribute('aria-pressed',String(open))};$('mobileSplit').onclick=()=>{document.body.classList.add('mobile-timeline-open');$('mobileTimeline').setAttribute('aria-pressed','true');split()};$('mobileText').onclick=()=>{$('addText').click();openMobileTools()};$('mobileEffects').onclick=()=>openAssetTab('effects');$('mobileSubtitles').onclick=openMobileCaptionsMenu;$('mobileModels').onclick=openHome;$('mobileAdvanced').onclick=openMobileTools;
  $('mobileEdit').onclick=()=>openEditor('models');$('mobileHomeButton').onclick=openStart;$('mobileModelBack').textContent='‹ Indietro';$('mobileModelBack').setAttribute('aria-label','Indietro alla Home');$('mobileModelBack').onclick=openStart;$('mobileStartModels').onclick=openHome;$('mobileStartEditor').onclick=openEditor;$('mobileStartImport').onclick=()=>{pending=null;pendingStart=true;window.koreImportTarget=null};$('mobilePickCancel').onclick=()=>{pending=null;$('mobilePickDialog').classList.add('hidden')};
- const input=$('import');input.addEventListener('cancel',()=>{pending=null;pendingStart=false;$('mobilePickDialog').classList.add('hidden')});input.onchange=async e=>{$('mobilePickDialog').classList.add('hidden');const files=[...e.target.files];e.target.value='';if(files.length)$('welcome').classList.add('hidden');if(pendingStart&&files.length)openEditor();pendingStart=false;await importFiles(files,{libraryOnly:!!pending});const template=pending;pending=null;if(template&&files.length&&Array.from(media.values()).some(m=>m.ready&&(m.kind==='image'||(m.kind==='video'&&Number.isFinite(m.el?.duration)&&m.el.duration>0))))insertSocialMixTemplate(template)};
+ const input=$('import');input.addEventListener('cancel',()=>{pending=null;pendingStart=false;$('mobilePickDialog').classList.add('hidden')});input.onchange=async e=>{$('mobilePickDialog').classList.add('hidden');const files=[...e.target.files],home=startedFromHome();e.target.value='';if(home&&files.length&&!pending)await freshProjectFromHome();if(files.length)$('welcome').classList.add('hidden');if(pendingStart&&files.length)openEditor();pendingStart=false;await importFiles(files,{libraryOnly:!!pending});const template=pending;pending=null;if(template&&files.length&&Array.from(media.values()).some(m=>m.ready&&(m.kind==='image'||(m.kind==='video'&&Number.isFinite(m.el?.duration)&&m.el.duration>0))))insertSocialMixTemplate(template)};
  mobile.addEventListener?.('change',e=>{if(!e.matches)document.body.classList.remove('mobile-home-open')});if(mobile.matches){render();openStart()}
 }
 
