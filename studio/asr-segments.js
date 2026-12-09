@@ -20,7 +20,7 @@ export async function recognizeSegments(model,samples,{language,wordTimestamps=f
  }
  async function window(from,to,depth=0){
   const left=Math.max(0,from-.8),right=Math.min(total,to+.8),audio=samples.slice(Math.floor(left*RATE),Math.ceil(right*RATE));
-  let energy=0;for(const v of audio)energy+=v*v;if(Math.sqrt(energy/Math.max(1,audio.length))<.0001)return;
+  let energy=0;for(const v of audio)energy+=v*v;if(Math.sqrt(energy/Math.max(1,audio.length))<.003)return;
   const {result,word}=await transcribe(audio);
   if(suspiciousRepetition(result.text)&&depth<1){retries++;const middle=(from+to)/2;progress('Rianalisi di un tratto ripetuto…');await window(from,middle,depth+1);await window(middle,to,depth+1);return}
   if(!Array.isArray(result.chunks)||!result.chunks.length){estimated=true;phraseWindows++;const text=String(result.text||'').trim();if(text)chunks.push({text,timestamp:[from,to]});return}

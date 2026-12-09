@@ -154,3 +154,16 @@ body.k-dock #kDock button small{font-size:10.5px}
 #highlightSaveSlot{margin-top:10px}
 #highlightSaveSlot .big-save{width:100%;min-height:64px;font-size:20px;font-weight:800;border-radius:18px;background:linear-gradient(135deg,#ff2d92,#a56eff);color:#fff;border:0}
 #highlightSaveSlot small{display:block;margin-top:6px;opacity:.8;text-align:center}
+/* Barra stili sottotitoli (appare toccando un sottotitolo) */
+#kStyleBar{position:fixed;left:8px;right:8px;z-index:3600;border:1px solid #ff2d9266;border-radius:18px;background:#160f1cf2;box-shadow:0 8px 30px #000a;padding:8px 8px 6px;color:#fff;font:13px system-ui,sans-serif;backdrop-filter:blur(10px)}
+#kStyleBar[hidden]{display:none}
+#kStyleBar .ksb-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#kStyleBar .ksb-head strong{flex:1;font-size:14px}
+#kStyleBar .ksb-scope{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-size:12px}
+#kStyleBar .ksb-scope.on{background:#ff2d92;border-color:#ff2d92}
+#kStyleBar .ksb-x{width:34px;height:34px;border-radius:50%;border:0;background:#ffffff18;color:#fff}
+#kStyleBar .ksb-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+#kStyleBar .ksb-strip button{flex:0 0 auto;width:92px;min-height:66px;border-radius:14px;border:2px solid transparent;background:#000000a0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+#kStyleBar .ksb-strip button.on{border-color:#ff2d92;background:#2a1030}
+#kStyleBar .ksb-aa{font-size:26px;line-height:1;font-weight:800}
+#kStyleBar small{font-size:10.5px;opacity:.85;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
