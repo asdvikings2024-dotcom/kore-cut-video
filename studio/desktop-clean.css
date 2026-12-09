@@ -196,3 +196,25 @@ body.k-stage.k-lib #kStageHud .ks-top{left:314px}
 body.k-stage.k-lib #kStageHud .ks-eye{left:314px}
 body.k-stage.k-lib #kStageHud .ks-bottom{left:314px}
 body.k-stage.k-lib #kStyleBar{left:314px}
+/* Pannello Elimina */
+#kDelSheet{position:fixed;inset:0;z-index:3800;background:#0009;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#kDelSheet[hidden]{display:none}
+#kDelSheet .kds-card{width:min(560px,100%);max-height:80dvh;overflow:auto;border-radius:24px;background:#1b1228;border:1px solid #ff2d9255;box-shadow:0 20px 60px #000c;padding:14px;color:#fff;font-family:system-ui,sans-serif}
+#kDelSheet .kds-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:18px}
+#kDelSheet .kds-x{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff18;color:#fff;font-size:18px}
+#kDelSheet .kds-row{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;margin:6px 0;padding:8px 14px;border-radius:16px;border:1px solid #ffffff25;background:#ffffff0f;color:#fff;text-align:left}
+#kDelSheet .kds-row .kds-i{font-size:26px;width:34px;text-align:center}
+#kDelSheet .kds-row b{display:block;font-size:16px}
+#kDelSheet .kds-row small{display:block;opacity:.7;font-size:12.5px;margin-top:2px}
+#kDelSheet .kds-danger{border-color:#ff4d6d88;background:#ff4d6d1f}
+#kDelSheet .kds-armed{background:#ff2d55;border-color:#ff2d55}
+#kDelSheet .kds-sec{margin:14px 4px 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+#kDelSheet .kds-hint{opacity:.8;margin:8px 4px}
+#transitionScope{display:flex;gap:6px;margin-bottom:8px}
+#transitionScope button{flex:1;min-height:44px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff10;color:#fff;font-weight:700}
+#transitionScope button[aria-pressed=true]{background:#ff2d92;border-color:#ff2d92}
+/* Timeline moderna: miniature nelle clip */
+#tracks .clip.kt-th{position:relative;border-radius:10px;background-color:#241633;box-shadow:inset 0 0 0 1px #ffffff26}
+#tracks .clip.kt-th::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#000b,#0000 38%,#0000 62%,#000a);pointer-events:none}
+#tracks .clip.kt-th>*{position:relative;z-index:1;font-weight:700;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 8px #000}
+#tracks .clip.kt-th.selected{box-shadow:0 0 0 2px #ff2d92,0 0 18px #ff2d9288}

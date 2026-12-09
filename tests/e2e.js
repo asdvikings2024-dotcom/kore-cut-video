@@ -97,6 +97,10 @@ let pass=0,fail=0;const check=(name,ok,extra='')=>{ok?pass++:fail++;console.log(
  await p.evaluate(()=>window.koreStage.enter());await wait(900);
  check('tutto schermo: pulsanti a schermo e video grande',await p.evaluate(()=>!document.getElementById('kStageHud').hidden&&document.querySelectorAll('#kStageHud .ks-btn').length>=10&&document.getElementById('preview').getBoundingClientRect().height>500));
  await p.evaluate(()=>window.koreStage.exit());await wait(300);
+ await p.evaluate(()=>window.koreDeleteUi.open());await wait(300);
+ check('Elimina: pannello con azioni (svuota timeline, ecc.)',await p.evaluate(()=>!document.getElementById('kDelSheet').hidden&&document.querySelectorAll('#kDelSheet .kds-row,#kDelSheet .kds-hint').length>=1));
+ await p.evaluate(()=>window.koreDeleteUi.close());
+ check('effetti nuovi in testa alla libreria (RGB Split, Zoom blur, Glitch…)',await p.evaluate(()=>(()=>{const v=[...document.querySelectorAll('#effect option')].map(o=>o.value);return v.indexOf('fxSpRgbSplit')>=0&&v.indexOf('fxSpRgbSplit')<12})()));
  check('nessun errore JavaScript durante i test',errors.length===0,errors.join('|'));
  await b.close();server.close();
  console.log('\n'+pass+' ok, '+fail+' falliti');process.exit(fail?1:0);

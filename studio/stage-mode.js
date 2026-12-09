@@ -16,7 +16,7 @@ function build(){
  side.append(
   btn('','✂','Dividi',click('split')),btn('','T','Testo',click('addText')),styleBtn,
   btn('','✦','Effetti',()=>openLib('showEffects')),btn('','⇄','Transizioni',()=>openLib('showTransitions')),
-  btn('','⚙','Proprietà',()=>{document.body.classList.toggle('k-insp')}),btn('ks-danger','🗑','Elimina',click('remove')));
+  btn('','⚙','Proprietà',()=>{document.body.classList.toggle('k-insp')}),btn('ks-danger','🗑','Elimina',()=>window.koreDeleteUi?.open()));
  const bottom=document.createElement('div');bottom.className='ks-bottom';
  playBtn=btn('ks-play','▶','',click('play'),'Riproduci o pausa');
  slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=1000;slider.value=0;slider.className='ks-seek';slider.setAttribute('aria-label','Posizione nel video');

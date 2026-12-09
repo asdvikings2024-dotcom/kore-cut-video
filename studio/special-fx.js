@@ -6,6 +6,7 @@ const PAL=['#ff2d92','#39f5ff','#ffe14e','#7cff5d','#a56eff','#ff8a3d'];
 
 // [valore, etichetta] per il menu effetti (i valori "fx…" compaiono anche nel pannello Effetti WOW del telefono)
 export const SPECIAL_FX=[
+ ['fxSpRgbSplit','🔴 RGB Split'],['fxSpZoomBlur','💨 Zoom blur'],['fxSpGlitch','📺 Glitch digitale'],['fxSpWave','🌊 Onda liquida'],['fxSpPixel','🟦 Pixel'],['fxSpTiles','🔳 Griglia 3×3'],['fxSpLens','🔍 Lente'],['fxSpPolaroid','📷 Polaroid'],['fxSpBlurBg','🌫 Sfondo sfocato'],['fxSpFlipBeat','🔁 Flip a ritmo'],['fxSpVhsRip','📼 VHS strappato'],['fxSpVortex','🌀 Vortice'],
  ['fxSpGraffiti','🎨 Graffiti spray'],['fxSpPaintDrip','🖌 Vernice che cola'],['fxSpDoodle','✏️ Doodle neon'],
  ['fxSpCamcorder','📹 Camcorder REC'],['fxSpSparkle','✨ Scintille'],['fxSpHearts','💖 Cuori'],
  ['fxSpConfetti','🎉 Coriandoli'],['fxSpSnow','❄️ Neve'],['fxSpRain','🌧 Pioggia'],
@@ -18,7 +19,7 @@ export const SPECIAL_MOTION=[
 ];
 export const SPECIAL_IDS=new Set([...SPECIAL_FX,...SPECIAL_MOTION].map(x=>x[0]));
 // effetti che hanno bisogno dell'immagine sorgente (disegnati con drawClipFx)
-export const SPECIAL_SOURCE=new Set(['fxSpMirror','fxSpKaleido','fxSpEcho']);
+export const SPECIAL_SOURCE=new Set(['fxSpMirror','fxSpKaleido','fxSpEcho','fxSpRgbSplit','fxSpZoomBlur','fxSpGlitch','fxSpWave','fxSpPixel','fxSpTiles','fxSpLens','fxSpPolaroid','fxSpBlurBg','fxSpFlipBeat','fxSpVhsRip','fxSpVortex']);
 
 const star4=(ctx,x,y,r,k=.22)=>{ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rr=i%2?r*k:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath()};
 const heart=(ctx,x,y,r)=>{ctx.beginPath();ctx.moveTo(x,y+r*.9);ctx.bezierCurveTo(x-r*1.6,y-r*.1,x-r*.7,y-r*1.1,x,y-r*.35);ctx.bezierCurveTo(x+r*.7,y-r*1.1,x+r*1.6,y-r*.1,x,y+r*.9);ctx.closePath()};
@@ -130,12 +131,61 @@ export function drawSpecial(ctx,v,s,w,h){
  ctx.restore();return true;
 }
 
-// Effetti che ridisegnano l'immagine sorgente (specchio, caleidoscopio, eco). ctx è già centrato sulla clip.
+// Effetti che ridisegnano l'immagine sorgente (specchio, RGB split, glitch, onda…). ctx è già centrato sulla clip.
+const _off={};const off=(k,w,h)=>{const c=_off[k]||(_off[k]=document.createElement('canvas'));w=Math.max(2,Math.round(w));h=Math.max(2,Math.round(h));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.imageSmoothingEnabled=true;x.clearRect(0,0,w,h);return c};
+const srcSize=el=>[el.videoWidth||el.naturalWidth||el.width||1,el.videoHeight||el.naturalHeight||el.height||1];
+const cap=(w,h,m=960)=>{const k=Math.min(1,m/Math.max(w,h));return[w*k,h*k]};
+const rr=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)};
+function blurred(el,w,h,div=14){const [sw,sh]=srcSize(el),c=off('blur',w/div,h/div);c.getContext('2d').drawImage(el,0,0,sw,sh,0,0,c.width,c.height);return c}
 export function drawSpecialSource(ctx,v,s,el,w,h){
  if(!SPECIAL_SOURCE.has(v))return false;
+ try{
+ const x=-w/2,y=-h/2,u=Math.min(w,h),[sw,sh]=srcSize(el),hit=Math.exp(-((s*2)%1)*7);
  if(v==='fxSpMirror'){ctx.save();ctx.beginPath();ctx.rect(0,-h/2,w/2,h);ctx.clip();ctx.scale(-1,1);ctx.drawImage(el,-w/2,-h/2,w,h);ctx.restore()}
  else if(v==='fxSpKaleido'){const k=1+.06*Math.sin(s*1.5);for(const [sx,sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){ctx.save();ctx.beginPath();ctx.rect(sx>0?0:-w/2,sy>0?0:-h/2,w/2,h/2);ctx.clip();ctx.scale(sx,sy);ctx.drawImage(el,0,0,w/2*k,h/2*k);ctx.restore()}}
  else if(v==='fxSpEcho'){for(let i=3;i>=1;i--){ctx.save();ctx.globalAlpha*=.22+(3-i)*.04;const k=1+i*.05,dx=Math.sin(s*3)*i*w*.012;ctx.drawImage(el,-w*k/2+dx,-h*k/2,w*k,h*k);ctx.restore()}}
+ else if(v==='fxSpRgbSplit'){
+  const [cw,ch]=cap(w,h),d=u*(.006+.022*hit)*(1+.4*Math.sin(s*3)),cols=['#ff0000','#00ff00','#0000ff'],offs=[[-d,-d*.3],[0,0],[d,d*.3]];
+  ctx.save();ctx.fillStyle='#000';ctx.fillRect(x-4,y-4,w+8,h+8);ctx.globalCompositeOperation='lighter';
+  cols.forEach((col,i)=>{const c=off('ch'+i,cw,ch),g=c.getContext('2d');g.drawImage(el,0,0,sw,sh,0,0,cw,ch);g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,cw,ch);ctx.drawImage(c,x+offs[i][0],y+offs[i][1],w,h)});
+  ctx.restore()}
+ else if(v==='fxSpZoomBlur'){
+  const maxZ=.05+.12*hit;ctx.drawImage(el,x,y,w,h);ctx.save();
+  for(let k=1;k<=8;k++){const z=1+maxZ*k/8;ctx.globalAlpha=.16;ctx.drawImage(el,-w*z/2,-h*z/2,w*z,h*z)}
+  ctx.restore()}
+ else if(v==='fxSpGlitch'){
+  ctx.drawImage(el,x,y,w,h);const slot=Math.floor(s*10),on=hash(slot)>.45||hit>.55;if(!on)return true;
+  for(let i=0;i<6;i++){const sy=hash(slot*7+i)*sh*.9,hh=sh*(.015+.07*hash(slot*3+i)),dx=(hash(slot*11+i)-.5)*w*.18;ctx.drawImage(el,0,sy,sw,hh,x+dx,y+sy/sh*h,w,hh/sh*h)}
+  ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.55;ctx.fillStyle='#00ffff';ctx.fillRect(x,y+hash(slot)*h,w,u*.006);ctx.fillStyle='#ff2d92';ctx.fillRect(x,y+hash(slot+9)*h,w,u*.004);ctx.restore()}
+ else if(v==='fxSpWave'){
+  const n=44,amp=w*(.016+.012*Math.sin(s*1.3));for(let i=0;i<n;i++){const dx=Math.sin(s*3.2+i*.42)*amp;ctx.drawImage(el,0,i*sh/n,sw,sh/n+1,x+dx-amp,y+i*h/n,w+amp*2,h/n+1)}}
+ else if(v==='fxSpPixel'){
+  const blk=Math.max(6,Math.round(u/(10+26*(.5+.5*Math.sin(s*1.6))))),c=off('px',w/blk,h/blk);c.getContext('2d').drawImage(el,0,0,sw,sh,0,0,c.width,c.height);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,x,y,w,h);ctx.restore()}
+ else if(v==='fxSpTiles'){
+  const tw=w/3,th=h/3;for(let r=0;r<3;r++)for(let c=0;c<3;c++){const k=1+.06*Math.sin(s*2+r*1.3+c*.9);ctx.save();ctx.beginPath();ctx.rect(x+c*tw,y+r*th,tw,th);ctx.clip();ctx.translate(x+c*tw+tw/2,y+r*th+th/2);ctx.scale(k,k);if((r+c)%2&&Math.floor(s*2)%2)ctx.scale(-1,1);ctx.drawImage(el,-tw/2,-th/2,tw,th);ctx.restore()}
+  ctx.save();ctx.strokeStyle='#08070c';ctx.lineWidth=Math.max(2,u*.006);for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(x+i*tw,y);ctx.lineTo(x+i*tw,y+h);ctx.moveTo(x,y+i*th);ctx.lineTo(x+w,y+i*th);ctx.stroke()}ctx.restore()}
+ else if(v==='fxSpLens'){
+  ctx.drawImage(el,x,y,w,h);const cx=Math.sin(s*.9)*w*.25,cy=Math.cos(s*1.3)*h*.18,r=u*.19,z=1.8;
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.clip();ctx.translate(cx,cy);ctx.scale(z,z);ctx.drawImage(el,x-cx,y-cy,w,h);ctx.restore();
+  ctx.save();ctx.strokeStyle='#ffffffee';ctx.lineWidth=u*.012;ctx.shadowColor='#39f5ff';ctx.shadowBlur=u*.04;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.stroke();ctx.restore()}
+ else if(v==='fxSpPolaroid'){
+  ctx.save();ctx.fillStyle='#120b1a';ctx.fillRect(x-4,y-4,w+8,h+8);ctx.globalAlpha=.5;ctx.drawImage(blurred(el,w,h),x-w*.1,y-h*.1,w*1.2,h*1.2);ctx.globalAlpha=1;
+  ctx.rotate(Math.sin(s*.8)*.035);const fw=w*.8,fh=h*.8,pad=fw*.05,bot=fh*.16;
+  ctx.shadowColor='#000b';ctx.shadowBlur=u*.04;ctx.fillStyle='#fbf8f2';ctx.fillRect(-fw/2,-fh/2-bot/2+pad*.6,fw,fh);ctx.shadowBlur=0;
+  const iw=fw-pad*2,ih=fh-pad-bot;ctx.save();ctx.beginPath();ctx.rect(-iw/2,-fh/2-bot/2+pad*.6+pad,iw,ih);ctx.clip();ctx.drawImage(el,-iw/2,-fh/2-bot/2+pad*.6+pad,iw,ih);ctx.restore();ctx.restore()}
+ else if(v==='fxSpBlurBg'){
+  ctx.save();ctx.drawImage(blurred(el,w,h),x-w*.12,y-h*.12,w*1.24,h*1.24);ctx.fillStyle='#00000066';ctx.fillRect(x,y,w,h);
+  const k=.8+.02*Math.sin(s*1.2);ctx.shadowColor='#000c';ctx.shadowBlur=u*.05;rr(ctx,-w*k/2,-h*k/2,w*k,h*k,u*.03);ctx.clip();ctx.shadowBlur=0;ctx.drawImage(el,-w*k/2,-h*k/2,w*k,h*k);ctx.restore()}
+ else if(v==='fxSpFlipBeat'){
+  const flip=Math.floor(s*2)%2===1,k=1+.05*hit;ctx.save();ctx.scale(flip?-k:k,k);ctx.drawImage(el,x,y,w,h);ctx.restore()}
+ else if(v==='fxSpVhsRip'){
+  const n=30,slot=Math.floor(s*14);for(let i=0;i<n;i++){const big=hash(slot*5+i)>.93?w*.05:0,dx=(hash(slot*13+i)-.5)*(w*.008+big);ctx.drawImage(el,0,i*sh/n,sw,sh/n+1,x+dx,y+i*h/n,w,h/n+1)}
+  ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.22;ctx.drawImage(el,x+u*.008,y,w,h);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.1;ctx.fillStyle='#000';for(let yy=0;yy<h;yy+=4)ctx.fillRect(x,y+yy,w,1.4);
+  const by=((s*.35)%1)*h;ctx.globalAlpha=.25;ctx.fillStyle='#fff';ctx.fillRect(x,y+by,w,u*.012);ctx.restore()}
+ else if(v==='fxSpVortex'){
+  const R=Math.hypot(w,h)/2,tw=.5*Math.sin(s*1.2);ctx.drawImage(el,x,y,w,h);
+  for(let k=1;k<=7;k++){const r=R*(1-k/8),ang=tw*k/7;ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.clip();ctx.rotate(ang);const z=1+.05*k;ctx.scale(z,z);ctx.drawImage(el,x,y,w,h);ctx.restore()}}
+ }catch{}
  return true;
 }
 
