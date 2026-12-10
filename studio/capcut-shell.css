@@ -53,3 +53,14 @@ body.k-cc.k-dock #kEmpty{left:340px}
 .stage.k-drop{outline:3px dashed rgb(255,45,146);outline-offset:-8px}
 body.k-isempty #kStyleBar,body.k-isempty #kStageHud{display:none!important}
 .k-newvideo{order:-1}
+
+#kSubPanel{display:none}
+body.k-cc #kSubPanel{display:block;position:absolute;left:0;top:0;bottom:0;width:340px;z-index:6;overflow:auto;padding:16px 14px;background:var(--panel);border-right:1px solid var(--line);color:var(--tx)}
+body.k-cc #kSubPanel[hidden]{display:none}
+#kSubPanel h3{margin:0 0 4px;font-size:18px}
+#kSubPanel>p{margin:0 0 14px;font-size:13px;color:var(--mut)}
+#kSubPanel .ksp-card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:0 0 10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--tx);cursor:pointer}
+#kSubPanel .ksp-card:hover{border-color:rgb(255,45,146)}
+#kSubPanel .ksp-card i{flex:0 0 42px;height:42px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:20px;background:linear-gradient(135deg,rgba(255,45,146,.22),rgba(168,85,247,.22))}
+#kSubPanel .ksp-card strong{display:block;font-size:14px}
+#kSubPanel .ksp-card small{display:block;margin-top:2px;font-size:12px;color:var(--mut);line-height:1.35}

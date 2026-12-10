@@ -51,8 +51,8 @@
 .kore-entry .entry-card-arrow{position:absolute;top:20px;right:20px;font-size:23px;color:#a788ac;font-weight:300;transition:transform .25s}
 .kore-entry .entry-card:hover .entry-card-arrow{transform:translate(2px,-2px);color:#ffc5e9}
 .kore-entry .entry-card-tag{position:absolute;top:27px;left:70px;font-size:8px;letter-spacing:1.2px;font-weight:600;color:#937b9b}
-#welcome.kore-entry #desktopEntryImport{border-color:#f574b943!important;background:linear-gradient(130deg,#ce267d34,#773b8a14)!important}
-#welcome.kore-entry #desktopEntryImport .entry-icon{color:#ffd2e9;background:#f674bc15}
+#welcome.kore-entry #desktopEntryImport,#welcome.kore-entry .k-newvideo{border-color:#f574b943!important;background:linear-gradient(130deg,#ce267d34,#773b8a14)!important}
+#welcome.kore-entry #desktopEntryImport .entry-icon,#welcome.kore-entry .k-newvideo .entry-icon{color:#ffd2e9;background:#f674bc15}
 #welcome.kore-entry .entry-footer{position:relative;width:min(1400px,calc(100% - 100px));margin:10px auto 24px;display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:10px;line-height:1.5;color:#7e6c88;flex:0 0 auto}
 .kore-entry .entry-footer>span:first-child{font-size:8px;letter-spacing:2px}.kore-entry .entry-footer i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#f574b9;margin-right:7px}
 .kore-entry :is(button,a,label.entry-card):focus-visible{outline:2px solid #ffc2e7!important;outline-offset:4px!important}

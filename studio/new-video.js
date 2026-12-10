@@ -1,15 +1,17 @@
 // "Crea nuovo video" apre subito l'editor vuoto (niente richiesta di file) + schermata vuota con invito a caricare.
 const $=id=>document.getElementById(id);
-function addNewCard(parent,openId){
+function addNewCard(parent,openId,tplId){
  if(!parent||parent.querySelector('.k-newvideo'))return;
- const b=document.createElement('button');b.type='button';b.className='entry-card primary k-newvideo';
- b.innerHTML='<span class="entry-icon">＋</span><span class="entry-card-copy"><strong>Crea nuovo video</strong><small>Apri subito l’editor e aggiungi i media quando vuoi.</small></span>';
- b.onclick=async()=>{try{await window.koreNewProject?.()}catch(e){}$(openId)?.click()};
+ const tpl=document.getElementById(tplId);if(tpl&&!tpl.dataset.entryCard)return; // aspetta che il menu sia pronto
+ const arrow=tpl?.querySelector('.entry-card-arrow')?.innerHTML||'';
+ const b=document.createElement('button');b.type='button';b.className='entry-card k-newvideo';b.dataset.entryCard='video';
+ b.innerHTML='<span class="entry-icon mobile-action-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 9v6M9 12h6"/></svg></span><span class="entry-card-copy"><strong>Crea nuovo video</strong><small>Apri subito l’editor e aggiungi i media dopo.</small></span><span class="entry-card-arrow" aria-hidden="true">'+arrow+'</span><span class="entry-card-tag">NUOVO</span>';
+ b.onclick=async()=>{try{await window.koreNewProject?.()}catch(e){}document.getElementById(openId)?.click()};
  parent.prepend(b);
 }
 function installHome(){
- addNewCard($('desktopOpenEditor')?.parentElement,'desktopOpenEditor');
- addNewCard($('mobileStartEditor')?.parentElement,'mobileStartEditor');
+ addNewCard($('desktopOpenEditor')?.parentElement,'desktopOpenEditor','desktopEntryImport');
+ addNewCard($('mobileStartEditor')?.parentElement,'mobileStartEditor','mobileStartImport');
  const mi=document.querySelector('#mobileStart .mobile-start-actions');
  if(mi&&!mi.querySelector('.k-newvideo')){
   const b=document.createElement('button');b.type='button';b.className='primary k-newvideo';
