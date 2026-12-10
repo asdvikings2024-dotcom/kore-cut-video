@@ -40,3 +40,16 @@ body.k-cc .stage .canvas-wrap,body.k-cc #preview{border-radius:10px}
 body.k-cc.k-focus .tracktop,body.k-cc.k-focus #timeline{display:block!important}
 body.k-cc.k-dock.k-focus main.layout>.bottom{display:flex!important}
 body.k-cc.k-insp #inspector{top:68px!important;right:12px!important;height:calc(100dvh - 80px)!important;max-height:calc(100dvh - 80px)!important;border-radius:14px!important;background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--tx)}
+/* Editor vuoto: invito a caricare, come nei migliori editor */
+#kEmpty{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;pointer-events:none}
+#kEmpty[hidden]{display:none}
+#kEmpty>*{pointer-events:auto}
+#kEmpty .ke-plus{width:64px;height:64px;border:0;border-radius:18px;background:linear-gradient(135deg,rgb(255,45,146),rgb(168,85,247));color:rgb(255,255,255);font-size:34px;font-weight:300;line-height:1;cursor:pointer;box-shadow:0 10px 30px rgba(255,45,146,.35);margin-bottom:10px}
+#kEmpty strong{font-size:17px;color:inherit}
+#kEmpty span:not(.x){font-size:14px;opacity:.65}
+body.k-cc.k-dock #kEmpty{left:340px}
+#kTlEmpty{margin:10px 16px;padding:16px;border-radius:10px;background:rgba(127,127,140,.14);text-align:center;font-size:14px;opacity:.8;cursor:pointer}
+#kTlEmpty[hidden]{display:none}
+.stage.k-drop{outline:3px dashed rgb(255,45,146);outline-offset:-8px}
+body.k-isempty #kStyleBar,body.k-isempty #kStageHud{display:none!important}
+.k-newvideo{order:-1}
