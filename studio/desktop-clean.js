@@ -70,3 +70,6 @@
  const place=()=>{if(insp.firstElementChild!==done)insp.prepend(done)};
  place();new MutationObserver(place).observe(insp,{childList:true});
 })();
+
+// Pulsanti principali (Riproduci, Foto e video, Esporta) evidenziati con il gradiente viola/rosa
+(()=>{const mark=()=>document.querySelectorAll('.toolbar button,#kDock button').forEach(b=>{if(/^\W*(Riproduci|Pausa|Foto e video|Esporta|Importa)\b/i.test(b.textContent.trim()))b.classList.add('kcta')});mark();new MutationObserver(mark).observe(document.body,{childList:true,subtree:true})})();
