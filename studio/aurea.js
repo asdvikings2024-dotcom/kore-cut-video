@@ -8,8 +8,8 @@ function map(r,g,b,mode){
  const[h,s,l]=rgb2hsl(r,g,b),light=mode==='aurea-light';
  if(s>.3&&l>.12&&l<.92){ // colori vivi: restano rosa e viola, piu' puliti e luminosi
   const nh=(h>=15&&h<=290)?(h<150?330:h):h;return hsl2rgb(nh,.92,light?Math.min(Math.max(l,.4),.5):Math.max(l,.58))}
- if(light){const nl=l<.3?.985-l*.12:l>.7?Math.max(.07,(1-l)*.5):1-l;return hsl2rgb(280+ (1-nl)*50,.62*(1-Math.abs(nl-.5)*1.6)+.12,Math.min(nl,.955))}
- return l<.3?hsl2rgb(268+l*40,.58,.085+l*.62):[r,g,b]; // nero alleggerito: prugna/indaco profondo
+ if(light){const nl=l<.3?.985-l*.12:l>.7?Math.max(.07,(1-l)*.5):1-l;return hsl2rgb(300,.10*(1-Math.abs(nl-.5)*1.6)+.04,Math.min(nl,.97))}
+ return l<.3?hsl2rgb(270,.16,.075+l*.62):[r,g,b]; // nero alleggerito: prugna/indaco profondo
 }
 function conv(text,mode){
  return text.replace(/(:\s*|\s)(white|black)(?=[\s;,)!}]|$)/gi,(m,p,k)=>p+(k.toLowerCase()==='white'?'#ffffff':'#000000')).replace(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b/gi,(m,x)=>{
@@ -28,8 +28,8 @@ let current='aurea-dark';
 export function setTheme(mode){
  if(!MODES.includes(mode))mode='aurea-dark';current=mode;
  document.getElementById('koreAurea')?.remove();document.documentElement.dataset.koreTheme=mode;
- {const st=document.createElement('style');st.id='koreAurea';st.textContent=build(mode)+'\nhtml,body{background-color:'+(mode==='aurea-light'?'#fbf5fa':'#150d29')+'}';document.head.append(st);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content',mode==='aurea-light'?'#efe2ff':'#150d29')}
+ {const st=document.createElement('style');st.id='koreAurea';st.textContent=build(mode)+'\nhtml,body{background-color:'+(mode==='aurea-light'?'#f1f2f6':'#121115')+';background-image:'+(mode==='aurea-light'?'linear-gradient(180deg,#f4f4f8,#eceef3)':'linear-gradient(180deg,#17151c,#0f0e13)')+';background-attachment:fixed}';document.head.append(st);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',mode==='aurea-light'?'#f1f2f6':'#121115')}
  document.body.dataset.look=mode==='aurea-light'?'light':'graphite';
  document.querySelectorAll('.projects-home-card').forEach(e=>{if(mode==='aurea-light'){e.style.setProperty('background','linear-gradient(120deg,#b00af518,#ffffffb8)','important');e.style.setProperty('color','#1b1020','important')}else{e.style.removeProperty('background');e.style.removeProperty('color')}});
  try{localStorage.setItem(KEY,mode)}catch(e){}
