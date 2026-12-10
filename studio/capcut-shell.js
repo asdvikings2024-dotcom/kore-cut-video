@@ -1,16 +1,16 @@
 // Desktop in stile editor professionale: barra strumenti a sinistra, pannello contenuti, anteprima al centro,
 // timeline con i suoi strumenti sotto. Riusa i pulsanti esistenti (stessi comandi), cambia solo dove stanno.
 const mq=matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)');
-const RAIL=['add','lib','txt','aud','cap','asr','fx','tr','ov','more'];
+const RAIL=['add','lib','txt','aud','cap','fx','tr','ov','more'];
 const TL=['undo','play','split','del'];
-const TOP=['prop','fv','fs','exp'];
-const LABEL={add:'Media',txt:'Testo',aud:'Audio',ov:'Overlay',fx:'Effetti',tr:'Transizioni',lib:'Libreria',more:'Altro',cap:'Sottotitoli',asr:'Trascrizione'};
-const EXTRA={cap:['▤',null],asr:['🎙','videoTranscribe']};
+const TOP=['prop','exp'];
+const LABEL={add:'Media',txt:'Testo',aud:'Audio',ov:'Overlay',fx:'Effetti',tr:'Transizioni',lib:'Modelli',more:'Altro',cap:'Sottotitoli',asr:'Trascrizione'};
+const EXTRA={cap:['▤',null]};
 const SUB=[['🎙','Trascrizione AI','Scrive i sottotitoli dal parlato del video, parola per parola','videoTranscribe'],['✎','Scrivi o incolla il testo','Crea i sottotitoli a mano, anche in stile karaoke','addCaptions'],['↑','Importa file SRT / VTT','Usa sottotitoli già pronti, sincronizzati nel tempo','importSrt'],['✦','Stili ed effetti parole','Font, colori e karaoke su sottotitoli esistenti','captionStyles'],['↓','Esporta SRT','Scarica i sottotitoli come file','exportSrt']];
 function subPanel(){let p=document.getElementById('kSubPanel');if(p)return p;const stage=document.querySelector('main.layout>.stage');if(!stage)return null;p=document.createElement('aside');p.id='kSubPanel';p.hidden=true;p.innerHTML='<h3>Sottotitoli</h3><p>Scegli come crearli o modificarli.</p>';for(const [ic,t,d,id] of SUB){const b=document.createElement('button');b.type='button';b.className='ksp-card';b.innerHTML='<i aria-hidden="true">'+ic+'</i><span><strong>'+t+'</strong><small>'+d+'</small></span>';b.onclick=()=>{document.getElementById(id)?.click()};p.append(b)}stage.append(p);return p}
 function showSub(on){const p=subPanel();if(p)p.hidden=!on;document.querySelector('#kDock [data-k=cap]')?.classList.toggle('on',!!on)}
-document.addEventListener('click',e=>{const b=e.target.closest?.('#kDock button');if(!b)return;if(b.dataset.k==='cap'){showSub(document.getElementById('kSubPanel')?.hidden!==false)}else showSub(false)},true);
-let orig=null;
+document.addEventListener('click',e=>{const b=e.target.closest?.('#kDock button');if(!b)return;if(b.dataset.k==='lib'&&document.body.classList.contains('k-cc')){e.stopImmediatePropagation();e.preventDefault();document.getElementById('showTemplates')?.click();}if(b.dataset.k==='cap'){showSub(document.getElementById('kSubPanel')?.hidden!==false)}else showSub(false)},true);
+let orig=null;document.body.dataset.pastel='1';
 function btn(k){return document.querySelector('#kDock [data-k="'+k+'"]')||document.querySelector('[data-k="'+k+'"]')}
 function bar(){let b=document.getElementById('kTlBar');if(!b){b=document.createElement('div');b.id='kTlBar';const bottom=document.querySelector('main.layout>.bottom');bottom?.prepend(b)}return b}
 function top(){let a=document.querySelector('header .header-actions');return a}

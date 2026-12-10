@@ -64,3 +64,36 @@ body.k-cc #kSubPanel[hidden]{display:none}
 #kSubPanel .ksp-card i{flex:0 0 42px;height:42px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:20px;background:linear-gradient(135deg,rgba(255,45,146,.22),rgba(168,85,247,.22))}
 #kSubPanel .ksp-card strong{display:block;font-size:14px}
 #kSubPanel .ksp-card small{display:block;margin-top:2px;font-size:12px;color:var(--mut);line-height:1.35}
+
+/* meno ripetizioni: schede del pannello già nella barra, ora nascosta; secondi duplicati */
+body.k-cc #assetDock .asset-tabs,body.k-cc #assetDock [id^=show]{display:none!important}
+body.k-cc .tracktop label[for=timeInput],body.k-cc #timeInput,body.k-cc .tracktop .time-input{display:none!important}
+body.k-cc #assetDock>header h3,body.k-cc #assetDock>header strong{font-size:13px}
+/* colori leggeri diversi per ogni casella (stesso tema) */
+body[data-pastel] #kDock [data-k=add]{--c:#ff7ab8}
+body[data-pastel] #kDock [data-k=lib]{--c:#b995ff}
+body[data-pastel] #kDock [data-k=txt]{--c:#7cc8ff}
+body[data-pastel] #kDock [data-k=aud]{--c:#5fe0c8}
+body[data-pastel] #kDock [data-k=cap]{--c:#ffc27a}
+body[data-pastel] #kDock [data-k=fx]{--c:#f58ad9}
+body[data-pastel] #kDock [data-k=tr]{--c:#8fa6ff}
+body[data-pastel] #kDock [data-k=ov]{--c:#8fe9a6}
+body[data-pastel] #kDock [data-k=more]{--c:#c4c4d2}
+body[data-pastel].k-cc #kDock button:not([data-k=add]) span{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:20px;color:var(--c)!important;background:color-mix(in srgb,var(--c) 18%,transparent)}
+body[data-pastel].k-cc #kDock button:not([data-k=add]):hover span{background:color-mix(in srgb,var(--c) 30%,transparent)}
+body[data-pastel].k-cc #kDock button.on:not([data-k=add]){background:color-mix(in srgb,var(--c) 14%,transparent)!important;color:var(--c)!important}
+body[data-pastel].k-cc #kDock button.on span{background:color-mix(in srgb,var(--c) 34%,transparent)}
+body[data-pastel][data-look="light"].k-cc #kDock button:not([data-k=add]) span{color:color-mix(in srgb,var(--c) 62%,#000)!important}
+body[data-pastel] #kSubPanel .ksp-card:nth-child(4n+3) i{--c:#7cc8ff}
+body[data-pastel] #kSubPanel .ksp-card:nth-child(4n+4) i{--c:#ffc27a}
+body[data-pastel] #kSubPanel .ksp-card:nth-child(4n+5) i{--c:#5fe0c8}
+body[data-pastel] #kSubPanel .ksp-card:nth-child(4n+6) i{--c:#b995ff}
+body[data-pastel] #kSubPanel .ksp-card i{--c:#ff7ab8;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+/* Home: icone con colori diversi */
+body[data-pastel] #welcome.kore-entry [data-entry-card=video] .entry-icon{color:#ff7ab8;background:color-mix(in srgb,#ff7ab8 16%,transparent)}
+body[data-pastel] #welcome.kore-entry [data-entry-card=photo] .entry-icon{color:#7cc8ff;background:color-mix(in srgb,#7cc8ff 16%,transparent)}
+body[data-pastel] #welcome.kore-entry [data-entry-card=models] .entry-icon{color:#b995ff;background:color-mix(in srgb,#b995ff 16%,transparent)}
+body[data-pastel] #welcome.kore-entry [data-entry-card=highlights] .entry-icon{color:#ffc27a;background:color-mix(in srgb,#ffc27a 16%,transparent)}
+body[data-pastel] #welcome.kore-entry [data-entry-card=projects] .entry-icon{color:#5fe0c8;background:color-mix(in srgb,#5fe0c8 16%,transparent)}
+body[data-pastel] #welcome.kore-entry .entry-card:last-child .entry-icon{color:#8fe9a6;background:color-mix(in srgb,#8fe9a6 16%,transparent)}
+body.k-cc #kDock [data-k=fv],body.k-cc #kDock [data-k=fs]{display:none!important}

@@ -114,3 +114,5 @@
 
 .kore-entry .entry-card-arrow svg{width:18px;height:18px}.kore-entry .entry-motion-toggle svg{width:14px;height:14px;display:block}
 body.phone-polished[data-look] #mobileStart.kore-entry.entry-motion-paused #mobileStartImport,body.phone-polished[data-look] #mobileStart.kore-entry.entry-sleep #mobileStartImport{animation-play-state:paused!important}
+
+#welcome.kore-entry #desktopOpenEditor{display:none!important}
