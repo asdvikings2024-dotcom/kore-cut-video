@@ -1,0 +1,230 @@
+.k-empty-cta{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#fff;pointer-events:none}
+.k-empty-cta[hidden]{display:none}
+.k-empty-cta>*{pointer-events:auto}
+.k-empty-cta strong{font-size:22px;letter-spacing:.2px}
+.k-empty-cta small{opacity:.7;font-size:13px}
+.k-empty-plus{position:relative;width:120px;height:120px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#ff2f8f,#8a4dff);box-shadow:0 0 0 0 #ff2f8f88,0 10px 50px #ff2f8f66;animation:kEmptyPulse 2.4s ease-out infinite;transition:transform .2s}
+.k-empty-plus span{font-size:64px;line-height:1;font-weight:300}
+.k-empty-plus:hover{transform:scale(1.07)}
+.k-empty-plus:before{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid #ff6fb866;animation:kEmptySpin 8s linear infinite;border-top-color:transparent;border-left-color:transparent}
+@keyframes kEmptyPulse{0%{box-shadow:0 0 0 0 #ff2f8f88,0 10px 50px #ff2f8f66}70%{box-shadow:0 0 0 34px #ff2f8f00,0 10px 50px #ff2f8f66}100%{box-shadow:0 0 0 0 #ff2f8f00,0 10px 50px #ff2f8f66}}
+@keyframes kEmptySpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.k-empty-plus,.k-empty-plus:before{animation:none}}
+/* niente ripetizioni: un solo "Importa" nella libreria, il resto nascosto finché non serve */
+@media(min-width:760px){
+ body.k-empty #dockImport,body.k-empty .toolbar .audio-import-button,body.k-empty #showMedia,body.k-empty .desktop-audio-drop,body.k-empty #mediaLibrary .asset-hint,body.k-empty #projectMedia .asset-hint,body.k-empty .desktop-project-media h3,body.k-empty #status{display:none!important}
+ .toolbar .audio-import-button{display:none}
+}
+
+/* ===== Modalità tablet/computer: barra comandi fissa in basso, editor che sta tutto nello schermo ===== */
+#kDock,#kMore{display:none}
+@media(min-width:760px){
+ body.k-dock{padding-bottom:0!important;overflow:hidden}
+ body.k-dock #kDock{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:6px;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));overflow-x:auto;background:#120d18;border-top:1px solid #ff4fa044;box-shadow:0 -10px 40px #000a}
+ #kDock button{flex:0 0 auto;min-width:68px;height:70px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:16px;background:#ffffff12;color:#fff;cursor:pointer;font:600 13px inherit}
+ #kDock button span{font-size:26px;line-height:1}
+ #kDock button small{font-size:11px;font-weight:600;white-space:nowrap}
+ #kDock button:active{transform:scale(.94);background:#ff2f8f55}
+ #kDock button.on{background:#ff2f8f55}
+ #kDock [data-k=add],#kDock [data-k=exp],#kDock [data-k=play]{background:linear-gradient(135deg,#ff2f8f,#8a4dff)}
+ /* tutto nello schermo: l'anteprima prende lo spazio libero */
+ body.k-dock main.layout{height:calc(100dvh - 58px - 92px - env(safe-area-inset-bottom))!important;min-height:0;grid-template-rows:minmax(160px,1fr) auto!important}
+ body.k-dock .stage{min-height:0}
+ body.k-dock .bottom{overflow:hidden}
+ /* via le righe di pulsanti piccoli: sono tutte nel pannello "Altro" */
+ body.k-dock .toolbar,body.k-dock .editbar,body.k-dock #phoneClipBar,body.k-dock #status,body.k-dock #phoneTimelineHandle,body.k-dock #exportPanel #export,body.k-dock header .pill,body.k-dock #workspaceFocus,body.k-dock #workspaceHelp,body.k-dock #openHighlights{display:none!important}
+ body.k-dock:not(.k-lib) #assetDock{display:none!important}
+ body.k-app>header{display:none!important}
+ body.k-app main.layout{height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important}
+ #kDockToast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:70;max-width:min(560px,90vw);padding:12px 18px;border-radius:16px;background:#1c1721;color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+ #kDockToast.on{opacity:1}
+ #kMore.on{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:#000b}
+ #kMore .km-box{width:min(980px,100%);max-height:84dvh;overflow-y:auto;padding:16px 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#1a1320;color:#fff}
+ #kMore .km-head{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:6px}
+ #kMore .km-x{width:46px;height:46px;border-radius:50%;border:0;background:#ffffff1c;color:#fff;font-size:18px}
+ #kMore h4{margin:14px 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#ff9fd0}
+ #kMore .km-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+ #kMore .km-grid button{min-height:58px;padding:8px 12px;border-radius:14px;border:0;background:#ffffff14;color:#fff;font:600 15px inherit;text-align:center}
+ #kMore .km-grid button.danger{background:#ff3b5c33;color:#ffb3c0}
+ #kMore .km-grid button:disabled{opacity:.35}
+}
+@media(min-width:760px) and (max-width:1199px){
+ body.k-dock:not(.k-insp) #inspector{display:none!important}
+ body.k-dock.k-insp #inspector{position:fixed!important;top:66px;right:8px;bottom:100px;width:min(360px,92vw)!important;height:auto!important;z-index:55;overflow-y:auto;box-shadow:0 10px 50px #000c}
+}
+@media(min-width:760px){body.k-app:not(.k-insp) #inspector{display:none!important}}
+@media(min-width:760px){
+ body.k-dock #timeline{max-height:150px;overflow-y:auto}
+ body.k-dock .bottom{gap:6px!important;padding-top:6px!important}
+ body.k-dock #exportPanel{margin:0!important}
+}
+@media(min-width:760px){body.k-dock #exportPanel{display:none!important}}
+
+/* Menu icone grandi: sopra la timeline, tra anteprima e montaggio */
+@media(min-width:760px){
+ body.k-dock main.layout #kDock{position:static!important;left:auto;right:auto;bottom:auto;width:auto;box-shadow:none;border-top:1px solid #ff4fa033;border-bottom:1px solid #ff4fa033;padding:8px 10px}
+ body.k-dock main.layout{height:calc(100dvh - 58px)!important;grid-template-rows:minmax(160px,1fr) auto auto!important}
+ body.k-app main.layout{height:100dvh!important}
+ #kDockToast{bottom:24px!important}
+}
+@media(min-width:760px){body.k-dock main.layout>.stage{grid-row:1!important}body.k-dock main.layout>#kDock{grid-row:2!important}body.k-dock main.layout>.bottom{grid-row:3!important}}
+
+/* Sottotitoli AI: pulsante Genera e stato sempre visibili (prima erano in fondo a un modulo lungo) */
+#koreVideoAsrDialog .kore-caption-panel{position:relative}
+#koreVideoAsrDialog .kore-speech-actions:last-child,#koreVideoAsrDialog .kore-caption-panel>.kore-speech-actions:last-of-type{position:sticky;bottom:0;z-index:5;margin:0 -6px;padding:10px 6px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#1a1320cc,#1a1320 30%);backdrop-filter:blur(8px)}
+#koreVideoAsrDialog .kore-speech-actions button.primary{min-height:54px;font-size:17px}
+#koreVideoAsrDialog .kore-speech-status{position:sticky;bottom:84px;z-index:5;background:#1a1320;border-radius:12px;margin:6px 0}
+#koreVideoAsrDialog .kore-caption-panel>button:first-child{position:static!important;margin-left:auto}
+
+.k-empty-cta.loading .k-empty-plus{animation:none;opacity:.75}
+.k-empty-cta.loading .k-empty-plus span{display:inline-block;animation:kEmptySpin 1.2s linear infinite}
+@media(min-width:760px){#koreImportFeedback{bottom:auto!important;top:70px!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:min(560px,92vw);box-sizing:border-box}}
+/* Pannello Proprietà: cassetto a destra con altezza esplicita (prima si allungava fuori schermo) */
+@media(min-width:760px){
+ body.k-dock.k-insp #inspector{position:fixed!important;top:calc(env(safe-area-inset-top) + 64px)!important;right:8px!important;left:auto!important;bottom:auto!important;width:min(380px,92vw)!important;height:calc(100dvh - 64px - env(safe-area-inset-top) - 112px)!important;max-height:calc(100dvh - 64px - env(safe-area-inset-top) - 112px)!important;min-height:0!important;overflow-y:auto!important;z-index:55;border-radius:20px;-webkit-overflow-scrolling:touch}
+ body.k-dock.k-app.k-insp #inspector{top:calc(env(safe-area-inset-top) + 12px)!important;height:calc(100dvh - 12px - env(safe-area-inset-top) - 112px)!important;max-height:calc(100dvh - 12px - env(safe-area-inset-top) - 112px)!important}
+}
+
+/* Proprietà: cassetto solo sopra l'anteprima, così barra comandi e timeline restano usabili */
+@media(min-width:760px){
+ body.k-dock.k-insp #inspector,body.k-dock.k-app.k-insp #inspector{top:var(--kst-top,70px)!important;height:var(--kst-h,300px)!important;max-height:var(--kst-h,300px)!important;background:#1b1228!important;background-image:none!important;border:1px solid #ff4fa044}
+}
+/* Pannello "Altro": scorre col dito anche su iPad (altezza legata al contenitore, non a dvh) */
+@media(min-width:760px){
+ #kMore.on{align-items:flex-end;padding-top:max(24px,env(safe-area-inset-top))}
+ #kMore .km-box{max-height:100%!important;height:auto;min-height:0;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+ #kMore .km-head{position:sticky;top:-16px;z-index:2;margin:-16px -18px 6px;padding:16px 18px 10px;background:#1a1320}
+ #kMore .km-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ #kMore .km-grid button{min-height:54px}
+}
+
+/* tablet: pannello tocco di lato (non copre la timeline) e niente riga audio ingombrante */
+body.k-dock #koreTouchEditor{position:fixed!important;top:var(--kst-top,70px)!important;bottom:auto!important;left:auto!important;right:10px!important;transform:none!important;width:min(380px,34vw)!important;max-width:none!important;max-height:var(--kst-h,300px)!important;overflow-y:auto!important;box-sizing:border-box}
+body.k-dock.k-insp #koreTouchEditor{display:none!important}
+body.k-dock #koreTouchEditor button{min-height:38px;padding:6px 8px;font-size:13px}
+body.k-dock .desktop-audio-drop{display:none!important}
+
+/* transizioni: dove applicare e durata (sempre visibili in cima alla lista) */
+.trn-ctl{display:grid;gap:6px;margin:0 0 8px;position:sticky;top:0;z-index:3;padding:6px 0;background:#1b1325}
+#transitionSide{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#transitionSide button{min-height:40px;padding:4px 6px;border-radius:12px;border:1px solid #ffffff33;background:#2a1d33;color:#fff;font-weight:700;font-size:13px}
+#transitionSide button[aria-pressed="true"]{background:#ff2d92;border-color:#ff87bd}
+.trn-dur{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font-size:13px}
+.trn-dur input{width:100%;min-height:34px}
+
+/* anteprima grande: timeline compatta; con pannelli aperti o tasto Anteprima la timeline si nasconde */
+body.k-dock #timeline{max-height:150px;overflow-y:auto}
+body.k-dock.k-focus .tracktop,body.k-dock.k-focus #timeline{display:none!important}
+#koreExportDialog .big-save{width:100%;min-height:64px;font-size:20px;font-weight:800;border-radius:18px;background:linear-gradient(135deg,#ff2d92,#a56eff);color:#fff;border:0;margin-bottom:8px}
+body.k-dock.k-focus .bottom{grid-template-rows:none!important;grid-auto-rows:auto!important;min-height:0!important}
+body.k-dock #kDock{gap:4px;justify-content:center}
+body.k-dock #kDock button{flex:1 1 0;min-width:0;max-width:92px;padding:6px 2px}
+body.k-dock #kDock button small{font-size:10.5px}
+
+#kSocialBadge{margin-left:8px;padding:6px 12px;min-height:36px;border-radius:999px;border:1px solid #4be3a0;background:#0f2a22;color:#b9ffe0;font-weight:700;font-size:13px;white-space:nowrap}
+#kSocialBadge[data-over="1"]{border-color:#ff5a6e;background:#3a1019;color:#ffc2c9}
+.k-sdlg button{display:block;width:100%;min-height:50px;margin-top:8px}
+
+/* Best Moment */
+#koreBestDialog{width:min(560px,94vw);max-height:92dvh;overflow:auto;border-radius:22px;padding:18px;box-sizing:border-box}
+#koreBestDialog header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#koreBestDialog h3{margin:0;font-size:22px}
+.k-bm-x{min-width:44px;min-height:44px;border-radius:14px}
+.k-bm-sub{font-size:14px;opacity:.85;line-height:1.4}
+.k-bm-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.k-bm-chip{min-height:48px;min-width:64px;padding:6px 14px;border-radius:14px;border:1px solid #ffffff33;background:#2a1d33;color:#fff;font-weight:800;font-size:16px}
+.k-bm-chip[aria-pressed="true"]{background:#ff2d92;border-color:#ff87bd}
+.k-bm-custom{display:flex;gap:6px;align-items:center;font-size:13px}
+.k-bm-custom input{width:70px;min-height:44px;font-size:16px;border-radius:12px;border:1px solid #ffffff33;background:#1b1325;color:#fff;padding:0 8px}
+.k-bm-check{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 10px}
+.k-bm-check input{width:22px;height:22px}
+.k-bm-run,.k-bm-apply{width:100%;min-height:56px;font-size:18px;font-weight:800;border-radius:16px;border:0;color:#fff;background:linear-gradient(135deg,#ff2d92,#a56eff);margin-top:6px}
+.k-bm-apply:disabled{opacity:.4}
+.k-bm-state{display:block;min-height:22px;margin:8px 0;font-size:14px;color:#ffd1ea}
+.k-bm-list{margin:0 0 6px;padding-left:22px;display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.k-bm-list input{width:20px;height:20px;vertical-align:middle}
+.k-bm-note{font-size:12.5px;opacity:.75}
+#koreBestDialog input[type=checkbox]{width:22px!important;height:22px!important;min-height:22px!important;flex:none;margin:0}
+#koreBestDialog .k-bm-list li{display:flex;gap:10px;align-items:center;min-height:36px}
+#koreBestDialog .k-bm-check{justify-content:flex-start}
+
+/* Timeline: clip sollevata con pressione lunga */
+#tracks .clip.lifting{z-index:60!important;opacity:.92;box-shadow:0 12px 30px #000b,0 0 0 2px #ff2d92!important;transition:none!important;touch-action:none}
+#tracks .trackbody.drop-target{outline:2px dashed #ff2d92;outline-offset:-2px;background:#ff2d9222}
+#highlightSaveSlot{margin-top:10px}
+#highlightSaveSlot .big-save{width:100%;min-height:64px;font-size:20px;font-weight:800;border-radius:18px;background:linear-gradient(135deg,#ff2d92,#a56eff);color:#fff;border:0}
+#highlightSaveSlot small{display:block;margin-top:6px;opacity:.8;text-align:center}
+/* Barra stili sottotitoli (appare toccando un sottotitolo) */
+#kStyleBar{position:fixed;left:8px;right:8px;z-index:3600;border:1px solid #ff2d9266;border-radius:18px;background:#160f1cf2;box-shadow:0 8px 30px #000a;padding:8px 8px 6px;color:#fff;font:13px system-ui,sans-serif;backdrop-filter:blur(10px)}
+#kStyleBar[hidden]{display:none}
+#kStyleBar .ksb-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#kStyleBar .ksb-head strong{flex:1;font-size:14px}
+#kStyleBar .ksb-scope{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-size:12px}
+#kStyleBar .ksb-scope.on{background:#ff2d92;border-color:#ff2d92}
+#kStyleBar .ksb-x{width:34px;height:34px;border-radius:50%;border:0;background:#ffffff18;color:#fff}
+#kStyleBar .ksb-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+#kStyleBar .ksb-strip button{flex:0 0 auto;width:92px;min-height:66px;border-radius:14px;border:2px solid transparent;background:#000000a0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+#kStyleBar .ksb-strip button.on{border-color:#ff2d92;background:#2a1030}
+#kStyleBar .ksb-aa{font-size:26px;line-height:1;font-weight:800}
+#kStyleBar small{font-size:10.5px;opacity:.85;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Lavora a tutto schermo: video a pieno schermo con pulsanti sopra */
+body.k-stage>header,body.k-stage #kDock,body.k-stage .bottom,body.k-stage #mobileEditorBar,body.k-stage #mobileTools{display:none!important}
+body.k-stage main.layout{height:100dvh!important;display:block!important;padding:0!important}
+body.k-stage .stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:5;background:#05030a}
+body.k-stage.k-lib #library,body.k-stage.k-lib .assets{z-index:3300}
+body.k-stage #inspector{z-index:3300}
+#kStageHud{position:fixed;inset:0;z-index:3200;pointer-events:none;font-family:system-ui,sans-serif}
+#kStageHud[hidden]{display:none}
+#kStageHud .ks-btn{pointer-events:auto;border:1px solid #ffffff38;background:#150e1ccc;color:#fff;backdrop-filter:blur(10px);border-radius:18px;min-width:58px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;font-size:24px;line-height:1}
+#kStageHud .ks-btn small{font-size:11px;font-weight:700;opacity:.9}
+#kStageHud .ks-btn:active{transform:scale(.94)}
+#kStageHud .ks-pink{background:linear-gradient(135deg,#ff2d92,#a56eff);border:0}
+#kStageHud .ks-danger{color:#ff8aa8}
+#kStageHud .ks-on{border-color:#ff2d92;background:#3a1240cc}
+#kStageHud .ks-top{position:absolute;left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:10px;align-items:center}
+#kStageHud .ks-top i{flex:1}
+#kStageHud .ks-clock{pointer-events:none;background:#150e1ccc;border-radius:999px;padding:8px 14px;font:700 15px ui-monospace,Menlo,monospace;color:#fff}
+#kStageHud .ks-side{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;max-height:calc(100dvh - 220px);overflow-y:auto;pointer-events:auto;padding:2px}
+#kStageHud .ks-bottom{position:absolute;left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:10px;align-items:center;background:#150e1cd0;border:1px solid #ffffff30;border-radius:22px;padding:8px 12px;pointer-events:auto;backdrop-filter:blur(10px)}
+#kStageHud .ks-bottom .ks-btn{min-width:52px;min-height:52px;border:0;background:#ffffff14}
+#kStageHud .ks-bottom .ks-play{background:linear-gradient(135deg,#ff2d92,#a56eff);min-width:64px}
+#kStageHud .ks-seek{flex:1;height:44px;accent-color:#ff2d92}
+#kStageHud .ks-eye{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:50%;transform:translateY(-50%);min-width:48px;min-height:48px;opacity:.75}
+#kStageHud.ks-hidden .ks-top>*:not(.ks-exit),#kStageHud.ks-hidden .ks-side,#kStageHud.ks-hidden .ks-bottom{display:none}
+body.k-stage #kStyleBar{top:calc(env(safe-area-inset-top) + 82px)!important;bottom:auto!important;left:84px;right:96px;z-index:3250}
+body.k-stage.k-lib #kStageHud .ks-top{left:314px}
+body.k-stage.k-lib #kStageHud .ks-eye{left:314px}
+body.k-stage.k-lib #kStageHud .ks-bottom{left:314px}
+body.k-stage.k-lib #kStyleBar{left:314px}
+/* Pannello Elimina */
+#kDelSheet{position:fixed;inset:0;z-index:3800;background:#0009;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#kDelSheet[hidden]{display:none}
+#kDelSheet .kds-card{width:min(560px,100%);max-height:80dvh;overflow:auto;border-radius:24px;background:#1b1228;border:1px solid #ff2d9255;box-shadow:0 20px 60px #000c;padding:14px;color:#fff;font-family:system-ui,sans-serif}
+#kDelSheet .kds-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:18px}
+#kDelSheet .kds-x{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff18;color:#fff;font-size:18px}
+#kDelSheet .kds-row{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;margin:6px 0;padding:8px 14px;border-radius:16px;border:1px solid #ffffff25;background:#ffffff0f;color:#fff;text-align:left}
+#kDelSheet .kds-row .kds-i{font-size:26px;width:34px;text-align:center}
+#kDelSheet .kds-row b{display:block;font-size:16px}
+#kDelSheet .kds-row small{display:block;opacity:.7;font-size:12.5px;margin-top:2px}
+#kDelSheet .kds-danger{border-color:#ff4d6d88;background:#ff4d6d1f}
+#kDelSheet .kds-armed{background:#ff2d55;border-color:#ff2d55}
+#kDelSheet .kds-sec{margin:14px 4px 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+#kDelSheet .kds-hint{opacity:.8;margin:8px 4px}
+#transitionScope{display:flex;gap:6px;margin-bottom:8px}
+#transitionScope button{flex:1;min-height:44px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff10;color:#fff;font-weight:700}
+#transitionScope button[aria-pressed=true]{background:#ff2d92;border-color:#ff2d92}
+/* Timeline moderna: miniature nelle clip */
+#tracks .clip.kt-th{position:relative;border-radius:10px;background-color:#241633;box-shadow:inset 0 0 0 1px #ffffff26}
+#tracks .clip.kt-th::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#000b,#0000 38%,#0000 62%,#000a);pointer-events:none}
+#tracks .clip.kt-th>*{position:relative;z-index:1;font-weight:700;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 8px #000}
+#tracks .clip.kt-th.selected{box-shadow:0 0 0 2px #ff2d92,0 0 18px #ff2d9288}
+
+/* Fatto nel riquadro proprietà */
+#kInspDone{display:none}
+body.k-dock.k-insp #kInspDone{display:block;width:100%;position:sticky;top:0;z-index:5;margin:0 0 8px auto;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff2d92,#c13cff);color:#fff;font:800 15px/1 system-ui;box-shadow:0 4px 18px #ff2d9255}
+/* Dialog "Correggi parola": campo leggibile su iPad e Fatto sempre visibile */
+dialog.kore-text-tools header{display:flex!important;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2}
+dialog.kore-text-tools header button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff2d92,#c13cff);color:#fff;font-weight:800}
+dialog.kore-text-tools input[type=text]{-webkit-appearance:none;appearance:none;width:100%;min-height:50px;padding:0 14px;border:2px solid #ff2d92;border-radius:12px;background:rgb(18,10,28)!important;color:rgb(255,255,255)!important;-webkit-text-fill-color:#fff;caret-color:#ff2d92;font-size:18px}
+
+#kStyleBar .ksb-x{width:auto!important;min-width:88px;padding:0 18px!important;border-radius:999px!important;background:linear-gradient(135deg,#ff2d92,#c13cff)!important;color:#fff!important;font-weight:800;font-size:14px}
