@@ -32,7 +32,7 @@ export function buildCues(cues,removed,edits,inserts=new Map()){
    }
    if(inserts.has(key)){
     const ins=cleanWord(inserts.get(key)),n=ins.split(/\s+/).filter(Boolean).length;
-    if(t){const nx=timed[wi+1],gap=(nx?nx.start:t.end+0.25*n)-t.end,need=Math.max(0,0.12*n-gap),last=keep[keep.length-1],shrink=last&&last.t?Math.min(need,(last.t.end-last.t.start)*0.5):0;if(shrink>0)last.t={...last.t,end:last.t.end-shrink};const a=t.end-shrink,b=Math.max(nx?nx.start:t.end+0.25*n,a+0.12*n);keep.push(...spread(ins,a,b))}
+    if(t){const nx=timed[wi+1],gap=(nx?nx.start:t.end+0.25*n)-t.end,need=Math.max(0,0.12*n-gap),last=keep[keep.length-1],shrink=last&&last.t?Math.min(need,(last.t.end-last.t.start)*0.5):0;if(shrink>0)last.t={...last.t,end:last.t.end-shrink};const a=t.end-shrink,b=Math.max(a+.001,Math.min(nx?nx.start:cue.end,t.end+.25*n));keep.push(...spread(ins,a,b))}
     else keep.push(...ins.split(/\s+/).filter(Boolean).map(x=>({w:x,t:null})));
    }
   });
@@ -68,7 +68,7 @@ export function openTranscriptEditor(){
  const data=api.find();if(data&&data.cues){const fx=fixApostrophes(data.cues);data.cues=fx.cues;data.fixed=fx.merged}
  if(!data||!data.cues.length){alert('Prima crea i sottotitoli con "Trascrivi audio del video".');return}
  if(document.getElementById('koreTranscriptEditor'))return;
- let removed=new Set(),edits=new Map(),inserts=new Map(),mode='delete';
+ let removed=new Set(),edits=new Map(),inserts=new Map(),mode='edit';
  const wrap=el('div','kt');wrap.id='koreTranscriptEditor';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','Correggi i sottotitoli');
  const head=el('header','kt-head');const title=el('h2',null,'Correggi i sottotitoli');const x=el('button','kt-x','✕');x.type='button';x.setAttribute('aria-label','Chiudi senza salvare');
  head.append(title,x);
@@ -114,6 +114,6 @@ export function openTranscriptEditor(){
  bFill.onclick=()=>{const f=findRemovals(data.cues,{duplicates:false,fillers:true});let n=0;for(const k of f)if(!removed.has(k)){removed.add(k);n++}hint.textContent=n?n+' "ehm" segnati. Controlla e premi Applica.':'Nessun "ehm" trovato.';render()};
  bReset.onclick=()=>{removed=new Set();edits=new Map();inserts=new Map();setMode(mode);render()};
  save.onclick=()=>{const cues=buildCues(data.cues,removed,edits,inserts);if(!cues.length){hint.textContent='Così non resterebbe nessuna parola: tienine almeno una.';return}if(api.apply(data.id,cues))close();else hint.textContent='Non sono riuscito ad applicare le modifiche. Riprova.'};
- setMode('delete');render();
+ setMode('edit');render();
 }
 if(typeof window!=="undefined")window.koreOpenTranscriptEditor=openTranscriptEditor;
