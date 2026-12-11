@@ -1,11 +1,11 @@
-import {recognizeSegments} from './asr-segments.js?v=crash-only-1';
+import {recognizeSegments} from './asr-segments.js?v=precision-1';
 import {suspiciousRepetition} from './asr-quality.js?v=speed-13';
 let model=null,modelKey=null;
 self.onmessage=async({data})=>{try{
  const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm');env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1;const send=text=>self.postMessage({type:'progress',text});
  async function load(key){if(model&&modelKey===key){send('AI già pronta · riutilizzo del modello');return}await model?.dispose();model=null;send('Caricamento AI sul dispositivo…');model=await pipeline('automatic-speech-recognition',key,{device:'wasm',dtype:'q8',progress_callback:e=>{if(e.status==='progress')send('Download '+(e.file||'modello')+' · '+Math.round(e.progress||0)+'%')}});modelKey=key}
  const MODELS={tiny:'Xenova/whisper-tiny',base:'Xenova/whisper-base',small:'Xenova/whisper-small'};const tiny=data.model==='tiny',words=!!data.wordTimestamps;
- const want=data.lowMemory?MODELS.tiny:Object.values(MODELS).includes(data.resume?.modelKey)?data.resume.modelKey:MODELS[data.model]||MODELS.base;
+ const want=data.lowMemory?(data.model==='tiny'?MODELS.tiny:MODELS.base):Object.values(MODELS).includes(data.resume?.modelKey)?data.resume.modelKey:MODELS[data.model]||MODELS.base;
  const chain=want===MODELS.small?[MODELS.small,MODELS.base,MODELS.tiny]:want===MODELS.base?[MODELS.base,MODELS.tiny]:[MODELS.tiny];
  const checkpoint=result=>self.postMessage({type:'checkpoint',result:{...result,modelKey}});
  let result=null,lastErr=null;
