@@ -148,8 +148,12 @@ async function pausesPop(id){
   else msg.textContent='Fatto: '+r.cuts+(r.cuts===1?' pausa tolta':' pause tolte')+' ('+r.removed.toFixed(1)+' s in meno). Se non ti piace premi Annulla. Sottotitoli e audio sopra restano al loro posto: falli dopo i tagli.';
  }catch(e){if(!pop||!pop.contains(msg))openPop('Togli pause').append(msg);msg.textContent=(e&&e.message)||'Non riuscito.'}
 }
+function subtitleEdit(){if(window.koreTranscript?.find())window.koreOpenTranscriptEditor?.();else $('mobileSubtitles')?.click()}
+function subtitleMenu(){closePop();const panel=el('div','kc-pop');const h=el('div','kc-pop-h','<strong>Sottotitoli</strong>');const x=el('button','','×');x.onclick=()=>panel.remove();h.append(x);panel.append(h,btn('✎','Modifica parole e frasi',()=>{panel.remove();subtitleEdit()}),btn('✦','Genera sottotitoli AI',()=>{panel.remove();$('videoTranscribe')?.click()}));root.insertBefore(panel,toolbar)}
+function formatPop(){closePop();const panel=el('div','kc-pop');panel.style.cssText='max-height:42dvh;overflow-y:auto;pointer-events:auto';const h=el('div','kc-pop-h','<strong>Formato e durata massima</strong>');const x=el('button','','×');x.onclick=()=>panel.remove();h.append(x);panel.append(h);for(const [name,ratio,cap] of [['Storia Instagram','9:16',60],['Instagram Reel','9:16',180],['TikTok','9:16',600],['YouTube Shorts','9:16',180],['YouTube','16:9',0],['Facebook','16:9',0],['Post Instagram','4:5',0],['Quadrato','1:1',0]]){const b=el('button','',name+' · '+ratio+' · '+(cap?cap+' s':'durata intera'));b.type='button';b.style.cssText='display:block;width:100%;min-height:36px;margin:2px 0;background:#ffffff12;border:1px solid #ffffff25;border-radius:6px';b.onclick=()=>{const c=$('storyCap'),r=$('ratio');if(c){if(![...c.options].some(o=>o.value===String(cap)))c.add(new Option('Max '+cap+' s',String(cap)));c.value=String(cap);c.dispatchEvent(new Event('change',{bubbles:true}))}if(r){r.value=ratio;r.dispatchEvent(new Event('change',{bubbles:true}))}panel.remove()};panel.append(b)}root.insertBefore(panel,toolbar)}
 function buildTools(){
- closePop();toolbar.replaceChildren();toolbar.classList.toggle('clip',tools!=='root');toolbar.hidden=tools==='root';
+ closePop();toolbar.replaceChildren();toolbar.classList.toggle('clip',tools!=='root');toolbar.hidden=false;
+ toolbar.append(btn('▣','Formato',formatPop),btn('✎','Parole',subtitleEdit));
  if(tools==='root')return;
  const sel=api().selected(),c=api().rows().flatMap(r=>r.clips).find(x=>x.id===sel);
  toolbar.append(btn('‹','Indietro',()=>api().select(null)),
@@ -174,7 +178,7 @@ function buildRail(){
  const add=(icon,label,fn)=>{const b=el('button',null,'<i aria-hidden="true">'+icon+'</i><small>'+label+'</small>');b.type='button';b.onclick=fn;rail.append(b)};
  add('◫','Logo / Foto',()=>$('phoneOverlayOpen')?.click());
  add('T','Testo',()=>{$('mobileText')?.click();setTimeout(()=>{window.koreTextSheet?.()},700)});
- add('▤','Sottotitoli',()=>$('mobileSubtitles')?.click());
+ add('▤','Sottotitoli',subtitleMenu);
  add('♪','Audio',()=>window.koreMusicSheet?window.koreMusicSheet(pickAudio):pickAudio());
  add('✦','Effetti',()=>{needClip();window.koreFxSheet?window.koreFxSheet():$('mobileEffects')?.click()});
  add('✨','Magia',()=>window.koreMagicSheet?.());
@@ -253,7 +257,7 @@ function build(){
  line=el('i','kc-line');line.setAttribute('aria-hidden','true');
  const tl=el('div','kc-tl');tl.append(scroller,line);
  toolbar=el('div','kc-tools');toolbar.setAttribute('aria-label','Strumenti');
- const formatButton=el('button','kc-format-button','Formato ▾');formatButton.type='button';formatButton.style.cssText='display:block!important;min-height:32px!important;width:100%!important;padding:4px 12px!important;background:#ffffff12!important;color:inherit!important;border:1px solid #ffffff30!important;border-radius:8px!important;font-size:12px!important';const presets=[['Storia Instagram','9:16','60'],['Instagram Reel','9:16','0'],['TikTok','9:16','0'],['YouTube Shorts','9:16','0'],['YouTube','16:9','0'],['Facebook','16:9','0'],['Post Instagram','4:5','0'],['Quadrato','1:1','0']];const formatRow=el('div','kc-format-row');formatRow.style.cssText='display:block!important;padding:2px 12px!important;flex:0 0 auto!important';formatRow.append(formatButton);formatButton.onclick=()=>{const panel=el('div','kc-pop');const heading=el('div','kc-pop-h','<strong>Formato video</strong>');const close=el('button','','×');close.onclick=()=>panel.remove();heading.append(close);panel.append(heading);for(const [name,ratio,cap] of presets){const btn=el('button','',name+' · '+ratio);btn.type='button';btn.style.cssText='display:block!important;width:100%;min-height:36px;margin:2px 0;background:#ffffff12;border:1px solid #ffffff25;border-radius:6px;color:inherit';btn.onclick=()=>{for(const [id,value] of [['storyCap',cap],['ratio',ratio]]){const target=$(id);if(target){target.value=value;target.dispatchEvent(new Event('change',{bubbles:true}))}}formatButton.textContent=name+' · '+ratio+' ▾';panel.remove()};panel.append(btn)}formatRow.querySelector('.kc-pop')?.remove();formatRow.append(panel)};root.append(trans,formatRow,tl,toolbar);host.after(root);
+ root.append(trans,tl,toolbar);host.after(root);
  bindDrag();
  buildRail();built=true;buildTools();return true;
 }
