@@ -50,6 +50,11 @@ async function run(){
    return route.fulfill({contentType:'text/javascript',body:`
     self.onmessage=({data})=>{
      if(data.model!=='base'||!data.lowMemory||!data.wordTimestamps)throw Error('Profilo iOS errato');
+     if(data.samples.length>64000){
+      self.postMessage({type:'result',result:{text:'una frase',phraseTiming:false,timingEstimated:true,
+       chunks:[{text:'una',timestamp:[0,.4]},{text:'frase',timestamp:[.4,1]}]}});
+      return;
+     }
      self.postMessage({type:'progress',text:'Trascrizione 0–1 s / 2 s'});
      self.postMessage({type:'checkpoint',result:{nextStart:1,totalSamples:data.samples.length,chunks:[{text:'prima'}]}});
      if(data.language==='italian'){
@@ -178,6 +183,25 @@ async function run(){
   await page.locator('#kDock [data-k=format]').click();
   assert(await page.getByRole('dialog',{name:'Formato video'}).isVisible());
   console.log('Formato raggiungibile anche dalla barra desktop');
+  await page.getByRole('button',{name:'✕ Annulla',exact:true}).click();
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>{
+   const row=koreCap.rows().find(row=>row.clips.some(clip=>clip.kind==='audio'));
+   koreCap.select(row.clips[0].id);
+  });
+  await click('videoTranscribe');
+  await page.evaluate(()=>{
+   const status=document.querySelector('#koreVideoAsrDialog .kore-speech-status');
+   window.asrStates=[];
+   new MutationObserver(()=>window.asrStates.push(status.textContent)).observe(status,{childList:true});
+  });
+  await page.getByRole('button',{name:'✦ Genera sottotitoli',exact:true}).click();
+  const confirmTiming=page.getByRole('button',{name:'Usa tempi stimati (da verificare)',exact:true});
+  await confirmTiming.click();
+  await page.waitForFunction(()=>document.querySelector('#koreVideoAsrDialog .kore-speech-status')?.textContent.startsWith('✓'));
+  assert.equal(await page.evaluate(()=>window.asrStates.filter(s=>s.startsWith('Decodifica')).length),1);
+  assert.equal(workers,3);
+  console.log('Conferma tempi stimati: riusa il testo e aggiunge i sottotitoli senza una seconda decodifica');
   assert.deepEqual(errors,[]);
   assert.deepEqual(unversioned,[]);
  }finally{await browser.close()}
