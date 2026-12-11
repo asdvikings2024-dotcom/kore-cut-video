@@ -10,7 +10,7 @@ export function quietestCut(samples,ideal,total,span=3){
  for(let t=lo;t<=hi;t+=.1){const a=Math.floor(t*RATE),b=Math.min(samples.length,a+frame);let e=0;for(let i=a;i<b;i++)e+=samples[i]*samples[i];const rms=Math.sqrt(e/Math.max(1,b-a));if(rms<bestRms-1e-9){bestRms=rms;best=t}}
  return best;
 }
-export async function recognizeSegments(model,samples,{language,wordTimestamps=false,progress=()=>{},checkpoint=()=>{},resume=null}={}){
+export async function recognizeSegments(model,samples,{language,wordTimestamps=false,progress=()=>{},checkpoint=()=>{},resume=null,windowSeconds=20}={}){
  const total=samples.length/RATE,validResume=resume?.totalSamples===samples.length&&Array.isArray(resume.chunks)&&resume.nextStart>=0&&resume.nextStart<=total,chunks=validResume?resume.chunks.slice():[];
  let estimated=validResume?!!resume.timingEstimated:false,retries=0,wordWindows=validResume?resume.wordWindows||0:0,phraseWindows=validResume?resume.phraseWindows||0:0,wordBroken=false;
  const base={...(language&&language!=='auto'?{language}:{}),task:'transcribe',chunk_length_s:0,max_new_tokens:256};
@@ -25,12 +25,12 @@ export async function recognizeSegments(model,samples,{language,wordTimestamps=f
   if(suspiciousRepetition(result.text)&&depth<1){retries++;const middle=(from+to)/2;progress('Rianalisi di un tratto ripetuto…');await window(from,middle,depth+1);await window(middle,to,depth+1);return}
   if(!Array.isArray(result.chunks)||!result.chunks.length){estimated=true;phraseWindows++;const text=String(result.text||'').trim();if(text)chunks.push({text,timestamp:[from,to]});return}
   const before=chunks.length;for(const part of result.chunks){if(!String(part.text||'').trim())continue;const stamp=part.timestamp||[],a=stamp[0],b=stamp[1];const validA=a!=null&&Number.isFinite(Number(a)),validB=b!=null&&Number.isFinite(Number(b));if(!validA||!validB)estimated=true;const start=validA?left+Number(a):from,end=validB?left+Number(b):to;const midpoint=(start+end)/2;if(midpoint<from||midpoint>=to)continue;chunks.push({text:String(part.text).trim(),timestamp:[Math.max(from,start),Math.min(to,end)]})}
-  if(chunks.length===before&&String(result.text||'').trim()){estimated=true;phraseWindows++;chunks.push({text:String(result.text).trim(),timestamp:[from,to]});return}
+  
   if(chunks.length>before){if(word)wordWindows++;else{phraseWindows++;if(wordTimestamps)estimated=true}}
  }
  let start=validResume?resume.nextStart:0;
  while(start<total-.01){
-  const to=total-start<=23?total:Math.min(total,Math.max(start+8,quietestCut(samples,start+20,total)));
+  const to=total-start<=windowSeconds+2?total:Math.min(total,Math.max(start+4,quietestCut(samples,start+windowSeconds,total,2)));
   progress('Trascrizione '+Math.round(start)+'–'+Math.round(to)+' s / '+Math.round(total)+' s');
   await window(start,to);
   checkpoint({chunks:chunks.slice(),timingEstimated:estimated,nextStart:to,totalSamples:samples.length,wordWindows,phraseWindows});
