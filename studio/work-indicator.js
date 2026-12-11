@@ -48,10 +48,9 @@ function attach(dialog){
  const state=dialog.querySelector('.kore-speech-status'),actions=dialog.querySelector('.kore-speech-actions:last-of-type')||dialog.querySelector('.kore-speech-actions');
  if(!state)return;
  if(quality&&(window.koreAsrSafe||ios)){
-  quality.value='tiny';
-  if(window.koreAsrSafe)for(const o of [...quality.options])if(o.value!=='tiny')o.remove();
+  quality.value='base';
   const note=document.createElement('p');note.className='kore-work-note';
-  const last=store.get('koreAsrLast');note.textContent=window.koreAsrSafe?'L’ultima analisi ha riavviato l’app (poca memoria sul telefono): uso il modello leggero, più sicuro.'+(last?' Ultimo passo prima del riavvio: «'+last+'».':''):'Su iPhone parto col modello leggero per non riavviare l’app. Se tutto va bene puoi provare "Accurata" dal menu.';
+  note.textContent='Precisione accurata consigliata. Su iPhone il motore usa segmenti brevi; se la memoria non basta, scegli Leggera. La modalità Molto accurata usa il modello Accurata su iPhone.';
   state.before(note);
  }
  const box=document.createElement('div');box.className='kore-work';box.hidden=true;
