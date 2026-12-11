@@ -10,10 +10,10 @@ export function quietestCut(samples,ideal,total,span=3){
  for(let t=lo;t<=hi;t+=.1){const a=Math.floor(t*RATE),b=Math.min(samples.length,a+frame);let e=0;for(let i=a;i<b;i++)e+=samples[i]*samples[i];const rms=Math.sqrt(e/Math.max(1,b-a));if(rms<bestRms-1e-9){bestRms=rms;best=t}}
  return best;
 }
-export async function recognizeSegments(model,samples,{language,wordTimestamps=false,progress=()=>{},checkpoint=()=>{},resume=null,windowSeconds=20}={}){
+export async function recognizeSegments(model,samples,{language,wordTimestamps=false,progress=()=>{},checkpoint=()=>{},resume=null,windowSeconds=20,maxTokens=256}={}){
  const total=samples.length/RATE,validResume=resume?.totalSamples===samples.length&&Array.isArray(resume.chunks)&&resume.nextStart>=0&&resume.nextStart<=total,chunks=validResume?resume.chunks.slice():[];
  let estimated=validResume?!!resume.timingEstimated:false,retries=0,wordWindows=validResume?resume.wordWindows||0:0,phraseWindows=validResume?resume.phraseWindows||0:0;
- const base={...(language&&language!=='auto'?{language}:{}),task:'transcribe',chunk_length_s:0,max_new_tokens:256};
+ const base={...(language&&language!=='auto'?{language}:{}),task:'transcribe',chunk_length_s:0,max_new_tokens:maxTokens};
  async function transcribe(audio){
   if(wordTimestamps){try{const r=await model(audio,{...base,return_timestamps:'word'});if(Array.isArray(r.chunks)&&r.chunks.length)return {result:r,word:true}}catch(e){/* retry word alignment on next window */}}
   return {result:await model(audio,{...base,return_timestamps:true}),word:false};
@@ -30,7 +30,8 @@ export async function recognizeSegments(model,samples,{language,wordTimestamps=f
  }
  let start=validResume?resume.nextStart:0;
  while(start<total-.01){
-  const to=total-start<=windowSeconds+2?total:Math.min(total,Math.max(start+4,quietestCut(samples,start+windowSeconds,total,2)));
+  const margin=Math.min(2,windowSeconds/4);
+  const to=total-start<=windowSeconds+margin?total:Math.min(total,Math.max(start+windowSeconds-margin,quietestCut(samples,start+windowSeconds,total,margin)));
   progress('Trascrizione '+Math.round(start)+'–'+Math.round(to)+' s / '+Math.round(total)+' s');
   await window(start,to);
   checkpoint({chunks:chunks.slice(),timingEstimated:estimated,nextStart:to,totalSamples:samples.length,wordWindows,phraseWindows});

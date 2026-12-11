@@ -17,7 +17,7 @@ self.onmessage=async({data})=>{try{
  let result=null,lastErr=null;
  for(let n=0;n<chain.length&&!result;n++){
   const key=chain[n],resume=lastCheckpoint;
-  try{await load(key);result=await recognizeSegments(model,data.samples,{language:data.language,wordTimestamps:words,progress:send,resume,checkpoint,windowSeconds:data.lowMemory?6:20})}
+  try{await load(key);result=await recognizeSegments(model,data.samples,{language:data.language,wordTimestamps:words,progress:send,resume,checkpoint,windowSeconds:data.compatible?4:data.lowMemory?6:20,maxTokens:data.lowMemory?96:256})}
   catch(err){lastErr=err;try{await model?.dispose()}catch{}model=null;modelKey=null;if(n+1<chain.length)send('Questo dispositivo non regge il modello '+key.split('-')[1]+' ('+String(err?.message||err).slice(0,80)+'): provo quello più leggero…')}
  }
  if(!result)throw lastErr||new Error('Trascrizione non riuscita');

@@ -42,10 +42,38 @@ async function run(){
   page.on('request',request=>{
    if(request.url().startsWith(base)&&/\.(?:css|js)$/.test(new URL(request.url()).pathname)&&new URL(request.url()).searchParams.get('v')!==build)unversioned.push(request.url());
   });
+  let workers=0;
+  await context.route('**/asr-worker.js?*',route=>{
+   workers++;
+   return route.fulfill({contentType:'text/javascript',body:`
+    self.onmessage=({data})=>{
+     if(data.compatible){
+      if(data.model!=='tiny'||data.resume?.nextStart!==1)throw Error('Ripresa errata');
+      self.postMessage({type:'result',result:{text:'prima seconda'}});
+     }else{
+      self.postMessage({type:'progress',text:'Trascrizione 0–1 s / 2 s'});
+      self.postMessage({type:'checkpoint',result:{nextStart:1,totalSamples:data.samples.length,chunks:[]}});
+      setTimeout(()=>{throw Error('Arresto simulato del worker')},20);
+     }
+    };
+   `});
+  });
   const click=id=>page.evaluate(id=>document.getElementById(id).click(),id);
   await page.goto(base+'index.html?v=17b0341');
   assert.equal(await page.locator('html').getAttribute('data-kore-build'),build);
   await page.waitForFunction(()=>window.koreCap&&window.koreOpenFormats);
+  const recovery=await page.evaluate(async version=>{
+   const module=await import('./asr-client.js?v='+version);
+   const original=Float32Array.from({length:32000},(_,i)=>.1*Math.sin(i/9));
+   const logs=[];
+   const result=await module.transcribeInWorker(module.prepareSpeech(original),
+    {language:'italian',model:'base',wordTimestamps:true,progress:text=>logs.push(text)});
+   return {result,logs};
+  },build);
+  assert.equal(recovery.result.text,'prima seconda');
+  assert.equal(workers,2);
+  assert(recovery.logs.some(text=>text.includes('Compatibilità')));
+  console.log('Sottotitoli: arresto simulato in fase 3, ripresa automatica dal checkpoint');
   await click('mobileStartEditor');
   const start=Date.now();
   await page.setInputFiles('#import',join(__dirname,'fixtures','photo.jpg'));
