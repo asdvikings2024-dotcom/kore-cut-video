@@ -58,7 +58,7 @@ export async function offlineExport({canvas,total,fps=30,bitrate,renderFrame,mix
    await renderFrame(t,i);
    const frame=new VideoFrame(canvas,{timestamp:Math.round(i*frameUs),duration:Math.round(frameUs)});
    const key=i===0||i-lastKey>=fps*2;if(key)lastKey=i;
-   venc.encode(frame,{keyFrame:key});frame.close();
+   try{venc.encode(frame,{keyFrame:key})}finally{frame.close()}
    while(venc.encodeQueueSize>6){await sleep(4);if(encErr)throw encErr}
    if(i%6===0||i===N-1){
     const el=(performance.now()-started)/1000,done=i+1,eta=done>3?el/done*(N-done):0;
@@ -75,16 +75,18 @@ export async function offlineExport({canvas,total,fps=30,bitrate,renderFrame,mix
  if(audio){
   report('96% · Codifica audio…');
   const aenc=new AudioEncoder({output:(chunk,meta)=>{const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);aacChunks.push(d);if(!asc&&meta?.decoderConfig?.description){const x=meta.decoderConfig.description;asc=new Uint8Array(x instanceof ArrayBuffer?x:x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength))}},error:e=>{audioErr=e}});
-  aenc.configure(AUDIO_CFG);
-  const ch=[audio.getChannelData(0),audio.numberOfChannels>1?audio.getChannelData(1):audio.getChannelData(0)],step=4096;
+  try{
+   aenc.configure(AUDIO_CFG);
+   const ch=[audio.getChannelData(0),audio.numberOfChannels>1?audio.getChannelData(1):audio.getChannelData(0)],step=4096;
   for(let s=0;s<audio.length;s+=step){
    checkCancelled();if(audioErr)throw audioErr;
    const n=Math.min(step,audio.length-s),buf=new Float32Array(n*2);buf.set(ch[0].subarray(s,s+n),0);buf.set(ch[1].subarray(s,s+n),n);
    const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(s*1e6/48000),data:buf});
-   aenc.encode(ad);ad.close();
+   try{aenc.encode(ad)}finally{ad.close()}
    while(aenc.encodeQueueSize>20){await sleep(2);if(audioErr)throw audioErr}
   }
-  await aenc.flush();aenc.close();if(audioErr)throw audioErr;
+   await aenc.flush();if(audioErr)throw audioErr;
+  }finally{if(aenc.state!=='closed')aenc.close()}
   if(!aacChunks.length)throw new Error('Codifica audio vuota');
  }
  report('98% · Creazione del file MP4…');

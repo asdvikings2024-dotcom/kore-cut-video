@@ -1,30 +1,58 @@
 // Miniature (filmstrip) dentro le clip della timeline, come nei montatori moderni.
-const cache=new Map(),vids=new Map(),queue=[];let busy=false,timer=0;
+const cache=new Map(),queue=[];let busy=false,timer=0;
 const H=64;
-function videoFor(url){let v=vids.get(url);if(v)return v;v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';v.src=url;vids.set(url,v);return v}
-function seek(v,t){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;v.removeEventListener('seeked',on);res(ok)};const on=()=>fin(true);v.addEventListener('seeked',on);setTimeout(()=>fin(false),4000);try{v.currentTime=t}catch{fin(false)}})}
-async function ready(v){if(v.readyState>=2)return true;return new Promise(res=>{const ok=()=>{v.removeEventListener('loadeddata',ok);res(true)};v.addEventListener('loadeddata',ok);setTimeout(()=>res(v.readyState>=2),6000)})}
-async function makeVideo(info,n){
- const v=videoFor(info.url);if(!await ready(v))return null;
- const ar=(v.videoWidth||16)/(v.videoHeight||9),tw=Math.max(24,Math.round(H*ar)),c=document.createElement('canvas');c.width=tw*n;c.height=H;const g=c.getContext('2d');
- const span=Math.max(.1,info.out-info.in);
- for(let i=0;i<n;i++){const t=Math.min(Math.max(0,info.in+span*(i+.5)/n),(v.duration||info.out)-.05);if(!await seek(v,t))return null;try{g.drawImage(v,i*tw,0,tw,H)}catch{return null}}
- return c.toDataURL('image/jpeg',.6);
+const desktop=matchMedia('(min-width: 760px)');
+function awaitFrame(video,event,action){
+ return new Promise(resolve=>{
+  const finish=ok=>{
+   clearTimeout(timer);
+   video.removeEventListener(event,onReady);
+   video.removeEventListener('error',onError);
+   resolve(ok);
+  };
+  const onReady=()=>finish(true),onError=()=>finish(false);
+  const timer=setTimeout(onError,4000);
+  video.addEventListener(event,onReady,{once:true});
+  video.addEventListener('error',onError,{once:true});
+  try{action()}catch{onError()}
+ });
+}
+async function makeVideo(info,n,element){
+ const video=document.createElement('video');
+ video.muted=true;video.playsInline=true;video.preload='auto';
+ const canvas=document.createElement('canvas');
+ try{
+  if(!await awaitFrame(video,'loadeddata',()=>{video.src=info.url}))return null;
+  const width=Math.max(24,Math.min(192,Math.round(H*video.videoWidth/video.videoHeight)));
+  canvas.width=width*n;canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  for(let i=0;i<n;i++){
+   if(!desktop.matches||!element.isConnected)return null;
+   const at=Math.max(0,Math.min(video.duration-.025,info.in+(info.out-info.in)*(i+.5)/n));
+   if(Math.abs(video.currentTime-at)>.001&&!await awaitFrame(video,'seeked',()=>{video.currentTime=at}))return null;
+   ctx.drawImage(video,i*width,0,width,H);
+  }
+  return canvas.toDataURL('image/jpeg',.6);
+ }finally{
+  video.removeAttribute('src');video.load();canvas.width=canvas.height=1;
+ }
 }
 async function work(){
  if(busy)return;busy=true;
  while(queue.length){
-  const {el,id,key,n}=queue.shift();if(!el.isConnected&&!document.contains(el))continue;
+  const {el,id,key,n}=queue.shift();if(!desktop.matches||!el.isConnected)continue;
   const info=window.koreThumbs?.info(id);if(!info)continue;
   let url=cache.get(key);
-  if(!url){try{url=await makeVideo(info,n)}catch{url=null}if(url)cache.set(key,url)}
+  if(!url){try{url=await makeVideo(info,n,el)}catch{url=null}if(url){cache.set(key,url);if(cache.size>48)cache.delete(cache.keys().next().value)}}
   const live=document.querySelector('#tracks .clip[data-id="'+CSS.escape(id)+'"]');
-  if(url&&live)paint(live,url,'auto 100%');
+  if(url&&live?.dataset.thk===key)paint(live,url,'auto 100%');
+  else if(el.dataset.thk===key)delete el.dataset.thk;
  }
  busy=false;
 }
 function paint(el,url,size){el.style.backgroundImage='url('+url+')';el.style.backgroundSize=size;el.style.backgroundRepeat='repeat-x';el.classList.add('kt-th')}
 function scan(){
+ if(!desktop.matches)return;
  document.querySelectorAll('#tracks .clip[data-kind="video"],#tracks .clip[data-kind="image"]').forEach(el=>{
   const id=el.dataset.id,info=window.koreThumbs?.info(id);if(!info)return;
   const w=el.getBoundingClientRect().width;if(w<30)return;
@@ -37,4 +65,5 @@ function scan(){
 }
 const kick=()=>{clearTimeout(timer);timer=setTimeout(scan,220)};
 function init(){const t=document.getElementById('tracks');if(!t)return setTimeout(init,500);new MutationObserver(kick).observe(t,{childList:true,subtree:true});scan()}
+desktop.addEventListener('change',kick);
 init();

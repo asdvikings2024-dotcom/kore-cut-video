@@ -3,7 +3,7 @@
 // Ogni azione richiama i pulsanti già esistenti dell'editor: la logica resta una sola.
 const $=id=>document.getElementById(id);
 const mobile=matchMedia('(max-width:759px)');
-const ZOOMS=[16,28,44,80,150];let PPS=44;const ROW=46,FRAME_W=46,OVER=34,SMALL=28,DPR=2,MAX_SAMPLES=60;
+const ZOOMS=[16,28,44,80,150];let PPS=44;const ROW=46,FRAME_W=46,OVER=34,SMALL=28,DPR=2,MAX_SAMPLES=32;
 let root,scroller,inner,toolbar,clock,playBtn,undoBtn,redoBtn,line;
 let rail,built=false,raf=0,lastRows='',tools='root';
 const thumbs=new Map();
@@ -11,26 +11,63 @@ const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=Math.floor(s%60);return
 function el(tag,cls,html){const n=document.createElement(tag);if(cls)n.className=cls;if(html!=null)n.innerHTML=html;return n}
 const api=()=>window.koreCap;
 
-async function frames(c,tiles){
- const samples=Math.max(1,Math.min(tiles,MAX_SAMPLES)),key=c.key+':'+c.in+':'+c.out+':'+tiles;if(thumbs.has(key))return thumbs.get(key);
- const tw=FRAME_W*DPR,th=ROW*DPR,cv=document.createElement('canvas');cv.width=tw*tiles;cv.height=th;const ctx=cv.getContext('2d');ctx.fillStyle='#241b2c';ctx.fillRect(0,0,cv.width,cv.height);
- const tile=(src,sw,sh,j)=>{const k=Math.max(tw/sw,th/sh);ctx.save();ctx.beginPath();ctx.rect(j*tw,0,tw,th);ctx.clip();ctx.drawImage(src,j*tw+(tw-sw*k)/2,(th-sh*k)/2,sw*k,sh*k);ctx.restore()};
- // Ogni campione copre una o più tessere affiancate (mai stirato, così resta nitido).
- const put=(src,sw,sh,i)=>{const a=Math.floor(i*tiles/samples),b=Math.floor((i+1)*tiles/samples);for(let j=a;j<b;j++)tile(src,sw,sh,j)};
- try{
-  if(c.image&&c.image.naturalWidth){for(let i=0;i<samples;i++)put(c.image,c.image.naturalWidth,c.image.naturalHeight,i)}
-  else if(c.url){
-   const v=document.createElement('video');v.muted=true;v.preload='auto';v.playsInline=true;v.src=c.url;try{v.play?.().then(()=>v.pause()).catch(()=>{})}catch(e){}
-   await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej;setTimeout(rej,8000)});
-   for(let i=0;i<samples;i++){
-    const t=Math.min((v.duration||c.out)-.05,c.in+(c.out-c.in)*(i+.5)/samples);
-    await new Promise(res=>{v.onseeked=res;setTimeout(res,1500);try{v.currentTime=Math.max(0,t)}catch(e){res()}});
-    if(v.videoWidth)put(v,v.videoWidth,v.videoHeight,i);
+function frameEvent(video,event,action){
+ return new Promise((resolve,reject)=>{
+  const finish=error=>{
+   clearTimeout(timer);
+   video.removeEventListener(event,onReady);
+   video.removeEventListener('error',onError);
+   error?reject(error):resolve();
+  };
+  const onReady=()=>finish();
+  const onError=()=>finish(new Error('Miniatura non disponibile'));
+  const timer=setTimeout(onError,4000);
+  video.addEventListener(event,onReady,{once:true});
+  video.addEventListener('error',onError,{once:true});
+  try{action()}catch(error){finish(error)}
+ });
+}
+
+let filmstripQueue=Promise.resolve();
+function frames(c,tiles,element){
+ const samples=c.image?1:Math.min(tiles,MAX_SAMPLES);
+ const key=JSON.stringify([c.url,c.key,c.in,c.out,samples]);
+ const task=filmstripQueue.then(async()=>{
+  if(!element.isConnected)return null;
+  if(thumbs.has(key))return thumbs.get(key);
+  const tw=FRAME_W*DPR,th=ROW*DPR,cv=document.createElement('canvas');
+  cv.width=tw*samples;cv.height=th;
+  const ctx=cv.getContext('2d');
+  const tile=(src,sw,sh,index)=>{
+   const scale=Math.max(tw/sw,th/sh);
+   ctx.save();ctx.beginPath();ctx.rect(index*tw,0,tw,th);ctx.clip();
+   ctx.drawImage(src,index*tw+(tw-sw*scale)/2,(th-sh*scale)/2,sw*scale,sh*scale);
+   ctx.restore();
+  };
+  let video;
+  try{
+   if(c.image?.naturalWidth)tile(c.image,c.image.naturalWidth,c.image.naturalHeight,0);
+   else{
+    video=document.createElement('video');video.muted=true;video.playsInline=true;video.preload='auto';
+    await frameEvent(video,'loadeddata',()=>{video.src=c.url});
+    for(let i=0;i<samples;i++){
+     if(!element.isConnected)return null;
+     const at=Math.max(0,Math.min(video.duration-.025,c.in+(c.out-c.in)*(i+.5)/samples));
+     if(Math.abs(video.currentTime-at)>.001)await frameEvent(video,'seeked',()=>{video.currentTime=at});
+     tile(video,video.videoWidth,video.videoHeight,i);
+    }
    }
-   v.removeAttribute('src');v.load();
+   const url=cv.toDataURL('image/jpeg',.72);
+   thumbs.set(key,url);
+   if(thumbs.size>48)thumbs.delete(thumbs.keys().next().value);
+   return url;
+  }finally{
+   if(video){video.removeAttribute('src');video.load()}
+   cv.width=cv.height=1;
   }
- }catch(e){}
- const url=cv.toDataURL('image/jpeg',.72);thumbs.set(key,url);return url;
+ }).catch(()=>null);
+ filmstripQueue=task;
+ return task;
 }
 
 function addHandles(b,c){
@@ -48,8 +85,8 @@ function addHandles(b,c){
 const WAVES=new Map();
 function wavePeaks(url){
  if(WAVES.has(url))return WAVES.get(url);
- const pr=(async()=>{const buf=await (await fetch(url)).arrayBuffer();const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)return null;const a=await new AC(1,1,44100).decodeAudioData(buf);const d=a.getChannelData(0),N=1500,step=Math.max(1,Math.floor(d.length/N)),peaks=new Float32Array(N);for(let i=0;i<N;i++){let m=0;const s=i*step,e=Math.min(d.length,s+step),k=Math.max(1,Math.floor(step/24));for(let j=s;j<e;j+=k){const v=Math.abs(d[j]);if(v>m)m=v}peaks[i]=m}return {peaks,dur:a.duration}})().catch(()=>null);
- WAVES.set(url,pr);return pr;
+ const pr=(async()=>{const buf=await (await fetch(url)).arrayBuffer();const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)return null;const a=await new AC(1,1,16000).decodeAudioData(buf);const d=a.getChannelData(0),N=1500,step=Math.max(1,Math.floor(d.length/N)),peaks=new Float32Array(N);for(let i=0;i<N;i++){let m=0;const s=i*step,e=Math.min(d.length,s+step),k=Math.max(1,Math.floor(step/24));for(let j=s;j<e;j+=k){const v=Math.abs(d[j]);if(v>m)m=v}peaks[i]=m}return {peaks,dur:a.duration}})().catch(()=>null);
+ WAVES.set(url,pr);if(WAVES.size>32)WAVES.delete(WAVES.keys().next().value);return pr;
 }
 function drawWave(b,c){
  wavePeaks(c.audioUrl).then(w=>{
@@ -63,7 +100,7 @@ function clipEl(c,rowKind){
  b.style.left=c.start*PPS+'px';b.style.width=Math.max(10,c.dur*PPS)+'px';
  b.setAttribute('aria-label',(c.label||c.kind)+', '+c.dur.toFixed(1)+' secondi');
  if(rowKind==='main'||rowKind==='over'){
-  if(c.url||c.image){const n=Math.max(1,Math.ceil(c.dur*PPS/FRAME_W));frames(c,n).then(u=>{b.style.backgroundImage='url('+u+')';b.style.backgroundSize=(n*FRAME_W)+'px 100%';b.style.backgroundRepeat='no-repeat';b.style.backgroundPosition='left center'})}
+  if(c.url||c.image){const n=Math.max(1,Math.ceil(c.dur*PPS/FRAME_W));frames(c,n,b).then(u=>{if(!u||!b.isConnected)return;b.style.backgroundImage='url('+u+')';b.style.backgroundSize=c.image?FRAME_W+'px 100%':'100% 100%';b.style.backgroundRepeat=c.image?'repeat-x':'no-repeat';b.style.backgroundPosition='left center'})}
   else b.textContent=c.label||'';
  }else{b.append(el('span','kc-l',(c.kind==='title'?'T ':'♪ ')+(c.label||'')));if(c.kind==='audio'&&c.audioUrl)drawWave(b,c)}
  addHandles(b,c);
@@ -86,7 +123,7 @@ function ruler(total){
 function render(){
  if(!built||!api())return;
  const rows=api().rows(),total=Math.max(1,api().end()),sel=api().selected();
- const sig=JSON.stringify(rows.map(r=>r.clips.map(c=>[c.id,c.start,c.dur,c.in,c.out,c.label])))+'|'+total;
+ const sig=JSON.stringify(rows.map(r=>r.clips.map(c=>[c.id,c.start,c.dur,c.in,c.out,c.label,c.key,c.url])))+'|'+total;
  if(sig===lastRows){mark(sel);return}
  lastRows=sig;
  inner.replaceChildren();inner.style.width=total*PPS+'px';
@@ -150,10 +187,9 @@ async function pausesPop(id){
 }
 function subtitleEdit(){if(window.koreTranscript?.find())window.koreOpenTranscriptEditor?.();else $('mobileSubtitles')?.click()}
 function subtitleMenu(){closePop();const panel=el('div','kc-pop');const h=el('div','kc-pop-h','<strong>Sottotitoli</strong>');const x=el('button','','×');x.onclick=()=>panel.remove();h.append(x);panel.append(h,btn('✎','Modifica parole e frasi',()=>{panel.remove();subtitleEdit()}),btn('✦','Genera sottotitoli AI',()=>{panel.remove();$('videoTranscribe')?.click()}));root.insertBefore(panel,toolbar)}
-function formatPop(){closePop();const panel=el('div','kc-pop');panel.style.cssText='max-height:42dvh;overflow-y:auto;pointer-events:auto';const h=el('div','kc-pop-h','<strong>Formato e durata massima</strong>');const x=el('button','','×');x.onclick=()=>panel.remove();h.append(x);panel.append(h);for(const [name,ratio,cap] of [['Storia Instagram','9:16',60],['Instagram Reel','9:16',180],['TikTok','9:16',600],['YouTube Shorts','9:16',180],['YouTube','16:9',0],['Facebook','16:9',0],['Post Instagram','4:5',0],['Quadrato','1:1',0]]){const b=el('button','',name+' · '+ratio+' · '+(cap?cap+' s':'durata intera'));b.type='button';b.style.cssText='display:block;width:100%;min-height:36px;margin:2px 0;background:#ffffff12;border:1px solid #ffffff25;border-radius:6px';b.onclick=()=>{const c=$('storyCap'),r=$('ratio');if(c){if(![...c.options].some(o=>o.value===String(cap)))c.add(new Option('Max '+cap+' s',String(cap)));c.value=String(cap);c.dispatchEvent(new Event('change',{bubbles:true}))}if(r){r.value=ratio;r.dispatchEvent(new Event('change',{bubbles:true}))}panel.remove()};panel.append(b)}root.insertBefore(panel,toolbar)}
 function buildTools(){
  closePop();toolbar.replaceChildren();toolbar.classList.toggle('clip',tools!=='root');toolbar.hidden=false;
- toolbar.append(btn('▣','Formato',formatPop),btn('✎','Parole',subtitleEdit));
+ toolbar.append(btn('▣','Formato',()=>window.koreOpenFormats?.()),btn('✎','Parole',subtitleEdit));
  if(tools==='root')return;
  const sel=api().selected(),c=api().rows().flatMap(r=>r.clips).find(x=>x.id===sel);
  toolbar.append(btn('‹','Indietro',()=>api().select(null)),
@@ -168,7 +204,10 @@ function buildTools(){
  if(c&&(c.kind==='video'||c.kind==='audio')&&c.url!==undefined)toolbar.append(btn('🤫','Togli pause',()=>pausesPop(sel)));
  if(c&&c.kind==='title')toolbar.append(btn('Aa','Stile testo',()=>window.koreTextSheet?.()));
  if(c&&(c.tr||c.kind==='title'))toolbar.append(btn('✎','Correggi parole',()=>window.koreOpenTranscriptEditor?.()));
- if(c&&c.kind==='image')toolbar.append(btn('✦','Togli sfondo',()=>window.koreCutoutAI?.(sel)));
+ if(c&&c.kind==='image')toolbar.append(
+  btn('↔','Fino a fine audio',()=>window.koreApi?.extendPhotoToAudio(sel)),
+  btn('✦','Togli sfondo',()=>window.koreCutoutAI?.(sel))
+ );
  toolbar.append(btn('🗑','Elimina',()=>$('remove')?.click(),'danger'));
 }
 // Barra laterale a destra del video, come nelle app social: ogni strumento a un tocco.

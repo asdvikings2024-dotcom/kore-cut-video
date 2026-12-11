@@ -18,14 +18,14 @@ export function findRemovals(cues,{duplicates=true,fillers=true}={}){
  return out;
 }
 // Applica: restituisce nuove cue senza le parole tolte (e con le parole corrette).
-export function buildCues(cues,removed,edits,inserts=new Map()){
+export function buildCues(cues,removed,edits,inserts=new Map(),indexOffset=0){
  const result=[];
  cues.forEach((cue,ci)=>{
   const words=wordsOf(cue),timed=Array.isArray(cue.words)&&cue.words.length===words.length?cue.words:null;
   const keep=[];
   const spread=(text,a,b)=>{const ws=cleanWord(text).split(/\s+/).filter(Boolean),n=ws.length,d=(b-a)/Math.max(n,1);return ws.map((w,k)=>({w,t:timed?{start:a+d*k,end:a+d*(k+1),word:w}:null}))};
   words.forEach((w,wi)=>{
-   const key=ci+':'+wi,t=timed?timed[wi]:null;
+   const key=(ci+indexOffset)+':'+wi,t=timed?timed[wi]:null;
    if(!removed.has(key)){
     if(edits.has(key)){if(t)keep.push(...spread(edits.get(key),t.start,t.end));else keep.push(...cleanWord(edits.get(key)).split(/\s+/).filter(Boolean).map(x=>({w:x,t:null})))}
     else keep.push({w,t});
@@ -63,12 +63,23 @@ export function fixApostrophes(cues){
 const mmss=s=>{s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 
+function replaceCueText(cue,text){
+ const words=wordsOf({text});
+ const previous=wordsOf(cue);
+ const timings=Array.isArray(cue.words)?cue.words:[];
+ const step=(cue.end-cue.start)/words.length;
+ return {...cue,text:words.join(' '),words:words.map((word,i)=>{
+  const old=previous.length===words.length?timings[i]:null;
+  return {word,start:old?.start??cue.start+step*i,end:old?.end??cue.start+step*(i+1)};
+ })};
+}
+
 export function openTranscriptEditor(){
  const api=window.koreTranscript;if(!api)return;
  const data=api.find();if(data&&data.cues){const fx=fixApostrophes(data.cues);data.cues=fx.cues;data.fixed=fx.merged}
- if(!data||!data.cues.length){alert('Prima crea i sottotitoli con "Trascrivi audio del video".');return}
+ if(!data){alert('Prima crea i sottotitoli con "Trascrivi audio del video".');return}
  if(document.getElementById('koreTranscriptEditor'))return;
- let removed=new Set(),edits=new Map(),inserts=new Map(),mode='edit';
+ let removed=new Set(),edits=new Map(),inserts=new Map(),phraseEdits=new Map(),phraseRemovals=new Set(),newPhrases=[],mode='edit';
  const wrap=el('div','kt');wrap.id='koreTranscriptEditor';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','Correggi i sottotitoli');
  const head=el('header','kt-head');const title=el('h2',null,'Correggi i sottotitoli');const x=el('button','kt-x','✕');x.type='button';x.setAttribute('aria-label','Chiudi senza salvare');
  head.append(title,x);
@@ -76,20 +87,51 @@ export function openTranscriptEditor(){
  const modeBar=el('div','kt-modes');modeBar.setAttribute('role','group');
  const mDel=el('button',null,'🗑 Elimina'),mEdit=el('button',null,'✎ Cambia'),mAdd=el('button',null,'＋ Aggiungi');mDel.type=mEdit.type=mAdd.type='button';modeBar.append(mDel,mEdit,mAdd);
  const quick=el('div','kt-quick');
- const bDup=el('button',null,'Togli doppioni'),bFill=el('button',null,'Togli "ehm"'),bReset=el('button',null,'Annulla modifiche');bDup.type=bFill.type=bReset.type='button';quick.append(bDup,bFill,bReset);
+ const bDup=el('button',null,'Togli doppioni'),bFill=el('button',null,'Togli "ehm"'),bReset=el('button',null,'Annulla modifiche');bDup.type=bFill.type=bReset.type='button';const bPhrase=el('button',null,'＋ Aggiungi frase');bPhrase.type='button';
+ quick.append(bDup,bFill,bReset,bPhrase);
  const list=el('div','kt-list');
  const foot=el('footer','kt-foot');const count=el('span','kt-count');const save=el('button','kt-save','✓ Applica');save.type='button';foot.append(count,save);
  wrap.append(head,hint,modeBar,quick,list,foot);document.body.append(wrap);document.body.classList.add('kt-open');
  const close=()=>{wrap.remove();document.body.classList.remove('kt-open')};
  x.onclick=close;
  const setMode=m=>{mode=m;mDel.setAttribute('aria-pressed',String(m==='delete'));mEdit.setAttribute('aria-pressed',String(m==='edit'));mAdd.setAttribute('aria-pressed',String(m==='add'));hint.textContent=m==='add'?'Tocca la parola DOPO cui vuoi inserire altre parole, poi scrivile (puoi usare l\'apostrofo, es. l\'amico).':m==='delete'?'Tocca una parola per toglierla (tocca di nuovo per rimetterla). Tocca l\'orario per sentire quel punto.':'Tocca una parola e scrivi quella giusta.';};
- const total=()=>removed.size+edits.size+inserts.size+(data.fixed?1:0);
+ const total=()=>removed.size+edits.size+inserts.size+phraseEdits.size+phraseRemovals.size+newPhrases.length+(data.fixed?1:0);
+ function phraseForm(cue,onApply){
+  const form=document.createElement('form');
+  form.className='kt-phrase-form';
+  const text=document.createElement('textarea');
+  text.required=true;text.rows=2;text.placeholder='Scrivi la frase';
+  text.setAttribute('aria-label','Testo della frase');text.value=cue?.text||'';
+  const fields=['Inizio','Fine'].map((label,i)=>{
+   const field=document.createElement('input');field.type='number';field.step='any';field.required=true;
+   field.min=data.in;field.max=data.out;
+   field.value=i?cue?.end??Math.min(data.out,data.in+2):cue?.start??data.in;
+   field.setAttribute('aria-label',label+' frase (secondi sorgente)');
+   const host=el('label',null,label+' (s)');host.append(field);return {field,host};
+  });
+  const apply=el('button',null,'Conferma frase');apply.type='submit';
+  const cancel=el('button',null,'Annulla frase');cancel.type='button';cancel.onclick=()=>form.remove();
+  form.append(text,...fields.map(f=>f.host),apply,cancel);
+  wrap.querySelector('.kt-phrase-form')?.remove();quick.after(form);
+  form.onsubmit=event=>{
+   event.preventDefault();
+   const value=cleanWord(text.value),start=fields[0].field.valueAsNumber,end=fields[1].field.valueAsNumber;
+   if(!value||end<=start){hint.textContent='Scrivi una frase e imposta una fine successiva all’inizio.';return}
+   const previous=cue&&cue.start===start&&cue.end===end?cue:{start,end};
+   onApply(replaceCueText(previous,value));form.remove();setMode(mode);render();
+  };
+  text.focus();
+ }
+ bPhrase.onclick=()=>phraseForm(null,cue=>newPhrases.push(cue));
  function render(){
   list.replaceChildren();
   data.cues.forEach((cue,ci)=>{
    const row=el('div','kt-row');const t=el('button','kt-time',mmss(cue.start));t.type='button';t.setAttribute('aria-label','Vai a '+mmss(cue.start));t.onclick=()=>api.seek(data.id,cue.start);
    const words=el('div','kt-words');
-   wordsOf(cue).forEach((w,wi)=>{
+   const replacement=phraseEdits.get(ci);
+   row.classList.toggle('kt-phrase-removed',phraseRemovals.has(ci));
+   if(replacement)words.append(el('span','kt-w chg',replacement.text));
+   if(!replacement)wordsOf(cue).forEach((w,wi)=>{
     const key=ci+':'+wi,b=el('button','kt-w',edits.get(key)??w);b.type='button';b.classList.toggle('off',removed.has(key));b.classList.toggle('chg',edits.has(key));
     b.onclick=()=>{
      if(mode==='delete'){removed.has(key)?removed.delete(key):removed.add(key);render();return}
@@ -104,16 +146,40 @@ export function openTranscriptEditor(){
     if(inserts.has(key)){const ch=el('span','kt-ins','＋ '+inserts.get(key));words.append(ch)}
    });
    const del=el('button','kt-row-del','🗑');del.type='button';del.setAttribute('aria-label','Elimina tutta la frase');
-   del.onclick=()=>{const ws=wordsOf(cue);const all=ws.every((_,wi)=>removed.has(ci+':'+wi));ws.forEach((_,wi)=>all?removed.delete(ci+':'+wi):removed.add(ci+':'+wi));render()};
-   row.append(t,words,del);list.append(row);
+   del.onclick=()=>{phraseRemovals.has(ci)?phraseRemovals.delete(ci):phraseRemovals.add(ci);render()};
+   const edit=el('button','kt-row-del','✎');edit.type='button';edit.setAttribute('aria-label','Modifica tutta la frase');
+   edit.onclick=()=>phraseForm(replacement||buildCues([cue],removed,edits,inserts,ci)[0]||cue,
+    value=>phraseEdits.set(ci,value));
+   const actions=el('div','kt-phrase-actions');actions.append(edit,del);
+   row.append(t,words,actions);list.append(row);
+  });
+  newPhrases.forEach((cue,i)=>{
+   const row=el('div','kt-row');const edit=el('button',null,'✎');edit.type='button';edit.setAttribute('aria-label','Modifica nuova frase');
+   edit.onclick=()=>phraseForm(cue,value=>{newPhrases[i]=value});
+   const del=el('button','kt-row-del','🗑');del.type='button';del.setAttribute('aria-label','Elimina nuova frase');
+   del.onclick=()=>{newPhrases.splice(i,1);render()};
+   row.append(edit,el('span',null,cue.text),del);list.append(row);
   });
   count.textContent=total()?total()+' modifiche':'Nessuna modifica';save.disabled=!total();
  }
  mAdd.onclick=()=>{setMode('add');render()};mDel.onclick=()=>{setMode('delete');render()};mEdit.onclick=()=>{setMode('edit');render()};
  bDup.onclick=()=>{const f=findRemovals(data.cues,{duplicates:true,fillers:false});let n=0;for(const k of f)if(!removed.has(k)){removed.add(k);n++}hint.textContent=n?n+' parole doppie segnate. Controlla e premi Applica.':'Nessun doppione trovato.';render()};
  bFill.onclick=()=>{const f=findRemovals(data.cues,{duplicates:false,fillers:true});let n=0;for(const k of f)if(!removed.has(k)){removed.add(k);n++}hint.textContent=n?n+' "ehm" segnati. Controlla e premi Applica.':'Nessun "ehm" trovato.';render()};
- bReset.onclick=()=>{removed=new Set();edits=new Map();inserts=new Map();setMode(mode);render()};
- save.onclick=()=>{const cues=buildCues(data.cues,removed,edits,inserts);if(!cues.length){hint.textContent='Così non resterebbe nessuna parola: tienine almeno una.';return}if(api.apply(data.id,cues))close();else hint.textContent='Non sono riuscito ad applicare le modifiche. Riprova.'};
+ bReset.onclick=()=>{removed=new Set();edits=new Map();inserts=new Map();phraseEdits.clear();phraseRemovals.clear();newPhrases=[];wrap.querySelector('.kt-phrase-form')?.remove();setMode(mode);render()};
+ save.onclick=()=>{
+  const removedWords=new Set(removed);
+  for(const [i,cue] of data.cues.entries())if(phraseRemovals.has(i)||phraseEdits.has(i)){
+   wordsOf(cue).forEach((_,j)=>removedWords.add(i+':'+j));
+  }
+  const insertions=new Map([...inserts].filter(([key])=>{
+   const i=Number(key.split(':')[0]);return !phraseRemovals.has(i)&&!phraseEdits.has(i);
+  }));
+  const cues=buildCues(data.cues,removedWords,edits,insertions)
+   .concat([...phraseEdits].filter(([i])=>!phraseRemovals.has(i)).map(([,cue])=>cue),newPhrases)
+   .sort((a,b)=>a.start-b.start);
+  if(api.apply(data.id,cues))close();
+  else hint.textContent='Non sono riuscito ad applicare le modifiche. Riprova.';
+ };
  setMode('edit');render();
 }
 if(typeof window!=="undefined")window.koreOpenTranscriptEditor=openTranscriptEditor;

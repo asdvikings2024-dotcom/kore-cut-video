@@ -2,11 +2,10 @@
 // pillola sempre visibile (anche con la finestra ridotta) e schermo tenuto acceso durante l'analisi.
 const $=id=>document.getElementById(id);
 let lock=null;
-const KEY='koreAsrRun',SAFE='koreAsrSafe';
+const KEY='koreAsrRun';
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const ios=typeof navigator!=='undefined'&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
-let recovered=false;
-if(typeof window!=='undefined'){if(store.get(KEY)){store.set(SAFE,'1');store.del(KEY);recovered=true}window.koreAsrSafe=store.get(SAFE)==='1'}
+if(typeof window!=='undefined')window.koreAsrSafe=ios;
 export function parseStatus(text){
  const t=String(text||'');let m;
  if(/^✓/.test(t))return {phase:'done'};
@@ -50,7 +49,7 @@ function attach(dialog){
  if(quality&&(window.koreAsrSafe||ios)){
   quality.value='base';
   const note=document.createElement('p');note.className='kore-work-note';
-  note.textContent='Precisione accurata consigliata. Su iPhone il motore usa segmenti brevi; se la memoria non basta, scegli Leggera. La modalità Molto accurata usa il modello Accurata su iPhone.';
+  note.textContent='Su iPhone e iPad, Accurata lavora a segmenti brevi. Se l’analisi si interrompe, riaprila sulla stessa clip per riprendere oppure scegli Compatibilità. Massima precisione è disponibile su PC.';
   state.before(note);
  }
  const box=document.createElement('div');box.className='kore-work';box.hidden=true;
@@ -78,17 +77,22 @@ function attach(dialog){
    if(left==null){if(samples.length===1)waitFrom=now;clearTick();tick=setInterval(()=>{if(box.hidden){clearTick();return}eta.textContent='L’AI sta ascoltando… è al lavoro da '+Math.round((performance.now()-waitFrom)/1000)+' s'},1000)}else clearTick();
   }
  };
- new MutationObserver(read).observe(state,{childList:true,characterData:true,subtree:true});
- new MutationObserver(()=>{if(!document.contains(dialog)){keepAwake(false);p.hidden=true;store.del(KEY)}}).observe(document.body,{childList:true});
+ const stateObserver=new MutationObserver(read);
+ stateObserver.observe(state,{childList:true,characterData:true,subtree:true});
+ const removalObserver=new MutationObserver(()=>{
+  if(document.contains(dialog))return;
+  removalObserver.disconnect();stateObserver.disconnect();clearTick();
+  keepAwake(false);p.hidden=true;store.del(KEY);
+ });
+ removalObserver.observe(document.body,{childList:true});
  read();
 }
 function init(){
  const scan=()=>{const d=$('koreVideoAsrDialog');if(d)attach(d)};
  new MutationObserver(scan).observe(document.body,{childList:true});scan();
 }
-async function version(){
- try{const b=await (await fetch(new URL('./build.json',import.meta.url),{cache:'no-store'})).json();
-  const put=()=>{const d=$('phoneMoreDialog');if(!d||d.querySelector('.kore-version'))return !!d;const p=document.createElement('p');p.className='kore-version';p.textContent='Versione KORE · '+b.sha+' · '+String(b.time||'').replace('T',' ');p.style.cssText='margin:8px 16px;font-size:12px;opacity:.6';d.append(p);return true};
-  let n=0;const t=setInterval(()=>{if(put()||++n>40)clearInterval(t)},500)}catch(e){}
+function version(){
+  const put=()=>{const d=$('phoneMoreDialog');if(!d||d.querySelector('.kore-version'))return !!d;const p=document.createElement('p');p.className='kore-version';p.textContent='Versione KORE · '+(document.documentElement.dataset.koreBuild||'locale');p.style.cssText='margin:8px 16px;font-size:12px;opacity:.6';d.append(p);return true};
+  let n=0;const t=setInterval(()=>{if(put()||++n>40)clearInterval(t)},500)
 }
 if(typeof document!=='undefined'){version();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()}
