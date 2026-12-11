@@ -1,4 +1,4 @@
-import {recognizeSegments} from './asr-segments.js?v=subtitle-fix-1';
+import {recognizeSegments} from './asr-segments.js?v=crash-only-1';
 import {suspiciousRepetition} from './asr-quality.js?v=speed-13';
 let model=null,modelKey=null;
 self.onmessage=async({data})=>{try{
