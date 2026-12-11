@@ -49,14 +49,13 @@ async function run(){
    workers++;
    return route.fulfill({contentType:'text/javascript',body:`
     self.onmessage=({data})=>{
-     if(data.compatible){
-      if(data.model!=='tiny'||data.resume?.nextStart!==1)throw Error('Ripresa errata');
+     if(data.model!=='base'||!data.lowMemory||!data.wordTimestamps)throw Error('Profilo iOS errato');
+     self.postMessage({type:'progress',text:'Trascrizione 0–1 s / 2 s'});
+     self.postMessage({type:'checkpoint',result:{nextStart:1,totalSamples:data.samples.length,chunks:[{text:'prima'}]}});
+     if(data.language==='italian'){
+      self.postMessage({type:'checkpoint',result:{nextStart:2,totalSamples:data.samples.length,chunks:[{text:'seconda'}]}});
       self.postMessage({type:'result',result:{text:'prima seconda'}});
-     }else{
-      self.postMessage({type:'progress',text:'Trascrizione 0–1 s / 2 s'});
-      self.postMessage({type:'checkpoint',result:{nextStart:1,totalSamples:data.samples.length,chunks:[]}});
-      setTimeout(()=>{throw Error('Arresto simulato del worker')},20);
-     }
+     }else setTimeout(()=>{throw Error('Arresto simulato del worker')},20);
     };
    `});
   });
@@ -64,18 +63,22 @@ async function run(){
   await page.goto(base+'index.html?v=17b0341');
   assert.equal(await page.locator('html').getAttribute('data-kore-build'),build);
   await page.waitForFunction(()=>window.koreCap&&window.koreOpenFormats);
-  const recovery=await page.evaluate(async version=>{
+  const transcription=await page.evaluate(async version=>{
    const module=await import('./asr-client.js?v='+version);
    const original=Float32Array.from({length:32000},(_,i)=>.1*Math.sin(i/9));
-   const logs=[];
-   const result=await module.transcribeInWorker(module.prepareSpeech(original),
-    {language:'italian',model:'base',wordTimestamps:true,progress:text=>logs.push(text)});
-   return {result,logs};
+   const partial=[];
+   const run=language=>module.transcribeInWorker(module.prepareSpeech(original),
+    {language,model:'base',wordTimestamps:true,onPartial:r=>partial.push(r.chunks.map(c=>c.text))});
+   const result=await run('italian');
+   let failure='';
+   try{await run('english')}catch(error){failure=error.message}
+   return {result,partial,failure};
   },build);
-  assert.equal(recovery.result.text,'prima seconda');
+  assert.equal(transcription.result.text,'prima seconda');
+  assert.deepEqual(transcription.partial,[['prima'],['prima','seconda'],['prima']]);
+  assert.match(transcription.failure,/non risponde/);
   assert.equal(workers,2);
-  assert(recovery.logs.some(text=>text.includes('Compatibilità')));
-  console.log('Sottotitoli: arresto simulato in fase 3, ripresa automatica dal checkpoint');
+  console.log('Sottotitoli iOS: un worker per analisi, allineamento per parola e avanzamento incrementale');
   await click('mobileStartEditor');
   const start=Date.now();
   await page.setInputFiles('#import',join(__dirname,'fixtures','photo.jpg'));
