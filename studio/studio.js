@@ -1465,7 +1465,7 @@ function createExportPanel(size){
  };
 }
 
-function storyLimit(){try{return $('storyCap')?.value==='60'?60:Infinity}catch(e){return Infinity}}
+function storyLimit(){try{return Number($('storyCap')?.value)>0?Number($('storyCap').value):Infinity}catch(e){return Infinity}}
 $('storyCap')&&(()=>{try{const v=localStorage.getItem('koreStoryCap');if(v!==null)$('storyCap').value=v}catch(e){}$('storyCap').addEventListener('change',()=>{try{localStorage.setItem('koreStoryCap',$('storyCap').value)}catch(e){}})})();
 async function exportVideo({download=true,onProgress=status,signal=null}={}){
  if(exporting||!project.clips.length)return;
