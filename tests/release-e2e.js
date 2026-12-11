@@ -111,11 +111,17 @@ async function run(){
    assert.equal(await page.locator('#koreExportTitle').textContent(),'Il tuo video è pronto',await page.locator('#exportDetail').textContent());
    const video=await page.locator('#exportResultVideo').evaluate(async el=>{
     const blob=await (await fetch(el.src)).blob();
-    return {type:blob.type,bytes:Array.from(new Uint8Array(await blob.arrayBuffer()))};
+    const data=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();
+     reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;
+     reader.readAsDataURL(blob);
+    });
+    return {type:blob.type,data};
    });
-   assert(video.bytes.length>1024);
+   const bytes=Buffer.from(video.data,'base64');
+   assert(bytes.length>1024);
    const output=join(temp,'output.'+(video.type.includes('mp4')?'mp4':'webm'));
-   writeFileSync(output,Buffer.from(video.bytes));
+   writeFileSync(output,bytes);
    const probe=JSON.parse(execFileSync('ffprobe',['-v','error','-show_format','-show_streams','-of','json',output]));
    const image=probe.streams.find(stream=>stream.codec_type==='video');
    assert.equal(image.width,width);assert.equal(image.height,height);

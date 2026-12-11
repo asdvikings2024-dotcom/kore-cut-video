@@ -233,15 +233,25 @@ setVh();window.addEventListener('resize',setVh);window.visualViewport?.addEventL
 // Timeline mossa con la trasformazione (non con lo scorrimento del browser): niente rimbalzi né scatti.
 let drag=null,inertia=0,dragged=false;
 const endT=()=>Math.max(.1,api().end());
-function setView(t){inner.style.transform='translate3d('+(-t*PPS)+'px,0,0)'}
+let renderedOffset=null;
+function setView(t){
+ const offset=-t*PPS;
+ if(offset===renderedOffset)return;
+ renderedOffset=offset;
+ inner.style.transform='translate3d('+offset+'px,0,0)';
+}
+function setClock(now,end){
+ const value=fmt(now)+' / '+fmt(end);
+ if(clock.textContent!==value)clock.textContent=value;
+}
 function stopInertia(){if(inertia){cancelAnimationFrame(inertia);inertia=0}}
-function moveTo(t){t=Math.max(0,Math.min(endT(),t));setView(t);api().seek(t);clock.textContent=fmt(t)+' / '+fmt(endT());return t}
+function moveTo(t){t=Math.max(0,Math.min(endT(),t));setView(t);api().seek(t);setClock(t,endT());return t}
 function loop(){
  raf=0;if(root&&!root.isConnected){const bt=document.querySelector('.bottom');if(bt){const t=document.getElementById('phoneTransport');t&&t.parentNode===bt?t.after(root):bt.append(root)}}
  if(!root||root.hidden)return;
  const k=api();if(k){
   if(!drag&&!inertia)setView(k.time());
-  if(!drag&&!inertia)clock.textContent=fmt(k.time())+' / '+fmt(k.end());
+  if(!drag&&!inertia)setClock(k.time(),k.end());
   const p=k.playing();if(playBtn.dataset.p!==String(p)){playBtn.dataset.p=String(p);playBtn.firstChild.textContent=p?'❚❚':'▶';const c2=document.getElementById('koreCapPlay2');if(c2)c2.textContent=p?'❚❚':'▶';document.body.classList.toggle('kc-playing',!!p)}
  }
  raf=requestAnimationFrame(loop);

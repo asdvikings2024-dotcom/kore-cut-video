@@ -8,7 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 20}
-      - run: npm install
-      - run: npx playwright install --with-deps chromium
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm test
+      - run: KORE_BROWSER=webkit node tests/release-e2e.js
