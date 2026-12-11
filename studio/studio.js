@@ -1370,7 +1370,7 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
   videoTrack?.requestFrame?.();
   const started=performance.now();
   const frameInterval=1000/30;
-  const maxFrameGap=2000;
+  const maxFrameGap=2000;let lastRenderedSignature=null;const staticMontage=project.clips.every(c=>c.kind==='audio'||(c.kind==='image'&&!c.keyframes?.length&&!c.background&&!c.faceBlur&&(!c.effect||c.effect==='original')&&(!c.transitionPreset||c.transitionPreset==='none')&&!c.fadeIn&&!c.fadeOut));
   let nextFrameAt=started+frameInterval,lastFrameAt=started,lastProgressAt=started;
   syncVideoPlayback(true);
   if(withAudio)syncExportAudio(plan,0);
@@ -1391,7 +1391,8 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
       time=Math.min(Math.max(0,total-1/60),elapsed);
       syncVideoPlayback();
       if(withAudio)syncExportAudio(plan,time);
-      draw();
+      const signature=staticMontage?activeClips(time).filter(c=>c.kind==='image').map(c=>c.id).join('|'):null;
+      if(!staticMontage||signature!==lastRenderedSignature){draw();lastRenderedSignature=signature;}
       if(maskFailure)throw maskFailure;
       videoTrack?.requestFrame?.();
      }
