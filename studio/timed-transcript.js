@@ -1,6 +1,6 @@
 import {balancedCaption} from './caption-lines.js?v=type-21';
 import {captionWords} from './caption-words.js?v=layout-20';
-import {flowPage} from './caption-flow.js?v=type-21';
+import {flowPage} from './caption-flow.js?v=subtitle-fix-2';
 let measureCanvas;const layoutCache=new Map();if(typeof document!=='undefined')document.fonts?.addEventListener('loadingdone',()=>layoutCache.clear());
 function wrapPhrase(text,size,clip){const key=[text,size,clip.fontFamily,clip.fontBold,clip.fontItalic].join('|');if(layoutCache.has(key))return layoutCache.get(key);let measure;if(typeof document!=='undefined'){measureCanvas??=document.createElement('canvas');const context=measureCanvas.getContext('2d'),families={bebas:'Bebas Neue',montserrat:'Montserrat',anton:'Anton',oswald:'Oswald',righteous:'Righteous',outfit:'Outfit',space:'Space Grotesk'};measure=(line,font)=>{context.font=(clip.fontItalic?'italic ':'')+(clip.fontBold===false?'400 ':'800 ')+font+'px "'+(families[clip.fontFamily]||'Outfit')+'", sans-serif';return context.measureText(line).width}}const result=balancedCaption(text,size,measure);layoutCache.set(key,result);if(layoutCache.size>120)layoutCache.delete(layoutCache.keys().next().value);return result}
 
