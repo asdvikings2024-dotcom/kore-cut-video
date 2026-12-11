@@ -15,7 +15,7 @@ export async function recognizeSegments(model,samples,{language,wordTimestamps=f
  let estimated=validResume?!!resume.timingEstimated:false,retries=0,wordWindows=validResume?resume.wordWindows||0:0,phraseWindows=validResume?resume.phraseWindows||0:0,wordBroken=false;
  const base={...(language&&language!=='auto'?{language}:{}),task:'transcribe',chunk_length_s:0,max_new_tokens:256};
  async function transcribe(audio){
-  if(wordTimestamps&&!wordBroken){try{const r=await model(audio,{...base,return_timestamps:'word'});if(Array.isArray(r.chunks)&&r.chunks.length)return {result:r,word:true}}catch(e){wordBroken=true}}
+  if(wordTimestamps&&!wordBroken){try{const r=await model(audio,{...base,return_timestamps:'word'});if(Array.isArray(r.chunks)&&r.chunks.length)return {result:r,word:true}}catch(e){/* retry word alignment on next window */}}
   return {result:await model(audio,{...base,return_timestamps:true}),word:false};
  }
  async function window(from,to,depth=0){
@@ -25,7 +25,7 @@ export async function recognizeSegments(model,samples,{language,wordTimestamps=f
   if(suspiciousRepetition(result.text)&&depth<1){retries++;const middle=(from+to)/2;progress('Rianalisi di un tratto ripetuto…');await window(from,middle,depth+1);await window(middle,to,depth+1);return}
   if(!Array.isArray(result.chunks)||!result.chunks.length){estimated=true;phraseWindows++;const text=String(result.text||'').trim();if(text)chunks.push({text,timestamp:[from,to]});return}
   const before=chunks.length;for(const part of result.chunks){if(!String(part.text||'').trim())continue;const stamp=part.timestamp||[],a=stamp[0],b=stamp[1];const validA=a!=null&&Number.isFinite(Number(a)),validB=b!=null&&Number.isFinite(Number(b));if(!validA||!validB)estimated=true;const start=validA?left+Number(a):from,end=validB?left+Number(b):to;const midpoint=(start+end)/2;if(midpoint<from||midpoint>=to)continue;chunks.push({text:String(part.text).trim(),timestamp:[Math.max(from,start),Math.min(to,end)]})}
-  if(chunks.length===before&&String(result.text||'').trim()){estimated=true;phraseWindows++;chunks.push({text:String(result.text).trim(),timestamp:[from,to]});return}
+  if(chunks.length===before&&!word&&String(result.text||'').trim()){estimated=true;phraseWindows++;chunks.push({text:String(result.text).trim(),timestamp:[from,to]});return}
   if(chunks.length>before){if(word)wordWindows++;else{phraseWindows++;if(wordTimestamps)estimated=true}}
  }
  let start=validResume?resume.nextStart:0;
