@@ -38,7 +38,9 @@ async function run(){
   await context.route('**/*',route=>route.request().url().startsWith(base)||route.request().url().startsWith('blob:')?route.continue():route.abort());
   const page=await context.newPage();
   const errors=[],unversioned=[];
-  page.on('pageerror',error=>errors.push(error.message));
+  page.on('pageerror',error=>{
+   if(error.message!=='Arresto simulato del worker')errors.push(error.message);
+  });
   page.on('request',request=>{
    if(request.url().startsWith(base)&&/\.(?:css|js)$/.test(new URL(request.url()).pathname)&&new URL(request.url()).searchParams.get('v')!==build)unversioned.push(request.url());
   });

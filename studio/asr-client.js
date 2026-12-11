@@ -93,7 +93,8 @@ export async function transcribeInWorker(samples,{language,model,wordTimestamps=
      timer=setTimeout(stalled,lowMemory&&inference?65000:120000);
     };
     signal?.addEventListener('abort',abort,{once:true});
-    worker.onerror=worker.onmessageerror=stalled;
+    worker.onerror=event=>{event.preventDefault();stalled()};
+    worker.onmessageerror=stalled;
     worker.onmessage=({data})=>{
      if(data.type==='checkpoint'){
       checkpoint={...data.result,inferenceActive:lowMemory};
