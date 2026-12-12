@@ -89,6 +89,26 @@ async function run(){
   await page.setInputFiles('#import',join(__dirname,'fixtures','photo.jpg'));
   await page.waitForFunction(()=>koreCap.rows()[0]?.clips.some(clip=>clip.kind==='image'));
   console.log('Importazione foto pronta in '+(Date.now()-start)+' ms');
+  await page.evaluate(()=>{
+   const id=koreCap.rows()[0].clips[0].id;
+   koreCap.select(id);
+   koreHandles.begin();
+   koreHandles.set(id,{x:.2,y:.1,keyframes:[{at:0,x:.2,y:.1},{at:3,x:.3,y:.1}]});
+   koreHandles.end();
+   koreTouchEdit(id);
+  });
+  await page.locator('#koreTouchEditor [data-center=x]').click();
+  await page.locator('#koreTouchEditor [data-center=y]').click();
+  assert.equal(await page.evaluate(()=>koreHandles.box(koreCap.selected()).cx),.5);
+  assert.equal(await page.evaluate(()=>koreHandles.box(koreCap.selected()).cy),.5);
+  await page.locator('#koreTouchEditor [data-words]').count();
+  await page.getByRole('button',{name:'Chiudi modifica touch',exact:true}).click();
+  await page.evaluate(()=>document.getElementById('undo').click());
+  await page.evaluate(()=>koreTouchEdit(koreCap.rows()[0].clips[0].id));
+  await page.locator('#koreTouchEditor [data-center=y]').click();
+  assert.equal(await page.evaluate(()=>koreHandles.box(koreCap.selected()).cy),.5);
+  await page.getByRole('button',{name:'Chiudi modifica touch',exact:true}).click();
+  console.log('Centratura foto animata e centratura dopo Annulla verificate');
   await page.setInputFiles('#import',tone(5));
   await page.waitForFunction(()=>koreCap.rows().some(row=>row.clips.some(clip=>clip.kind==='audio')));
   await page.evaluate(()=>{
