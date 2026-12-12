@@ -213,10 +213,11 @@ async function run(){
   await page.getByRole('button',{name:'✕ Annulla',exact:true}).click();
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>{
-   const row=koreCap.rows().find(row=>row.clips.some(clip=>clip.kind==='audio'));
-   koreCap.select(row.clips[0].id);
+   const caption=koreCap.rows().flatMap(row=>row.clips).find(clip=>clip.kind==='title');
+   koreCap.select(caption.id);
   });
   await click('videoTranscribe');
+  assert(await page.locator('#koreVideoAsrDialog').isVisible());
   await page.evaluate(()=>{
    const status=document.querySelector('#koreVideoAsrDialog .kore-speech-status');
    window.asrStates=[];
