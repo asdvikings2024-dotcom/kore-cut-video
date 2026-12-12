@@ -6,8 +6,17 @@ const RATE=16000;
 // Pick the quietest 100 ms near the ideal cut so a word is not split between two windows.
 export function quietestCut(samples,ideal,total,span=3){
  const lo=Math.max(.5,ideal-span),hi=Math.min(total-.5,ideal+span);if(!(hi>lo))return ideal;
- const frame=Math.round(RATE*.1);let best=ideal,bestRms=Infinity;
- for(let t=lo;t<=hi;t+=.1){const a=Math.floor(t*RATE),b=Math.min(samples.length,a+frame);let e=0;for(let i=a;i<b;i++)e+=samples[i]*samples[i];const rms=Math.sqrt(e/Math.max(1,b-a));if(rms<bestRms-1e-9){bestRms=rms;best=t}}
+ const frame=Math.round(RATE*.1);let best=ideal,bestScore=Infinity;
+ // Measure around the boundary, and prefer a nearby pause when multiple cuts are equally quiet.
+ // This also avoids repeatedly choosing the earliest point of a flat (or silent) interval.
+ const candidates=[ideal];for(let i=1;i<=Math.ceil(span*10);i++)candidates.push(ideal-i*.1,ideal+i*.1);
+ for(const t of candidates){
+  if(t<lo||t>hi)continue;
+  const a=Math.max(0,Math.round(t*RATE-frame/2)),b=Math.min(samples.length,a+frame);let e=0;
+  for(let i=a;i<b;i++)e+=samples[i]*samples[i];
+  const rms=Math.sqrt(e/Math.max(1,b-a)),score=rms+.0003*Math.abs(ideal-t)/Math.max(span,.1);
+  if(score<bestScore-1e-9){bestScore=score;best=t}
+ }
  return best;
 }
 export async function recognizeSegments(model,samples,{language,wordTimestamps=false,progress=()=>{},checkpoint=()=>{},resume=null,windowSeconds=20,maxTokens=256}={}){
@@ -24,7 +33,7 @@ export async function recognizeSegments(model,samples,{language,wordTimestamps=f
   const {result,word}=await transcribe(audio);
   if(suspiciousRepetition(result.text)&&depth<1){retries++;const middle=(from+to)/2;progress('Rianalisi di un tratto ripetuto…');await window(from,middle,depth+1);await window(middle,to,depth+1);return}
   if(!Array.isArray(result.chunks)||!result.chunks.length){estimated=true;phraseWindows++;const text=String(result.text||'').trim();if(text)chunks.push({text,timestamp:[from,to]});return}
-  const before=chunks.length;for(const part of result.chunks){if(!String(part.text||'').trim())continue;const stamp=part.timestamp||[],a=stamp[0],b=stamp[1];const validA=a!=null&&Number.isFinite(Number(a)),validB=b!=null&&Number.isFinite(Number(b));if(!validA||!validB)estimated=true;const start=validA?Math.max(0,left+Number(a)):from,end=validB?Math.min(total,left+Number(b)):to;if(end<=start)continue;const midpoint=(start+end)/2;if(midpoint<from||midpoint>=to)continue;chunks.push({text:String(part.text).trim(),timestamp:word?[start,end]:[Math.max(from,start),Math.min(to,end)]})}
+  const before=chunks.length;for(const part of result.chunks){if(!String(part.text||'').trim())continue;const stamp=part.timestamp||[],a=stamp[0],b=stamp[1];const validA=a!=null&&Number.isFinite(Number(a)),validB=b!=null&&Number.isFinite(Number(b));if(!validA||!validB)estimated=true;const start=validA?Math.max(0,left+Number(a)):from,end=validB?Math.min(total,left+Number(b)):to;if(end<start||(!word&&end===start))continue;const midpoint=(start+end)/2;if(midpoint<from||midpoint>=to)continue;chunks.push({text:String(part.text).trim(),timestamp:word?[start,end]:[Math.max(from,start),Math.min(to,end)]})}
   if(chunks.length===before&&!word&&String(result.text||'').trim()){estimated=true;phraseWindows++;chunks.push({text:String(result.text).trim(),timestamp:[from,to]});return}
   if(chunks.length>before){if(word)wordWindows++;else{phraseWindows++;if(wordTimestamps)estimated=true}}
  }
