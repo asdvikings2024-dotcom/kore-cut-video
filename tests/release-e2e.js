@@ -154,7 +154,8 @@ async function run(){
   await editor.getByRole('button',{name:'Conferma frase',exact:true}).click();
   await editor.getByRole('button',{name:/Applica/}).click();
   assert.deepEqual(await page.evaluate(()=>koreTranscript.find().cues.map(c=>c.text)),["salve l'amico",'nuova frase']);
-  await page.evaluate(()=>koreOpenTranscriptEditor());
+  await page.locator('#koreCap').getByRole('button',{name:'Parole',exact:true}).click();
+  assert.equal(await page.locator('#koreTranscriptEditor').evaluate(el=>el.open),true);
   await editor.getByRole('button',{name:'Modifica tutta la frase',exact:true}).last().click();
   await editor.getByRole('textbox',{name:'Testo della frase'}).fill('frase corretta');
   await editor.getByRole('button',{name:'Conferma frase',exact:true}).click();
@@ -163,6 +164,12 @@ async function run(){
   assert.deepEqual(await page.evaluate(()=>koreTranscript.find().cues.map(c=>c.text)),['frase corretta']);
   console.log('Sottotitoli: accesso, parola modificata, frase aggiunta, modificata e rimossa');
 
+  for(const id of ['kinetic','studio','sport']){
+   assert.equal(await page.evaluate(id=>koreStyles.apply(id,true),id),1);
+   const style=await page.evaluate(()=>koreStyles.info().style);
+   assert.equal(style,id);
+  }
+  console.log('Correzione parole accessibile sopra gli stili e tre stili animati applicati');
   async function checkExport(seconds,width,height){
    await click('export');
    await page.waitForFunction(()=>/Il tuo video è pronto|Esportazione da riprovare/.test(document.querySelector('#koreExportTitle')?.textContent||''),null,{timeout:90000});

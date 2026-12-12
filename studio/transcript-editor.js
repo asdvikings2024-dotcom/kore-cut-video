@@ -80,7 +80,7 @@ export function openTranscriptEditor(){
  if(!data){alert('Prima crea i sottotitoli con "Trascrivi audio del video".');return}
  if(document.getElementById('koreTranscriptEditor'))return;
  let removed=new Set(),edits=new Map(),inserts=new Map(),phraseEdits=new Map(),phraseRemovals=new Set(),newPhrases=[],mode='edit';
- const wrap=el('div','kt');wrap.id='koreTranscriptEditor';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','Correggi i sottotitoli');
+ const wrap=el('dialog','kt');wrap.id='koreTranscriptEditor';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','Correggi i sottotitoli');
  const head=el('header','kt-head');const title=el('h2',null,'Correggi i sottotitoli');const x=el('button','kt-x','✕');x.type='button';x.setAttribute('aria-label','Chiudi senza salvare');
  head.append(title,x);
  const hint=el('p','kt-hint');
@@ -92,7 +92,8 @@ export function openTranscriptEditor(){
  const list=el('div','kt-list');
  const foot=el('footer','kt-foot');const count=el('span','kt-count');const save=el('button','kt-save','✓ Applica');save.type='button';foot.append(count,save);
  wrap.append(head,hint,modeBar,quick,list,foot);document.body.append(wrap);document.body.classList.add('kt-open');
- const close=()=>{wrap.remove();document.body.classList.remove('kt-open')};
+ const close=()=>{wrap.close();wrap.remove();document.body.classList.remove('kt-open')};
+ wrap.addEventListener('cancel',event=>{event.preventDefault();close()});
  x.onclick=close;
  const setMode=m=>{mode=m;mDel.setAttribute('aria-pressed',String(m==='delete'));mEdit.setAttribute('aria-pressed',String(m==='edit'));mAdd.setAttribute('aria-pressed',String(m==='add'));hint.textContent=m==='add'?'Tocca la parola DOPO cui vuoi inserire altre parole, poi scrivile (puoi usare l\'apostrofo, es. l\'amico).':m==='delete'?'Tocca una parola per toglierla (tocca di nuovo per rimetterla). Tocca l\'orario per sentire quel punto.':'Tocca una parola e scrivi quella giusta.';};
  const total=()=>removed.size+edits.size+inserts.size+phraseEdits.size+phraseRemovals.size+newPhrases.length+(data.fixed?1:0);
@@ -180,6 +181,6 @@ export function openTranscriptEditor(){
   if(api.apply(data.id,cues))close();
   else hint.textContent='Non sono riuscito ad applicare le modifiche. Riprova.';
  };
- setMode('edit');render();
+ setMode('edit');render();wrap.showModal();
 }
 if(typeof window!=="undefined")window.koreOpenTranscriptEditor=openTranscriptEditor;
