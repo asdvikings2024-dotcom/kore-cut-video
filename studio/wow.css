@@ -1,0 +1,51 @@
+/* KORE · effetto wow: aurora morbida, timeline a colori, bagliori e micro-animazioni (tutto in pastello, stesso tema) */
+body[data-pastel]{--p1:#ff7ab8;--p2:#b995ff;--p3:#7cc8ff;--p4:#5fe0c8;--p5:#ffc27a;--p6:#f58ad9}
+@keyframes kfloat{0%{transform:translate3d(-4%,-2%,0) scale(1)}50%{transform:translate3d(5%,4%,0) scale(1.15)}100%{transform:translate3d(-4%,-2%,0) scale(1)}}
+@keyframes kpulse{0%{box-shadow:0 10px 30px rgba(255,122,184,.35),0 0 0 0 rgba(255,122,184,.45)}70%{box-shadow:0 10px 30px rgba(255,122,184,.35),0 0 0 22px rgba(255,122,184,0)}100%{box-shadow:0 10px 30px rgba(255,122,184,.35),0 0 0 0 rgba(255,122,184,0)}}
+@keyframes kshine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+/* aurora dietro l'anteprima */
+body[data-pastel].k-cc main.layout>.stage{isolation:isolate;overflow:hidden}
+body[data-pastel].k-cc main.layout>.stage::before{content:"";position:absolute;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(38% 42% at 30% 30%,rgba(255,122,184,.26),transparent 70%),radial-gradient(34% 40% at 72% 24%,rgba(124,200,255,.22),transparent 70%),radial-gradient(40% 44% at 62% 78%,rgba(185,149,255,.24),transparent 70%),radial-gradient(30% 34% at 20% 80%,rgba(95,224,200,.16),transparent 70%);filter:blur(30px);animation:kfloat 22s ease-in-out infinite}
+body[data-pastel][data-look="light"].k-cc main.layout>.stage::before{opacity:.8}
+/* riga luminosa sotto la barra in alto */
+body[data-pastel].k-cc>header{position:relative}
+body[data-pastel].k-cc>header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p4),var(--p5),var(--p1));background-size:200% 100%;animation:kshine 12s linear infinite;opacity:.9}
+/* barra sinistra: indicatore attivo con bagliore */
+body[data-pastel].k-cc #kDock button{position:relative;transition:background .18s,transform .18s}
+body[data-pastel].k-cc #kDock button.on:not([data-k=add])::before{content:"";position:absolute;left:-8px;top:18px;width:4px;height:30px;border-radius:0 4px 4px 0;background:var(--c);box-shadow:0 0 14px var(--c)}
+body[data-pastel].k-cc #kDock button:not([data-k=add]):hover span{transform:translateY(-2px) scale(1.06)}
+body[data-pastel].k-cc #kDock button span{transition:transform .18s,background .18s}
+/* timeline a colori */
+body[data-pastel] #tracks .track:has([data-track=v1]) .tracklabel{box-shadow:inset 4px 0 0 var(--p1);color:color-mix(in srgb,var(--p1) 80%,var(--tx,#fff))!important}
+body[data-pastel] #tracks .track:has([data-track=v2]) .tracklabel{box-shadow:inset 4px 0 0 #8fe9a6;color:color-mix(in srgb,#8fe9a6 80%,var(--tx,#fff))!important}
+body[data-pastel] #tracks .track.fx-track .tracklabel{box-shadow:inset 4px 0 0 var(--p6);color:color-mix(in srgb,var(--p6) 80%,var(--tx,#fff))!important}
+body[data-pastel] #tracks .track:nth-child(n+4):not(.fx-track) .tracklabel{box-shadow:inset 4px 0 0 var(--p5);color:color-mix(in srgb,var(--p5) 80%,var(--tx,#fff))!important}
+body[data-pastel] .clip[data-kind=video]{box-shadow:0 0 0 1.5px var(--p1),0 6px 18px rgba(255,122,184,.30)!important;border-radius:9px}
+body[data-pastel] .clip[data-kind=image]{box-shadow:0 0 0 1.5px var(--p3),0 6px 18px rgba(124,200,255,.30)!important;border-radius:9px}
+body[data-pastel] .clip[data-kind=audio]{box-shadow:0 0 0 1.5px var(--p4),0 6px 18px rgba(95,224,200,.28)!important;border-radius:9px}
+body[data-pastel] .clip[data-kind=title]{box-shadow:0 0 0 1.5px var(--p5),0 6px 18px rgba(255,194,122,.30)!important;border-radius:9px}
+body[data-pastel] .clip{transition:box-shadow .2s,transform .15s}
+body[data-pastel] .playhead{background:linear-gradient(var(--p1),var(--p2))!important;box-shadow:0 0 12px var(--p1)}
+body[data-pastel] .clip:hover{transform:translateY(-1px)}
+/* invito a caricare: anello pulsante */
+body[data-pastel] .k-empty-plus{animation:kpulse 2.6s ease-out infinite}
+/* Home: bagliore colorato per tipo di scheda */
+body[data-pastel] #welcome.kore-entry .entry-card{transition:transform .22s,box-shadow .22s,border-color .22s}
+body[data-pastel] #welcome.kore-entry .entry-card:hover{transform:translateY(-4px)}
+body[data-pastel] #welcome.kore-entry [data-entry-card=video]:hover{box-shadow:0 14px 38px rgba(255,122,184,.30);border-color:rgba(255,122,184,.7)!important}
+body[data-pastel] #welcome.kore-entry [data-entry-card=photo]:hover{box-shadow:0 14px 38px rgba(124,200,255,.30);border-color:rgba(124,200,255,.7)!important}
+body[data-pastel] #welcome.kore-entry [data-entry-card=models]:hover{box-shadow:0 14px 38px rgba(185,149,255,.32);border-color:rgba(185,149,255,.7)!important}
+body[data-pastel] #welcome.kore-entry [data-entry-card=highlights]:hover{box-shadow:0 14px 38px rgba(255,194,122,.30);border-color:rgba(255,194,122,.7)!important}
+body[data-pastel] #welcome.kore-entry [data-entry-card=projects]:hover{box-shadow:0 14px 38px rgba(95,224,200,.30);border-color:rgba(95,224,200,.7)!important}
+body[data-pastel] #welcome.kore-entry .entry-card:last-child:hover{box-shadow:0 14px 38px rgba(143,233,166,.30);border-color:rgba(143,233,166,.7)!important}
+/* pannelli: schede con bagliore al passaggio */
+body[data-pastel] #kSubPanel .ksp-card{transition:transform .18s,box-shadow .18s,border-color .18s}
+body[data-pastel] #kSubPanel .ksp-card:hover{transform:translateX(3px);border-color:var(--c,#ff7ab8);box-shadow:0 6px 22px color-mix(in srgb,var(--c,#ff7ab8) 28%,transparent)}
+/* Esporta: respiro luminoso */
+body[data-pastel].k-cc>header [data-k=exp]{background-size:200% 100%;background-image:linear-gradient(110deg,#ff7ab8,#b995ff,#7cc8ff,#b995ff,#ff7ab8)!important;animation:kshine 7s linear infinite;box-shadow:0 6px 22px rgba(185,149,255,.40)!important;color:rgb(20,10,35)!important}
+body[data-pastel].k-cc>header [data-k=exp] span,body[data-pastel].k-cc>header [data-k=exp] small{color:rgb(20,10,35)!important}
+@media(prefers-reduced-motion:reduce){body[data-pastel] *,body[data-pastel] *::before,body[data-pastel] *::after{animation:none!important;transition:none!important}}
+body[data-pastel][data-look="light"] #tracks .track:has([data-track=v1]) .tracklabel{color:#b03a78!important}
+body[data-pastel][data-look="light"] #tracks .track:has([data-track=v2]) .tracklabel{color:#2f8a52!important}
+body[data-pastel][data-look="light"] #tracks .track.fx-track .tracklabel{color:#a8399a!important}
+body[data-pastel][data-look="light"] #tracks .track:nth-child(n+4):not(.fx-track) .tracklabel{color:#a8681c!important}
