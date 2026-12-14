@@ -153,3 +153,4 @@ body[data-pastel] #mobileStartImport svg.kpi.w{width:34px;height:34px;stroke-wid
 /* "Tutta la barra": sempre sopra la timeline, mai sul video in riproduzione */
 body.kc-playing #kStretch{display:none!important}
 @media (max-width:759px){#kStretch{bottom:auto!important;top:auto!important;right:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 232px)!important;min-height:34px!important;padding:0 14px!important;font-size:13px!important}}
+#kDiag{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:2147483000;padding:10px 12px;border:1px solid #ff7ab8;border-radius:12px;background:rgba(40,8,30,.94);color:#fff;font:600 12px/1.35 system-ui,sans-serif;text-align:left}
