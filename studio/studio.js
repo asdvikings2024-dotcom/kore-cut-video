@@ -1561,16 +1561,21 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
     const mixAudio=async()=>{
      if(!needAudio)return null;if(total0>1200)throw new Error('audio troppo lungo per il mix offline');
      const clips=project.clips.filter(c=>c.start<total0&&c.kind!=='title'&&isTimedMedia(media.get(c.media))&&(c.volume??1)>0);
-     const off=new OfflineAudioContext(2,Math.ceil(total0*48000),48000),cache=new Map();let used=0;
+     const off=new OfflineAudioContext(2,Math.ceil(total0*48000),48000),cache=new Map(),unreadable=[];let used=0;
      for(const c of clips){const m=media.get(c.media);let buf=cache.get(m.id);
-      if(buf===undefined){try{buf=await off.decodeAudioData(await m.blob.arrayBuffer())}catch(e){buf=null}cache.set(m.id,buf)}
-      if(!buf){if(m.kind==='audio')throw Error('Traccia audio non leggibile: '+m.name);continue}checkCancelled();
+      if(buf===undefined){buf=null;
+       // 1) prima la sola traccia audio del MP4/MOV (leggera, funziona con i filmati iPhone); 2) poi il file intero
+       try{const head=new Uint8Array(await m.blob.slice(0,12).arrayBuffer()),tag=String.fromCharCode(...head.subarray(4,8));
+        if(/ftyp|moov|mdat|wide|free/.test(tag)){const track=await extractAudioTrack(m.blob,{signal:exportSignal});buf=await off.decodeAudioData(await track.arrayBuffer())}}catch(e){if(e?.name==='AbortError')throw e;buf=null}
+       if(!buf){try{buf=await off.decodeAudioData(await m.blob.arrayBuffer())}catch(e){buf=null}}
+       cache.set(m.id,buf)}
+      if(!buf){if(m.kind==='audio')throw Error('Traccia audio non leggibile: '+m.name);unreadable.push(m.name);continue}checkCancelled();
       const src=off.createBufferSource(),g=off.createGain();src.buffer=buf;src.playbackRate.value=c.speed||1;
       const len=Math.min(duration(c),total0-c.start),step=.04;g.gain.setValueAtTime(0,0);
       for(let l=0;l<=len+1e-6;l+=step){const tt=c.start+Math.min(l,len-1e-4);g.gain.setValueAtTime(clamp(c.volume??1,0,1)*((c.audioFadeIn||c.audioFadeOut)?audioFadeGain(c,tt):1)*clipAlpha(c,tt)*overlapAlpha(c,tt)*outgoingOverlapAlpha(c,tt),c.start+l)}
       g.gain.setValueAtTime(0,c.start+len);
       src.connect(g).connect(off.destination);src.start(c.start,c.in);src.stop(c.start+len);used++}
-     if(!used)return null;
+     if(!used){if(unreadable.length)throw Error('audio non leggibile in questo browser ('+unreadable[0]+')');return null}
      return await off.startRendering();
     };
     const result=await offlineExport({canvas,total:total0,fps:30,bitrate:base>=1080?16000000:base>=720?8000000:4000000,renderFrame,mixAudio,report,checkCancelled});
