@@ -144,8 +144,8 @@ async function run(){
   await page.locator('#koreCaptionText').fill('ciao l’amico');
   await click('koreCaptionCreate');
   await page.locator('#koreRail').getByRole('button',{name:'Sottotitoli',exact:true}).click();
-  await page.locator('#kSE button.alt').click();
   await page.getByRole('button',{name:'Modifica parole e frasi',exact:true}).click();
+  await page.locator('#kSE button.alt').click();
   const editor=page.locator('#koreTranscriptEditor');
   await editor.getByRole('button',{name:'ciao',exact:true}).click();
   await editor.locator('.kt-in').fill('salve');
@@ -156,6 +156,7 @@ async function run(){
   await editor.getByRole('button',{name:/Applica/}).click();
   assert.deepEqual(await page.evaluate(()=>koreTranscript.find().cues.map(c=>c.text)),["salve l'amico",'nuova frase']);
   await page.locator('#koreCap').getByRole('button',{name:'Parole',exact:true}).click();
+  if(await page.locator('#kSE button.alt').count())await page.locator('#kSE button.alt').click();
   assert.equal(await page.locator('#koreTranscriptEditor').evaluate(el=>el.open),true);
   await editor.getByRole('button',{name:'Modifica tutta la frase',exact:true}).last().click();
   await editor.getByRole('textbox',{name:'Testo della frase'}).fill('frase corretta');
