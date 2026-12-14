@@ -2,7 +2,7 @@ import {subtitleSource} from './subtitle-source.js';
 import {syncLinkedCaptions} from './linked-captions.js';
 import {uniqueVisibleCaptions} from './caption-visibility.js?v=nav-22';
 import {installPreviewLayout} from './preview-layout.js?v=layout-23';
-import {installTouchEditor} from './touch-editor.js?v=overlay-7';
+import {installTouchEditor} from './touch-editor.js?v=overlay-8';
 import {detectSilences} from './touch-transform.js?v=smart-20';
 import {normalizeAsrTiming,findPauses,snapWordsToSpeech,refineWordsByEnergy} from './asr-timing.js?v=word-2';
 import {cleanCues,parseVocab} from './asr-clean.js?v=clean-1';
