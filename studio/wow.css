@@ -63,3 +63,23 @@ body[data-pastel] .kc-rail button:nth-child(6n+4) i{--c:#5fe0c8}
 body[data-pastel] .kc-rail button:nth-child(6n+5) i{--c:#f58ad9}
 body[data-pastel] .kc-rail button:nth-child(6n) i{--c:#b995ff}
 body[data-pastel] .kc-rail button i{color:var(--c)!important;background:color-mix(in srgb,var(--c) 22%,rgba(20,16,30,.55))!important;border-color:color-mix(in srgb,var(--c) 55%,transparent)!important;box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+/* Telefono: icone piene e colorate (viola/rosa + pastelli) */
+body[data-pastel] #koreRail.kc-rail button i{width:46px!important;height:46px!important;display:grid!important;place-items:center;border-radius:50%!important;font-size:21px!important;font-style:normal;color:#fff!important;border:0!important;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 45%,#6a3dff))!important;box-shadow:0 4px 16px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+body[data-pastel] #koreRail.kc-rail button{background:none!important;border:0!important;box-shadow:none!important}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+1){--c:#ff7ab8}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+2){--c:#7cc8ff}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+3){--c:#ffc27a}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+4){--c:#5fe0c8}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+5){--c:#f58ad9}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n){--c:#b995ff}
+body[data-pastel] .kc-tools button:nth-child(6n+1){--c:#ff7ab8}
+body[data-pastel] .kc-tools button:nth-child(6n+2){--c:#7cc8ff}
+body[data-pastel] .kc-tools button:nth-child(6n+3){--c:#ffc27a}
+body[data-pastel] .kc-tools button:nth-child(6n+4){--c:#5fe0c8}
+body[data-pastel] .kc-tools button:nth-child(6n+5){--c:#f58ad9}
+body[data-pastel] .kc-tools button:nth-child(6n){--c:#b995ff}
+body[data-pastel] .kc-tools button span{color:var(--c)!important;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 55%,transparent))}
+body[data-pastel] .kc-tools button{color:color-mix(in srgb,var(--c) 40%,#fff)!important}
+body[data-pastel] .kc-play{background:linear-gradient(135deg,#ff4fa3,#8b5cff)!important;border-radius:50%!important;box-shadow:0 6px 20px rgba(255,79,163,.45)}
+body[data-pastel] .kc-play span,body[data-pastel] .kc-play svg{color:#fff!important;fill:#fff!important}
+body[data-pastel] .kc-trans button.kc-ur,body[data-pastel] .kc-right button{color:#ffb3dc!important}
