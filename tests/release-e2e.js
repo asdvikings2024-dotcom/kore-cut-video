@@ -49,7 +49,7 @@ async function run(){
    workers++;
    return route.fulfill({contentType:'text/javascript',body:`
     self.onmessage=({data})=>{
-     if(data.model!=='base'||!data.lowMemory||!data.wordTimestamps)throw Error('Profilo iOS errato');
+     if(!['base','tiny'].includes(data.model)||!data.lowMemory||!data.wordTimestamps)throw Error('Profilo iOS errato');
      if(data.samples.length>64000){
       self.postMessage({type:'result',result:{text:'una frase',phraseTiming:false,timingEstimated:true,
        chunks:[{text:'una',timestamp:[0,.4]},{text:'frase',timestamp:[.4,1]}]}});
