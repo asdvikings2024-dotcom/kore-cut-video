@@ -49,3 +49,17 @@ body[data-pastel][data-look="light"] #tracks .track:has([data-track=v1]) .trackl
 body[data-pastel][data-look="light"] #tracks .track:has([data-track=v2]) .tracklabel{color:#2f8a52!important}
 body[data-pastel][data-look="light"] #tracks .track.fx-track .tracklabel{color:#a8399a!important}
 body[data-pastel][data-look="light"] #tracks .track:nth-child(n+4):not(.fx-track) .tracklabel{color:#a8681c!important}
+#kStretch{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:60;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff7ab8,#b995ff);color:rgb(25,10,40);font:800 15px/1 system-ui;box-shadow:0 8px 24px rgba(185,149,255,.45);display:flex;align-items:center;gap:8px}
+#kStretch[hidden]{display:none}
+body.k-cc #kStretch{right:24px;bottom:auto;top:calc(100dvh - 340px + 8px);min-height:38px;padding:0 14px;font-size:13px}
+/* iPad / telefono: meno ingombro, icone colorate */
+body.k-dock:not(.k-cc) #kDock [data-k=fv],body.k-dock:not(.k-cc) #kDock [data-k=fs]{display:none!important}
+body.k-dock:not(.k-cc) #kDock button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11px}
+body[data-pastel].k-dock:not(.k-cc) #kDock button:not(.kcta) span{color:var(--c,#fff)!important}
+body[data-pastel] .kc-rail button:nth-child(6n+1) i{--c:#ff7ab8}
+body[data-pastel] .kc-rail button:nth-child(6n+2) i{--c:#7cc8ff}
+body[data-pastel] .kc-rail button:nth-child(6n+3) i{--c:#ffc27a}
+body[data-pastel] .kc-rail button:nth-child(6n+4) i{--c:#5fe0c8}
+body[data-pastel] .kc-rail button:nth-child(6n+5) i{--c:#f58ad9}
+body[data-pastel] .kc-rail button:nth-child(6n) i{--c:#b995ff}
+body[data-pastel] .kc-rail button i{color:var(--c)!important;background:color-mix(in srgb,var(--c) 22%,rgba(20,16,30,.55))!important;border-color:color-mix(in srgb,var(--c) 55%,transparent)!important;box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
