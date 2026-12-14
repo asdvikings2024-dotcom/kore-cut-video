@@ -1434,6 +1434,11 @@ async function openEditorDraft(key,draft){
 }
 function selectExportMime(){if(!window.MediaRecorder)return null;return ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||null}
 
+
+// iOS: il contesto audio parte solo se creato/ripreso durante un tocco. Lo sblocchiamo al primo tocco e lo riusiamo per l'esportazione.
+let koreSharedAudio=null;
+function koreUnlockAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!koreSharedAudio||koreSharedAudio.state==='closed')koreSharedAudio=new C();if(koreSharedAudio.state!=='running'){koreSharedAudio.resume().catch(()=>{});const o=koreSharedAudio.createBufferSource();o.buffer=koreSharedAudio.createBuffer(1,1,22050);o.connect(koreSharedAudio.destination);o.start(0)}}catch(e){}}
+for(const ev of ['touchend','pointerup','click','keydown'])window.addEventListener(ev,koreUnlockAudio,{passive:true,capture:true});
 async function mixExportAudioBuffer(total0,exportSignal,checkCancelled=()=>{}){
 
      if(total0>1200)throw new Error('audio troppo lungo per il mix offline');
@@ -1498,7 +1503,7 @@ function createExportPanel(size){
  dialog.addEventListener('cancel',e=>{e.preventDefault();cancel()});
  const report=text=>{if(!controller.signal.aborted)get('exportDetail').textContent=text;const match=text.match(/(\d+)%/);if(match)get('exportProgress').value=Number(match[1]);else get('exportProgress').removeAttribute('value')};
  return {signal:controller.signal,report,
-  complete(result,size,withAudio){busy=false;url=URL.createObjectURL(result.blob);file=new File([result.blob],'KORE-Studio-'+Date.now()+'.'+result.extension,{type:result.blob.type});get('koreExportTitle').textContent='Il tuo video è pronto';get('exportDetail').textContent='Esportazione completata. Guarda il risultato prima di condividerlo.';get('exportProgress').hidden=true;get('exportKeepOpen').hidden=true;get('exportCancel').hidden=true;get('exportResultVideo').hidden=false;get('exportResultVideo').src=url;get('exportResultInfo').hidden=false;get('exportResultInfo').textContent=size.width+' × '+size.height+' · '+(file.size/1048576).toFixed(1)+' MB · '+(withAudio?'con traccia audio':'senza traccia audio')+(()=>{const m=window.koreLastMix;window.koreLastMix=null;return withAudio&&m?(m.peak>0.002?' · livello audio '+Math.round(20*Math.log10(m.peak))+' dB':' · ⚠ AUDIO QUASI SILENZIOSO'):''})()+(result.stats?' · '+result.stats:'');get('exportDownload').hidden=false;get('exportDownload').onclick=()=>saveHighlightFile(result.blob,file.name);
+  complete(result,size,withAudio){busy=false;url=URL.createObjectURL(result.blob);file=new File([result.blob],'KORE-Studio-'+Date.now()+'.'+result.extension,{type:result.blob.type});get('koreExportTitle').textContent='Il tuo video è pronto';get('exportDetail').textContent='Esportazione completata. Guarda il risultato prima di condividerlo.';get('exportProgress').hidden=true;get('exportKeepOpen').hidden=true;get('exportCancel').hidden=true;get('exportResultVideo').hidden=false;get('exportResultVideo').src=url;get('exportResultInfo').hidden=false;get('exportResultInfo').textContent=size.width+' × '+size.height+' · '+(file.size/1048576).toFixed(1)+' MB · '+(withAudio?'con traccia audio':'senza traccia audio')+(()=>{const m=window.koreLastMix;window.koreLastMix=null;const st=window.koreAudioState&&window.koreAudioState!=='running'?' · ⚠ audio del telefono bloccato ('+window.koreAudioState+')':'';return st+(withAudio&&m?(m.peak>0.002?' · livello audio '+Math.round(20*Math.log10(m.peak))+' dB':' · ⚠ AUDIO QUASI SILENZIOSO'):'')})()+(result.stats?' · '+result.stats:'');get('exportDownload').hidden=false;get('exportDownload').onclick=()=>saveHighlightFile(result.blob,file.name);
    let canShare=false;try{canShare=!!navigator.canShare?.({files:[file]})}catch(e){}const hint=get('exportGalleryHint'),isMp4=/mp4|quicktime/.test(file.type);
    if(canShare){get('exportShare').hidden=false;hint.hidden=false;hint.textContent=isMp4?'Si apre il foglio di iOS: tocca «Salva video» e finisce nella tua Galleria (Foto).':'Questo telefono ha creato un file WebM: la Galleria potrebbe non accettarlo. Prova «Salva video» oppure scarica nei File.';get('exportShare').classList.add('big-save');dialog.querySelector('.export-actions').prepend(get('exportShare'));const doShare=async()=>{try{await navigator.share({files:[file]});get('exportDetail').textContent='Fatto! Se hai scelto «Salva video» lo trovi in Foto.'}catch(e){if(e.name!=='AbortError'&&e.name!=='NotAllowedError')get('exportDetail').textContent='Salvataggio diretto non disponibile: usa «Scarica nei File».'}};get('exportShare').onclick=doShare;if(isMp4)doShare().catch(()=>{})}else{hint.hidden=false;hint.textContent='Salvataggio diretto in Galleria non supportato da questo browser: usa «Scarica nei File» e poi sposta il video in Foto.'}
   },
@@ -1527,7 +1532,7 @@ $('storyCap')?.addEventListener('change',event=>{
 async function exportVideo({download=true,onProgress=status,signal=null}={}){
  if(exporting||!project.clips.length)return;
  if(project.clips.some(c=>c.kind!=='title'&&!media.get(c.media)?.ready))return status('Impossibile esportare: seleziona e ricollega i media mancanti nella timeline.');
- const mime=selectExportMime();
+ const mime=selectExportMime();koreUnlockAudio();
  playing=false;syncVideoPlayback(true);$('play').textContent='▶';updateMobilePlayback();exporting=true;$('export').disabled=true;
  const prev=time,prevW=canvas.width,prevH=canvas.height,base=Number($('resolution').value),size=frameDimensions(base,project.ratio);
  const timelineDuration=endTime(),total=Math.min(timelineDuration,storyLimit());
@@ -1596,7 +1601,9 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
   }
   if(!mime||!canvas.captureStream)throw Error('Esportazione in tempo reale non disponibile in questo browser.');
   if(!AudioCtor)throw Error('Web Audio non supportato: impossibile esportare audio.');
-  audioCtx=new AudioCtor();await audioCtx.resume();
+  koreUnlockAudio();audioCtx=(koreSharedAudio&&koreSharedAudio.state!=='closed')?koreSharedAudio:new AudioCtor();try{await audioCtx.resume()}catch(e){}
+  if(audioCtx.state!=='running')await new Promise(r=>setTimeout(r,250));
+  window.koreAudioState=audioCtx.state;
   let mixed=null;
   try{if(project.clips.some(c=>c.kind!=='title'&&isTimedMedia(media.get(c.media))&&(c.volume??1)>0)&&total<=1200)mixed=await mixExportAudioBuffer(total,exportSignal,checkCancelled)}catch(e){if(e?.name==='AbortError')throw e;console.warn('Mix audio per buffer non riuscito:',e);mixed=null}
   checkCancelled();
@@ -1668,7 +1675,7 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
   status(withAudio?'Esportazione completata con traccia audio collegata. Verifica la sincronizzazione nel file scaricato.':'Video esportato: nessuna clip con audio presente.');
   return {blob,extension};
  }catch(e){status(e.name==='AbortError'?'Esportazione annullata. Il progetto è rimasto intatto.':'Esportazione non riuscita: '+e.message);panel?.failed(e);if(rec?.state==='recording'){try{rec.stop()}catch(_){}}}
- finally{exportSignal?.removeEventListener('abort',cancelRecorder);try{await screenLock?.release()}catch(e){}try{plan?.nodes.forEach(n=>{try{n.el.pause();n.el.removeAttribute('src');n.el.load();n.source.disconnect();n.gain.disconnect()}catch(e){}});await audioCtx?.close()}catch(e){}stream?.getTracks().forEach(t=>t.stop());canvas.width=prevW;canvas.height=prevH;time=prev;exporting=false;syncVideoPlayback(true);$('export').disabled=false;refresh()}
+ finally{exportSignal?.removeEventListener('abort',cancelRecorder);try{await screenLock?.release()}catch(e){}try{plan?.nodes.forEach(n=>{try{n.el.pause();n.el.removeAttribute('src');n.el.load();n.source.disconnect();n.gain.disconnect()}catch(e){}});await (audioCtx!==koreSharedAudio)&&audioCtx?.close()}catch(e){}stream?.getTracks().forEach(t=>t.stop());canvas.width=prevW;canvas.height=prevH;time=prev;exporting=false;syncVideoPlayback(true);$('export').disabled=false;refresh()}
 }
 $('add').onclick=()=>{window.koreImportTarget=null;$('import').click()};$('import').onchange=async e=>{const libraryOnly=libraryImport;libraryImport=false;const files=[...e.target.files],home=startedFromHome();e.target.value='';if(files.length&&!libraryOnly)$('welcome').classList.add('hidden');if(home&&files.length&&!libraryOnly)await freshProjectFromHome();importFiles(files,{libraryOnly})};$('import').addEventListener('cancel',()=>{libraryImport=false});$('play').onclick=togglePlay;$('seek').oninput=e=>{playing=false;$('play').textContent='▶';updateMobilePlayback();seek(Number(e.target.value)/1000*endTime())};
 $('undo').onclick=()=>{if(!history.length)return;future.push(clone(project));project=history.pop();selected=null;canvasSize();syncVideoPlayback(true);refresh();persist();status('Modifica annullata')};
