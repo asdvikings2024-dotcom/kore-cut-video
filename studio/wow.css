@@ -113,13 +113,11 @@ body.phone-polished[data-pastel] .entry-card.projects-home-card,body.phone-polis
 body.phone-polished[data-pastel][data-look="light"] #resumeSceneDraft,body.phone-polished[data-pastel][data-look="light"] .entry-card.k-resume{background:linear-gradient(140deg,color-mix(in srgb,var(--c) 34%,#fff),color-mix(in srgb,var(--c) 10%,#fff))!important;color:#2a1740!important}
 body.phone-polished[data-pastel] .k-resume *,body.phone-polished[data-pastel] #resumeSceneDraft *{color:inherit!important}
 body.phone-polished[data-pastel] .k-resume .entry-icon,body.phone-polished[data-pastel] #resumeSceneDraft .entry-icon{width:50px!important;height:50px!important;border-radius:16px!important;display:grid!important;place-items:center;font-size:26px;color:#fff!important;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 40%,#6a3dff))!important;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 55%,transparent)!important}
-/* Copertina di avvio pulita */
-#kCover{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:radial-gradient(900px 600px at 20% 0%,#3b1d6e,transparent),radial-gradient(800px 600px at 100% 100%,#6a1f55,transparent),#120c1d;transition:opacity .45s ease;font-family:system-ui,sans-serif}
+/* Copertina di avvio: statica, solo opacità (fluida) */
+#kCover{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#120c1d;opacity:1;transition:opacity .4s ease;will-change:opacity}
+#kCover img{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 0 24px rgba(255,61,154,.5))}
+#kCover small{letter-spacing:.5em;font:700 11px system-ui,sans-serif;color:#c9b3ff;padding-left:.5em}
 #kCover.out{opacity:0;pointer-events:none}
-#kCover b{display:block;font-size:44px;letter-spacing:-.02em;color:#fff;font-weight:900;animation:kcv 1.4s ease-in-out infinite alternate}
-#kCover b i{color:#ff4fa3;font-style:normal}
-#kCover small{display:block;text-align:center;margin-top:6px;letter-spacing:.4em;font-size:11px;color:#c9b3ff}
-@keyframes kcv{from{opacity:.65;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
 /* Una sola introduzione: la vecchia animazione con logo è nascosta */
 .kore-intro,.kore-intro-mark,[class^="kore-intro"],[class*=" kore-intro"]{display:none!important}
 /* Editor telefono (anche vuoto): pulsanti con icone colorate */
@@ -143,3 +141,18 @@ body[data-pastel] #mobileEditorBar>* span.kpi-wrap,body[data-pastel] .kc-tools b
 @media (max-width:900px){body.k-dock:not(.k-cc) #kDock{flex-wrap:wrap;justify-content:center;overflow:visible}
 body.k-dock:not(.k-cc) #kDock button{flex:0 0 calc(25% - 8px);min-width:0;min-height:58px}
 body.k-dock:not(.k-cc) #kDock button small{max-width:100%;font-size:11px}}
+
+/* Icone v2: piene, lucide, con riflesso */
+.kpi{width:1.6em;height:1.6em}
+svg.kpi.w{width:30px;height:30px;stroke:#fff!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+svg.kpi.w [fill^="url"]{fill:#fff!important;fill-opacity:.96!important}
+body[data-pastel] #mobileStart .entry-icon,body[data-pastel] .k-newvideo .entry-icon{position:relative;overflow:hidden}
+body[data-pastel] #mobileStart .entry-icon::before,body[data-pastel] .k-newvideo .entry-icon::before{content:"";position:absolute;inset:0 0 45% 0;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));border-radius:inherit;pointer-events:none}
+body[data-pastel] #mobileStart .entry-icon svg{position:relative;z-index:1}
+svg.kpi.w [stroke="#fff"]{stroke:var(--c,#a020d0)!important}
+svg.kpi.w circle[fill="#fff"]{fill:var(--c,#a020d0)!important}
+body[data-pastel] #mobileStartImport .entry-icon,body[data-pastel] #mobileStartImport svg{--c:#e0148c}
+body[data-pastel] #mobileStartImport .entry-icon::before{display:none!important}
+body[data-pastel] #mobileStartImport svg.kpi.w{width:34px;height:34px;stroke-width:2.4}
+#phoneHomeNav button span.kpi-wrap{font-size:22px!important}
+#phoneHomeNav button:not([aria-current]) .kpi{opacity:.78;filter:saturate(.9) drop-shadow(0 0 4px rgba(255,255,255,.12))}

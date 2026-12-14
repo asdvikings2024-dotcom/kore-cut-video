@@ -12,3 +12,4 @@ setInterval(()=>{
  const on=!!el&&(k==='image'||k==='title')&&!document.body.classList.contains('k-stage')&&!document.getElementById('welcome')?.matches(':not(.hidden)');
  ensure().hidden=!on;
 },350);
+
