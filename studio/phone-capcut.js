@@ -167,6 +167,16 @@ function volumePop(id){
  const row=el('div','kc-vol');row.append(r,out);p.append(row,mute);
 }
 function setInput(id,v){const i=document.getElementById(id);if(!i)return false;i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));return true}
+function fadePop(id,kind){
+ const p=openPop('Entrata / uscita');
+ const rowFor=(label,visId,audId)=>{const cur=Number(document.getElementById(visId)?.value||document.getElementById(audId)?.value)||0;
+  const wrap=el('div','kc-vol');const t=el('div','kc-val',label);t.style.textAlign='left';const out=el('span','kc-val',cur.toFixed(1)+' s');
+  const r=el('input');r.type='range';r.min='0';r.max='3';r.step='0.1';r.value=String(cur);r.setAttribute('aria-label',label);
+  r.oninput=()=>{out.textContent=Number(r.value).toFixed(1)+' s';if(kind!=='audio')setInput(visId,r.value);if(kind!=='image'&&kind!=='title')setInput(audId,r.value)};
+  wrap.append(r,out);p.append(t,wrap)};
+ rowFor('Dissolvenza in entrata','fadeIn','audioFadeIn');rowFor('Dissolvenza in uscita','fadeOut','audioFadeOut');
+ const cf=document.getElementById('crossfade');if(cf&&kind!=='audio'){const b=el('button','kc-mute','↔ Sovrapponi alla clip precedente');b.type='button';b.onclick=()=>cf.click();p.append(b)}
+}
 function opacityPop(id){
  const p=openPop('Trasparenza');const cur=Number(document.getElementById('opacity')?.value)||100;const out=el('span','kc-val',cur+'%');
  const r=el('input');r.type='range';r.min='10';r.max='100';r.step='5';r.value=String(cur);r.setAttribute('aria-label','Opacità');
@@ -199,6 +209,7 @@ function buildTools(){
   btn('☷','Modifica',()=>$('mobileAdvanced')?.click()),
   btn('⏱','Velocità',()=>speedPop(sel)),
   btn('🔊','Volume',()=>volumePop(sel)),
+  btn('◑','Entrata/uscita',()=>fadePop(sel,c&&c.kind)),
   btn('⧉','Duplica',()=>$('duplicate')?.click()));
  if(c&&c.kind!=='audio')toolbar.append(btn('◐','Trasparenza',()=>opacityPop(sel)),btn('⇋','Specchia',mirror),btn('⟳','Ruota 90°',()=>turn90(sel)));
  if(c&&(c.kind==='video'||c.kind==='audio')&&c.url!==undefined)toolbar.append(btn('🤫','Togli pause',()=>pausesPop(sel)));
