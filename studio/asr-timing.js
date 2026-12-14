@@ -29,7 +29,8 @@ export function findPauses(samples,rate=16000,{frame=.05,minLength=.25,ratio=.12
  if(rms.length<10)return [];
  const speech=[...rms].sort((a,b)=>a-b)[Math.floor(rms.length*.75)];
  if(!(speech>=.005))return [];
- const limit=speech*ratio,out=[];let start=null;
+ const noise=[...rms].sort((a,b)=>a-b)[Math.floor(rms.length*.12)];
+ const limit=Math.min(speech*.35,Math.max(speech*ratio,noise*1.9)),out=[];let start=null; // con rumore di fondo (vento, spiaggia) la soglia segue il rumore
  rms.forEach((v,i)=>{if(v<limit){if(start===null)start=i}else{if(start!==null&&(i-start)*frame>=minLength)out.push([start*frame,i*frame]);start=null}});
  if(start!==null&&(rms.length-start)*frame>=minLength)out.push([start*frame,rms.length*frame]);
  return out;
