@@ -144,6 +144,7 @@ async function run(){
   await page.locator('#koreCaptionText').fill('ciao l’amico');
   await click('koreCaptionCreate');
   await page.locator('#koreRail').getByRole('button',{name:'Sottotitoli',exact:true}).click();
+  await page.locator('#kSE button.alt').click();
   await page.getByRole('button',{name:'Modifica parole e frasi',exact:true}).click();
   const editor=page.locator('#koreTranscriptEditor');
   await editor.getByRole('button',{name:'ciao',exact:true}).click();
