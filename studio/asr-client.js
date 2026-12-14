@@ -26,16 +26,17 @@ export async function transcribeInWorker(samples,{language,model,wordTimestamps=
  pending=true;
  try{
   const lowMemory=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(lowMemory&&model==='small')model='base';
+  let smallBad=false;try{smallBad=localStorage.getItem('koreAsrSmallBad')==='1'}catch{}
+  if(lowMemory&&model==='small'&&smallBad)model='base';
   // Protezione anti-crash (iPhone/iPad): il primo giro usa il modello leggero; dopo un blocco resta in modalità sicura.
   const phone=/iPhone|iPod/.test(navigator.userAgent);let safe=false;
   try{safe=localStorage.getItem('koreAsrSafe')==='1'}catch{}
-  if(lowMemory&&(safe||(phone&&localStorage.getItem('koreAsrTinyOk')!=='1'))&&model!=='tiny'){model='tiny';progress('Modalità sicura per questo telefono: uso il modello leggero')}
+  if(lowMemory&&model!=='small'&&(safe||(phone&&localStorage.getItem('koreAsrTinyOk')!=='1'))&&model!=='tiny'){model='tiny';progress('Modalità sicura per questo telefono: uso il modello leggero')}
   const crumb=(stage)=>{try{localStorage.setItem('koreAsrCrumb',JSON.stringify({s:String(stage).slice(0,60),t:Date.now(),m:model}))}catch{}};
   crumb('Preparazione audio');
   const hash=await crypto.subtle.digest('SHA-256',samples);
   const digest=Array.from(new Uint8Array(hash),value=>value.toString(16).padStart(2,'0')).join('');
-  const key=['precision-2',language,model,wordTimestamps,digest].join(':');
+  const key=['precision-3',language,model,wordTimestamps,digest].join(':');
   if(signal?.aborted)throw abortError();
   if(results.has(key)){
    progress('Trascrizione già disponibile · riutilizzo risultato');
@@ -62,7 +63,7 @@ export async function transcribeInWorker(samples,{language,model,wordTimestamps=
    return new Promise((resolve,reject)=>{
     if(signal?.aborted){reject(abortError());return}
     clearTimeout(idle);
-    const worker=sharedWorker||new Worker(new URL('./asr-worker.js?v=recovery-1',import.meta.url),{type:'module'});
+    const worker=sharedWorker||new Worker(new URL('./asr-worker.js?v=recovery-2',import.meta.url),{type:'module'});
     sharedWorker=worker;
     let timer,finished=false;
     const finish=(settle,value,destroy=false)=>{
