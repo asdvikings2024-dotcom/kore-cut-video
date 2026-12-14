@@ -1434,6 +1434,28 @@ async function openEditorDraft(key,draft){
 }
 function selectExportMime(){if(!window.MediaRecorder)return null;return ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||null}
 
+async function mixExportAudioBuffer(total0,exportSignal,checkCancelled=()=>{}){
+
+     if(total0>1200)throw new Error('audio troppo lungo per il mix offline');
+     const clips=project.clips.filter(c=>c.start<total0&&c.kind!=='title'&&isTimedMedia(media.get(c.media))&&(c.volume??1)>0);
+     const off=new OfflineAudioContext(2,Math.ceil(total0*48000),48000),cache=new Map(),unreadable=[];let used=0;
+     for(const c of clips){const m=media.get(c.media);let buf=cache.get(m.id);
+      if(buf===undefined){buf=null;
+       // 1) prima la sola traccia audio del MP4/MOV (leggera, funziona con i filmati iPhone); 2) poi il file intero
+       try{const head=new Uint8Array(await m.blob.slice(0,12).arrayBuffer()),tag=String.fromCharCode(...head.subarray(4,8));
+        if(/ftyp|moov|mdat|wide|free/.test(tag)){const track=await extractAudioTrack(m.blob,{signal:exportSignal});buf=await off.decodeAudioData(await track.arrayBuffer())}}catch(e){if(e?.name==='AbortError')throw e;buf=null}
+       if(!buf){try{buf=await off.decodeAudioData(await m.blob.arrayBuffer())}catch(e){buf=null}}
+       cache.set(m.id,buf)}
+      if(!buf){if(m.kind==='audio')throw Error('Traccia audio non leggibile: '+m.name);unreadable.push(m.name);continue}checkCancelled();
+      const src=off.createBufferSource(),g=off.createGain();src.buffer=buf;src.playbackRate.value=c.speed||1;
+      const len=Math.min(duration(c),total0-c.start),step=.04;g.gain.setValueAtTime(0,0);
+      for(let l=0;l<=len+1e-6;l+=step){const tt=c.start+Math.min(l,len-1e-4);g.gain.setValueAtTime(clamp(c.volume??1,0,1)*((c.audioFadeIn||c.audioFadeOut)?audioFadeGain(c,tt):1)*clipAlpha(c,tt)*overlapAlpha(c,tt)*outgoingOverlapAlpha(c,tt),c.start+l)}
+      g.gain.setValueAtTime(0,c.start+len);
+      src.connect(g).connect(off.destination);src.start(c.start,c.in);src.stop(c.start+len);used++}
+     if(!used){if(unreadable.length)throw Error('audio non leggibile in questo browser ('+unreadable[0]+')');return null}
+     return await off.startRendering();
+    
+}
 async function prepareExportAudio(audioCtx,limit){
  const destination=audioCtx.createMediaStreamDestination(),nodes=[],warnings=[];
  const clips=project.clips.filter(c=>c.start<limit&&c.kind!=='title'&&isTimedMedia(media.get(c.media))&&(c.volume??1)>0);
@@ -1558,26 +1580,7 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
      });
     };
     const renderFrame=async t=>{time=t;for(const c of activeClips(t)){const m=getClipMedia(c);if(m?.kind==='video')await seekTo(m,clamp(sourceTime(c,t),c.in,c.out))}renderExportFrame()};
-    const mixAudio=async()=>{
-     if(!needAudio)return null;if(total0>1200)throw new Error('audio troppo lungo per il mix offline');
-     const clips=project.clips.filter(c=>c.start<total0&&c.kind!=='title'&&isTimedMedia(media.get(c.media))&&(c.volume??1)>0);
-     const off=new OfflineAudioContext(2,Math.ceil(total0*48000),48000),cache=new Map(),unreadable=[];let used=0;
-     for(const c of clips){const m=media.get(c.media);let buf=cache.get(m.id);
-      if(buf===undefined){buf=null;
-       // 1) prima la sola traccia audio del MP4/MOV (leggera, funziona con i filmati iPhone); 2) poi il file intero
-       try{const head=new Uint8Array(await m.blob.slice(0,12).arrayBuffer()),tag=String.fromCharCode(...head.subarray(4,8));
-        if(/ftyp|moov|mdat|wide|free/.test(tag)){const track=await extractAudioTrack(m.blob,{signal:exportSignal});buf=await off.decodeAudioData(await track.arrayBuffer())}}catch(e){if(e?.name==='AbortError')throw e;buf=null}
-       if(!buf){try{buf=await off.decodeAudioData(await m.blob.arrayBuffer())}catch(e){buf=null}}
-       cache.set(m.id,buf)}
-      if(!buf){if(m.kind==='audio')throw Error('Traccia audio non leggibile: '+m.name);unreadable.push(m.name);continue}checkCancelled();
-      const src=off.createBufferSource(),g=off.createGain();src.buffer=buf;src.playbackRate.value=c.speed||1;
-      const len=Math.min(duration(c),total0-c.start),step=.04;g.gain.setValueAtTime(0,0);
-      for(let l=0;l<=len+1e-6;l+=step){const tt=c.start+Math.min(l,len-1e-4);g.gain.setValueAtTime(clamp(c.volume??1,0,1)*((c.audioFadeIn||c.audioFadeOut)?audioFadeGain(c,tt):1)*clipAlpha(c,tt)*overlapAlpha(c,tt)*outgoingOverlapAlpha(c,tt),c.start+l)}
-      g.gain.setValueAtTime(0,c.start+len);
-      src.connect(g).connect(off.destination);src.start(c.start,c.in);src.stop(c.start+len);used++}
-     if(!used){if(unreadable.length)throw Error('audio non leggibile in questo browser ('+unreadable[0]+')');return null}
-     return await off.startRendering();
-    };
+    const mixAudio=async()=>needAudio?mixExportAudioBuffer(total0,exportSignal,checkCancelled):null;
     const result=await offlineExport({canvas,total:total0,fps:30,bitrate:base>=1080?16000000:base>=720?8000000:4000000,renderFrame,mixAudio,report,checkCancelled});
     const blob=result.blob;if(blob.size<1024)throw new Error('file vuoto');
     let shareOk=false;try{shareOk=!!navigator.canShare?.({files:[new File([blob],'x.mp4',{type:blob.type})]})}catch(e){}
@@ -1594,8 +1597,13 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
   if(!mime||!canvas.captureStream)throw Error('Esportazione in tempo reale non disponibile in questo browser.');
   if(!AudioCtor)throw Error('Web Audio non supportato: impossibile esportare audio.');
   audioCtx=new AudioCtor();await audioCtx.resume();
-  plan=await prepareExportAudio(audioCtx,total);checkCancelled();
-  const withAudio=plan.nodes.length>0;
+  let mixed=null;
+  try{if(project.clips.some(c=>c.kind!=='title'&&isTimedMedia(media.get(c.media))&&(c.volume??1)>0)&&total<=1200)mixed=await mixExportAudioBuffer(total,exportSignal,checkCancelled)}catch(e){if(e?.name==='AbortError')throw e;console.warn('Mix audio per buffer non riuscito:',e);mixed=null}
+  checkCancelled();
+  if(mixed){const dest=audioCtx.createMediaStreamDestination();plan={destination:dest,nodes:[],warnings:[],expected:0,buffer:mixed}}
+  else plan=await prepareExportAudio(audioCtx,total);
+  checkCancelled();
+  const withAudio=plan.nodes.length>0||!!plan.buffer;
   if(plan.warnings.length)throw Error('Impossibile preparare '+plan.warnings.length+' sorgenti audio: '+plan.warnings[0]+'. Esportazione interrotta per evitare audio mancante.');if(plan.expected&&!plan.nodes.length)throw Error('Impossibile caricare l’audio dei video. Esportazione interrotta per evitare un file silenzioso.');
   stream=canvas.captureStream(0);
   let videoTrack=stream.getVideoTracks()[0];
@@ -1619,7 +1627,8 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
   const maxFrameGap=2000;
   let nextFrameAt=started+frameInterval,lastFrameAt=started,lastProgressAt=started;const stats={gaps:[],draws:[]};let prevDraw=0;
   syncVideoPlayback(true);
-  if(withAudio)syncExportAudio(plan,0);
+  if(plan.buffer){const src=audioCtx.createBufferSource();src.buffer=plan.buffer;src.connect(plan.destination);src.start()}
+  else if(withAudio)syncExportAudio(plan,0);
   report('0% · Mantieni KORE aperto');
   await new Promise((resolve,reject)=>{
    function frame(){
@@ -1636,7 +1645,7 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
       nextFrameAt=started+(Math.floor((now+6-started)/frameInterval)+1)*frameInterval;
       time=Math.min(Math.max(0,total-1/60),elapsed);
       const t0=performance.now();syncVideoPlayback();
-      if(withAudio)syncExportAudio(plan,time);
+      if(withAudio&&!plan.buffer)syncExportAudio(plan,time);
       renderExportFrame();stats.draws.push(performance.now()-t0);if(prevDraw)stats.gaps.push(now-prevDraw);prevDraw=now;
       if(maskFailure)throw maskFailure;
       videoTrack?.requestFrame?.();
