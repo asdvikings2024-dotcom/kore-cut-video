@@ -29,7 +29,7 @@ function leave(){
  for(const k of orig){const b=btn(k);if(!b)continue;dock.append(b);const s=b.querySelector('small');if(s&&b.dataset.orig)s.textContent=b.dataset.orig;b.removeAttribute('title')}
  document.getElementById('kTlBar')?.remove();document.querySelectorAll('#kDock [data-extra]').forEach(b=>b.remove());document.getElementById('kSubPanel')?.remove();
 }
-function touchCap(){const dock=document.getElementById('kDock');if(!dock||!document.body.classList.contains('k-dock')||dock.querySelector('[data-k=cap]'))return;const b=document.createElement('button');b.type='button';b.dataset.k='cap';b.dataset.extra='1';b.innerHTML='<span aria-hidden="true">▤</span><small>Sottotitoli</small>';const after=dock.querySelector('[data-k=aud]')||dock.querySelector('[data-k=txt]');after?after.after(b):dock.append(b)}
+function touchCap(){const dock=document.getElementById('kDock');if(!dock||!document.body.classList.contains('k-dock')||dock.querySelector('[data-k=cap]'))return;if([...dock.querySelectorAll('button')].some(x=>/Sottotitoli/.test(x.textContent)&&!x.dataset.extra))return;const b=document.createElement('button');b.type='button';b.dataset.k='cap';b.dataset.extra='1';b.innerHTML='<span aria-hidden="true">▤</span><small>Sottotitoli</small>';const after=dock.querySelector('[data-k=aud]')||dock.querySelector('[data-k=txt]');after?after.after(b):dock.append(b)}
 function sync(){if(mq.matches)enter();else{leave();touchCap()}}
 let tries=0;const t=setInterval(()=>{tries++;if(document.getElementById('kDock')){sync();clearInterval(t)}if(tries>80)clearInterval(t)},250);
 mq.addEventListener?.('change',sync);

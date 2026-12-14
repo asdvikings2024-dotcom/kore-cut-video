@@ -134,3 +134,9 @@ body.phone-polished[data-pastel] #mobileEditorBar>*:not(#zz):not(#zy) span{color
 body.phone-polished[data-pastel][data-look="light"] #mobileEditorBar>*:not(#zz):not(#zy){background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,#fff),#fff)!important}
 body.phone-polished[data-pastel][data-look="light"] #mobileEditorBar>*:not(#zz):not(#zy){color:#2a1740!important}
 body.phone-polished[data-pastel] #phoneUndo span,body.phone-polished[data-pastel] #phoneRedo span{color:#ffb3dc!important}
+/* Icone premium SVG */
+.kpi{width:1.45em;height:1.45em;display:block;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--g,#ff3d9a) 55%,transparent)) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.kpi-wrap{display:inline-grid!important;place-items:center;line-height:1!important}
+#koreRail button i.kpi-wrap{font-size:22px!important}
+body[data-pastel] #koreRail.kc-rail button i.kpi-wrap{background:linear-gradient(145deg,color-mix(in srgb,var(--c) 30%,rgba(20,14,32,.85)),rgba(20,14,32,.85))!important;border:1px solid color-mix(in srgb,var(--c) 55%,transparent)!important;color:inherit!important}
+body[data-pastel] #mobileEditorBar>* span.kpi-wrap,body[data-pastel] .kc-tools button span.kpi-wrap,body[data-pastel] #kDock button span.kpi-wrap{filter:none!important;font-size:22px!important}
