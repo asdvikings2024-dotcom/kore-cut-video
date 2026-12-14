@@ -1435,10 +1435,9 @@ async function openEditorDraft(key,draft){
 function selectExportMime(){if(!window.MediaRecorder)return null;return ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||null}
 
 
-// iOS: il contesto audio parte solo se creato/ripreso durante un tocco. Lo sblocchiamo al primo tocco e lo riusiamo per l'esportazione.
+// iOS: il contesto audio parte solo se creato durante un tocco. Si crea SOLO all'esportazione (mai prima, per non toccare l'audio del montaggio).
 let koreSharedAudio=null;
-function koreUnlockAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!koreSharedAudio||koreSharedAudio.state==='closed')koreSharedAudio=new C();if(koreSharedAudio.state!=='running'){koreSharedAudio.resume().catch(()=>{});const o=koreSharedAudio.createBufferSource();o.buffer=koreSharedAudio.createBuffer(1,1,22050);o.connect(koreSharedAudio.destination);o.start(0)}}catch(e){}}
-for(const ev of ['touchend','pointerup','click','keydown'])window.addEventListener(ev,koreUnlockAudio,{passive:true,capture:true});
+function koreUnlockAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!koreSharedAudio||koreSharedAudio.state==='closed')koreSharedAudio=new C();if(koreSharedAudio.state!=='running'){koreSharedAudio.resume().catch(()=>{});const o=koreSharedAudio.createBufferSource();o.buffer=koreSharedAudio.createBuffer(1,1,22050);o.connect(koreSharedAudio.destination);o.start(0)}}catch(e){}}
 async function mixExportAudioBuffer(total0,exportSignal,checkCancelled=()=>{}){
 
      if(total0>1200)throw new Error('audio troppo lungo per il mix offline');
@@ -1675,7 +1674,7 @@ async function exportVideo({download=true,onProgress=status,signal=null}={}){
   status(withAudio?'Esportazione completata con traccia audio collegata. Verifica la sincronizzazione nel file scaricato.':'Video esportato: nessuna clip con audio presente.');
   return {blob,extension};
  }catch(e){status(e.name==='AbortError'?'Esportazione annullata. Il progetto è rimasto intatto.':'Esportazione non riuscita: '+e.message);panel?.failed(e);if(rec?.state==='recording'){try{rec.stop()}catch(_){}}}
- finally{exportSignal?.removeEventListener('abort',cancelRecorder);try{await screenLock?.release()}catch(e){}try{plan?.nodes.forEach(n=>{try{n.el.pause();n.el.removeAttribute('src');n.el.load();n.source.disconnect();n.gain.disconnect()}catch(e){}});await (audioCtx!==koreSharedAudio)&&audioCtx?.close()}catch(e){}stream?.getTracks().forEach(t=>t.stop());canvas.width=prevW;canvas.height=prevH;time=prev;exporting=false;syncVideoPlayback(true);$('export').disabled=false;refresh()}
+ finally{exportSignal?.removeEventListener('abort',cancelRecorder);try{await screenLock?.release()}catch(e){}try{plan?.nodes.forEach(n=>{try{n.el.pause();n.el.removeAttribute('src');n.el.load();n.source.disconnect();n.gain.disconnect()}catch(e){}});await audioCtx?.close();if(koreSharedAudio&&koreSharedAudio!==audioCtx)koreSharedAudio.close().catch(()=>{});koreSharedAudio=null;try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}catch(e){}stream?.getTracks().forEach(t=>t.stop());canvas.width=prevW;canvas.height=prevH;time=prev;exporting=false;syncVideoPlayback(true);$('export').disabled=false;refresh()}
 }
 $('add').onclick=()=>{window.koreImportTarget=null;$('import').click()};$('import').onchange=async e=>{const libraryOnly=libraryImport;libraryImport=false;const files=[...e.target.files],home=startedFromHome();e.target.value='';if(files.length&&!libraryOnly)$('welcome').classList.add('hidden');if(home&&files.length&&!libraryOnly)await freshProjectFromHome();importFiles(files,{libraryOnly})};$('import').addEventListener('cancel',()=>{libraryImport=false});$('play').onclick=togglePlay;$('seek').oninput=e=>{playing=false;$('play').textContent='▶';updateMobilePlayback();seek(Number(e.target.value)/1000*endTime())};
 $('undo').onclick=()=>{if(!history.length)return;future.push(clone(project));project=history.pop();selected=null;canvasSize();syncVideoPlayback(true);refresh();persist();status('Modifica annullata')};
