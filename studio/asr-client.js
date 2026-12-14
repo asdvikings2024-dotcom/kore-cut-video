@@ -27,6 +27,12 @@ export async function transcribeInWorker(samples,{language,model,wordTimestamps=
  try{
   const lowMemory=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(lowMemory&&model==='small')model='base';
+  // Protezione anti-crash (iPhone/iPad): il primo giro usa il modello leggero; dopo un blocco resta in modalità sicura.
+  const phone=/iPhone|iPod/.test(navigator.userAgent);let safe=false;
+  try{safe=localStorage.getItem('koreAsrSafe')==='1'}catch{}
+  if(lowMemory&&(safe||(phone&&localStorage.getItem('koreAsrTinyOk')!=='1'))&&model!=='tiny'){model='tiny';progress('Modalità sicura per questo telefono: uso il modello leggero')}
+  const crumb=(stage)=>{try{localStorage.setItem('koreAsrCrumb',JSON.stringify({s:String(stage).slice(0,60),t:Date.now(),m:model}))}catch{}};
+  crumb('Preparazione audio');
   const hash=await crypto.subtle.digest('SHA-256',samples);
   const digest=Array.from(new Uint8Array(hash),value=>value.toString(16).padStart(2,'0')).join('');
   const key=['precision-2',language,model,wordTimestamps,digest].join(':');
@@ -42,11 +48,13 @@ export async function transcribeInWorker(samples,{language,model,wordTimestamps=
   if(checkpoint?.nextStart>0)progress('Riprendo l’analisi da '+Math.round(checkpoint.nextStart)+' secondi');
   try{
    const result=await runWorker();
+   try{localStorage.removeItem('koreAsrCrumb');if(model==='tiny')localStorage.setItem('koreAsrTinyOk','1');else localStorage.removeItem('koreAsrSafe')}catch{}
    await clearCheckpoint(key);
    results.set(key,structuredClone(result));
    while(results.size>3)results.delete(results.keys().next().value);
    return result;
   }finally{
+   try{localStorage.removeItem('koreAsrCrumb')}catch{}
    if(checkpoint)await saveCheckpoint(key,{...checkpoint,chunks});
   }
 
@@ -76,7 +84,9 @@ export async function transcribeInWorker(samples,{language,model,wordTimestamps=
     signal?.addEventListener('abort',abort,{once:true});
     worker.onerror=event=>{event.preventDefault();stalled()};
     worker.onmessageerror=stalled;
+    let lastCrumb=0;
     worker.onmessage=({data})=>{
+     if(Date.now()-lastCrumb>700){lastCrumb=Date.now();crumb(data.text||data.type)}
      if(data.type==='checkpoint'){
       chunks.push(...data.result.chunks);
       checkpoint={...data.result,chunks};
