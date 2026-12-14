@@ -1,8 +1,111 @@
 import {enhanceSpeech} from './asr-audio.js?v=aud-1';
 import {readCheckpoint,saveCheckpoint,clearCheckpoint} from './asr-checkpoint.js?v=nav-22';
-export function prepareSpeech(samples){let energy=0,peak=0;for(const v of samples){energy+=v*v;peak=Math.max(peak,Math.abs(v))}const rms=Math.sqrt(energy/Math.max(1,samples.length));if(rms<.0001)throw Error('Segnale audio non acquisito o troppo debole. Questo non significa che il video sia senza voce. Usa Dal file o importa una traccia audio separata.');return enhanceSpeech(samples)}
-let sharedWorker=null,pending=false,idle=null;const results=new Map();
-function disposeWorker(){clearTimeout(idle);sharedWorker?.terminate();sharedWorker=null}
-export async function transcribeInWorker(samples,{language,model,wordTimestamps=false,progress=()=>{},onPartial=()=>{},signal}){if(signal?.aborted)throw new DOMException('Analisi annullata','AbortError');if(pending)throw Error('Un’altra analisi è in corso');pending=true;let key;try{const hash=await crypto.subtle.digest('SHA-256',samples);key=['word-align-1',language,model,wordTimestamps,[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('')].join(':');if(signal?.aborted)throw new DOMException('Analisi annullata','AbortError');if(results.has(key)){progress('Trascrizione già disponibile · riutilizzo risultato');return structuredClone(results.get(key))}const resume=await readCheckpoint(key);if(resume)progress('Riprendo l’analisi da '+Math.round(resume.nextStart)+' secondi');if(signal?.aborted)throw new DOMException('Analisi annullata','AbortError');return await new Promise((resolve,reject)=>{clearTimeout(idle);let worker;try{worker=sharedWorker||new Worker(new URL('./asr-worker.js?v=chain-1',import.meta.url),{type:'module'});sharedWorker=worker}catch(e){reject(e);return}let timer,stall,first=true;const poke=()=>{clearTimeout(stall);stall=setTimeout(()=>finish(reject,Error(first?'Il motore AI non parte: controlla la connessione e riprova (oppure scegli il livello Leggera).':'Il motore AI non risponde da 3 minuti. Riprova con il livello Leggera o con una clip più breve.'),true),first?90000:180000)};const finish=(fn,value,destroy=false)=>{clearTimeout(timer);clearTimeout(stall);signal?.removeEventListener('abort',abort);worker.onmessage=null;worker.onerror=null;if(destroy)disposeWorker();else idle=setTimeout(disposeWorker,120000);fn(value)};const abort=()=>finish(reject,new DOMException('Analisi annullata','AbortError'),true);signal?.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>finish(reject,Error('Analisi troppo lunga. Riprova con una clip più breve.'),true),600000);worker.onerror=()=>finish(reject,Error('Motore AI non avviato. Verifica connessione e compatibilità.'),true);worker.onmessage=({data})=>{first=first&&false;poke();if(data.type==='checkpoint'){saveCheckpoint(key,data.result);try{onPartial(data.result)}catch(e){}}else if(data.type==='progress')progress(data.text);else if(data.type==='result'){clearCheckpoint(key);results.set(key,structuredClone(data.result));while(results.size>3)results.delete(results.keys().next().value);finish(resolve,data.result)}else if(data.type==='error'){const t=String(data.text||'');finish(reject,Error(/dynamically imported|Failed to fetch|NetworkError|Load failed/i.test(t)?'Non riesco a scaricare il motore AI. La prima volta serve internet: controlla la connessione e riprova.':/memory|allocation|out of/i.test(t)?'Memoria del dispositivo esaurita. Scegli il livello Leggera o una clip più breve.':t),true)}};poke();worker.postMessage({samples,language,model,wordTimestamps,resume},[samples.buffer])})}finally{pending=false}}
 
-if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&!pending)disposeWorker()});
+export function prepareSpeech(samples){
+ let energy=0;
+ for(const value of samples)energy+=value*value;
+ if(Math.sqrt(energy/Math.max(1,samples.length))<.0001){
+  throw Error('Segnale audio troppo debole. Prova Dal file o importa una traccia audio separata.');
+ }
+ return enhanceSpeech(samples);
+}
+
+let sharedWorker=null,pending=false,idle=null;
+const results=new Map();
+const abortError=()=>new DOMException('Analisi annullata','AbortError');
+
+function disposeWorker(){
+ clearTimeout(idle);
+ sharedWorker?.terminate();
+ sharedWorker=null;
+}
+
+export async function transcribeInWorker(samples,{language,model,wordTimestamps=false,progress=()=>{},onPartial=()=>{},signal}){
+ if(signal?.aborted)throw abortError();
+ if(pending)throw Error('Un’altra analisi è in corso');
+ pending=true;
+ try{
+  const lowMemory=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(lowMemory&&model==='small')model='base';
+  const hash=await crypto.subtle.digest('SHA-256',samples);
+  const digest=Array.from(new Uint8Array(hash),value=>value.toString(16).padStart(2,'0')).join('');
+  const key=['precision-2',language,model,wordTimestamps,digest].join(':');
+  if(signal?.aborted)throw abortError();
+  if(results.has(key)){
+   progress('Trascrizione già disponibile · riutilizzo risultato');
+   return structuredClone(results.get(key));
+  }
+  let checkpoint=await readCheckpoint(key);
+  if(signal?.aborted)throw abortError();
+  const chunks=checkpoint?.chunks?.slice()||[];
+  let lastSavedAt=-Infinity;
+  if(checkpoint?.nextStart>0)progress('Riprendo l’analisi da '+Math.round(checkpoint.nextStart)+' secondi');
+  try{
+   const result=await runWorker();
+   await clearCheckpoint(key);
+   results.set(key,structuredClone(result));
+   while(results.size>3)results.delete(results.keys().next().value);
+   return result;
+  }finally{
+   if(checkpoint)await saveCheckpoint(key,{...checkpoint,chunks});
+  }
+
+  function runWorker(){
+   return new Promise((resolve,reject)=>{
+    if(signal?.aborted){reject(abortError());return}
+    clearTimeout(idle);
+    const worker=sharedWorker||new Worker(new URL('./asr-worker.js?v=recovery-1',import.meta.url),{type:'module'});
+    sharedWorker=worker;
+    let timer,finished=false;
+    const finish=(settle,value,destroy=false)=>{
+     if(finished)return;
+     finished=true;
+     clearTimeout(timer);
+     signal?.removeEventListener('abort',abort);
+     worker.onmessage=worker.onerror=worker.onmessageerror=null;
+     if(destroy||lowMemory)disposeWorker();
+     else idle=setTimeout(disposeWorker,120000);
+     settle(value);
+    };
+    const abort=()=>finish(reject,abortError(),true);
+    const stalled=()=>finish(reject,Error('Il motore dei sottotitoli non risponde più.'),true);
+    const watch=()=>{
+     clearTimeout(timer);
+     timer=setTimeout(stalled,120000);
+    };
+    signal?.addEventListener('abort',abort,{once:true});
+    worker.onerror=event=>{event.preventDefault();stalled()};
+    worker.onmessageerror=stalled;
+    worker.onmessage=({data})=>{
+     if(data.type==='checkpoint'){
+      chunks.push(...data.result.chunks);
+      checkpoint={...data.result,chunks};
+      if(performance.now()-lastSavedAt>=5000){
+       lastSavedAt=performance.now();
+       saveCheckpoint(key,{...checkpoint,chunks:chunks.slice()});
+      }
+      onPartial(checkpoint);
+     }else if(data.type==='progress'){
+      progress(data.text);
+     }else if(data.type==='result'){
+      checkpoint=null;
+      finish(resolve,data.result);
+      return;
+     }else if(data.type==='error'){
+      finish(reject,Error(data.text),true);
+      return;
+     }
+     watch();
+    };
+    watch();
+    try{
+     worker.postMessage({samples,language,model,wordTimestamps,resume:checkpoint,lowMemory},[samples.buffer]);
+    }catch(error){finish(reject,error,true)}
+   });
+  }
+ }finally{pending=false}
+}
+
+if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&!pending)disposeWorker();
+});

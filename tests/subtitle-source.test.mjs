@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {subtitleSource} from '../studio/subtitle-source.js';
+const video={id:'video',media:'v',start:0,in:0,out:60,speed:1};
+const music={id:'music',media:'a',start:0,in:0,out:60,speed:1};
+const subtitle={id:'caption',kind:'title',transcriptSource:'video'};
+const project={clips:[video,music,subtitle]};
+const assets=new Map([['v',{kind:'video',blob:{}}],['a',{kind:'audio',blob:{}}]]);
+const media=clip=>assets.get(clip.media);
+assert.equal(subtitleSource(project,subtitle,media,10),video);
+assert.equal(subtitleSource(project,null,media,10),video);
+assert.equal(subtitleSource(project,music,media,10),music);
+project.clips.push({...video,id:'other'});
+assert.equal(subtitleSource(project,null,media,10),null);
+assert.equal(subtitleSource(project,subtitle,media,10),video);
+console.log('Sorgente sottotitoli risolta da selezione, testo collegato e video attivo; ambiguità gestita');
