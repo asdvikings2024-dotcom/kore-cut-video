@@ -113,13 +113,7 @@ body.phone-polished[data-pastel] .entry-card.projects-home-card,body.phone-polis
 body.phone-polished[data-pastel][data-look="light"] #resumeSceneDraft,body.phone-polished[data-pastel][data-look="light"] .entry-card.k-resume{background:linear-gradient(140deg,color-mix(in srgb,var(--c) 34%,#fff),color-mix(in srgb,var(--c) 10%,#fff))!important;color:#2a1740!important}
 body.phone-polished[data-pastel] .k-resume *,body.phone-polished[data-pastel] #resumeSceneDraft *{color:inherit!important}
 body.phone-polished[data-pastel] .k-resume .entry-icon,body.phone-polished[data-pastel] #resumeSceneDraft .entry-icon{width:50px!important;height:50px!important;border-radius:16px!important;display:grid!important;place-items:center;font-size:26px;color:#fff!important;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 40%,#6a3dff))!important;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 55%,transparent)!important}
-/* Copertina di avvio: statica, solo opacità (fluida) */
-#kCover{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#120c1d;opacity:1;transition:opacity .4s ease;will-change:opacity}
-#kCover img{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 0 24px rgba(255,61,154,.5))}
-#kCover small{letter-spacing:.5em;font:700 11px system-ui,sans-serif;color:#c9b3ff;padding-left:.5em}
-#kCover.out{opacity:0;pointer-events:none}
 /* Una sola introduzione: la vecchia animazione con logo è nascosta */
-.kore-intro,.kore-intro-mark,[class^="kore-intro"],[class*=" kore-intro"]{display:none!important}
 /* Editor telefono (anche vuoto): pulsanti con icone colorate */
 #mobileEditorBar>*{--c:#ff7ab8}
 #mobileEditorBar>*:nth-child(2){--c:#5fe0c8}
@@ -156,3 +150,6 @@ body[data-pastel] #mobileStartImport .entry-icon::before{display:none!important}
 body[data-pastel] #mobileStartImport svg.kpi.w{width:34px;height:34px;stroke-width:2.4}
 #phoneHomeNav button span.kpi-wrap{font-size:22px!important}
 #phoneHomeNav button:not([aria-current]) .kpi{opacity:.78;filter:saturate(.9) drop-shadow(0 0 4px rgba(255,255,255,.12))}
+/* "Tutta la barra": sempre sopra la timeline, mai sul video in riproduzione */
+body.kc-playing #kStretch{display:none!important}
+@media (max-width:759px){#kStretch{bottom:auto!important;top:auto!important;right:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 232px)!important;min-height:34px!important;padding:0 14px!important;font-size:13px!important}}
