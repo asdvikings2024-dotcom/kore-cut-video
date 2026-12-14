@@ -39,3 +39,5 @@ function tick(){
  const on=editorOpen&&none;empty.hidden=!on;tlEmpty.hidden=!on;document.body.classList.toggle('k-isempty',on);
 }
 setInterval(tick,400);
+
+;(()=>{const mark=()=>document.querySelectorAll('#mobileStart .entry-card:not([id]):not(.k-newvideo)').forEach(b=>{if(/Riprendi ultimo/i.test(b.textContent))b.classList.add('k-resume')});mark();new MutationObserver(mark).observe(document.body,{childList:true,subtree:true})})();
