@@ -140,3 +140,6 @@ body.phone-polished[data-pastel] #phoneUndo span,body.phone-polished[data-pastel
 #koreRail button i.kpi-wrap{font-size:22px!important}
 body[data-pastel] #koreRail.kc-rail button i.kpi-wrap{background:linear-gradient(145deg,color-mix(in srgb,var(--c) 30%,rgba(20,14,32,.85)),rgba(20,14,32,.85))!important;border:1px solid color-mix(in srgb,var(--c) 55%,transparent)!important;color:inherit!important}
 body[data-pastel] #mobileEditorBar>* span.kpi-wrap,body[data-pastel] .kc-tools button span.kpi-wrap,body[data-pastel] #kDock button span.kpi-wrap{filter:none!important;font-size:22px!important}
+@media (max-width:900px){body.k-dock:not(.k-cc) #kDock{flex-wrap:wrap;justify-content:center;overflow:visible}
+body.k-dock:not(.k-cc) #kDock button{flex:0 0 calc(25% - 8px);min-width:0;min-height:58px}
+body.k-dock:not(.k-cc) #kDock button small{max-width:100%;font-size:11px}}

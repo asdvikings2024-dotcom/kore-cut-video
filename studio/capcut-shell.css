@@ -110,3 +110,4 @@ body:not(.k-cc) #kSubPanel>p{margin:0 0 12px;opacity:.7;font-size:13px}
 #kSubPanel .ksp-done{display:none}
 body:not(.k-cc) #kSubPanel{z-index:9000!important;max-height:62dvh}
 body:not(.k-cc) #kSubPanel .ksp-done{display:block;position:sticky;top:0;margin:0 0 10px auto;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff7ab8,#b995ff);color:rgb(25,10,40);font-weight:800;font-size:15px;z-index:2}
+body.k-cc #kDock [data-k=sub]{display:none!important}

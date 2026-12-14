@@ -1,7 +1,7 @@
 // Desktop in stile editor professionale: barra strumenti a sinistra, pannello contenuti, anteprima al centro,
 // timeline con i suoi strumenti sotto. Riusa i pulsanti esistenti (stessi comandi), cambia solo dove stanno.
 const mq=matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)');
-const RAIL=['add','lib','txt','aud','cap','fx','tr','ov','more'];
+const RAIL=['add','lib','txt','aud','cap','fx','tr','ov','format','more'];
 const TL=['undo','play','split','del'];
 const TOP=['prop','exp'];
 const LABEL={add:'Media',txt:'Testo',aud:'Audio',ov:'Overlay',fx:'Effetti',tr:'Transizioni',lib:'Modelli',more:'Altro',cap:'Sottotitoli',asr:'Trascrizione'};
