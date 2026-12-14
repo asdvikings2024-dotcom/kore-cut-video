@@ -26,9 +26,10 @@
     intro.classList.add('is-ready');
     setTimeout(dismiss, 3200);
   };
-  logo.addEventListener('load', reveal, { once: true });
+  // parte a pagina calma (niente scatti): dopo il caricamento completo, al massimo dopo 2,5 s
+  const calm = () => requestAnimationFrame(() => requestAnimationFrame(() => logo.complete && logo.naturalWidth ? reveal() : logo.addEventListener('load', reveal, { once: true })));
+  if (document.readyState === 'complete') calm(); else { addEventListener('load', calm, { once: true }); setTimeout(calm, 2500); }
   intro.addEventListener('animationend', event => { if (event.target === intro) dismiss(); });
   logo.addEventListener('error', dismiss, { once: true });
-  if (logo.complete && logo.naturalWidth) reveal();
   setTimeout(dismiss, 6000);
 })();
