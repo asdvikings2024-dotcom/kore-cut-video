@@ -10,6 +10,6 @@
  // Sottotitoli che esistono ma non vengono disegnati durante la riproduzione: mostra i dati per capire perché.
  let last=-1,still=0;setInterval(()=>{try{if(!document.body.classList.contains('kc-playing')){still=0;last=window.__kcd||0;return}
   const n=window.__kcd||0;if(n!==last){still=0;last=n;return}
-  const d=window.koreCapDiag&&window.koreCapDiag();if(!d||!d.caps||!d.caps.length){still=0;return}
+  const d=window.koreCapDiag&&window.koreCapDiag();if(!d||!d.caps||!d.caps.some(c=>!c.cues)){still=0;return}
   if(++still>=3){still=-999;show('SOTTOTITOLI NON DISEGNATI '+JSON.stringify(d).slice(0,420))}}catch{}},1500);
 })();
