@@ -120,3 +120,17 @@ body.phone-polished[data-pastel] .k-resume .entry-icon,body.phone-polished[data-
 #kCover b i{color:#ff4fa3;font-style:normal}
 #kCover small{display:block;text-align:center;margin-top:6px;letter-spacing:.4em;font-size:11px;color:#c9b3ff}
 @keyframes kcv{from{opacity:.65;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+/* Una sola introduzione: la vecchia animazione con logo è nascosta */
+.kore-intro,.kore-intro-mark,[class^="kore-intro"],[class*=" kore-intro"]{display:none!important}
+/* Editor telefono (anche vuoto): pulsanti con icone colorate */
+#mobileEditorBar>*{--c:#ff7ab8}
+#mobileEditorBar>*:nth-child(2){--c:#5fe0c8}
+#mobileEditorBar>*:nth-child(3){--c:#ffc27a}
+#mobileEditorBar>*:nth-child(4){--c:#7cc8ff}
+#mobileEditorBar>*:nth-child(5){--c:#b995ff}
+#mobileEditorBar>*:nth-child(6){--c:#f58ad9}
+body.phone-polished[data-pastel] #mobileEditorBar>*:not(#zz):not(#zy){background:linear-gradient(150deg,color-mix(in srgb,var(--c) 28%,rgba(26,18,40,.92)),rgba(26,18,40,.92))!important;border:1px solid color-mix(in srgb,var(--c) 50%,transparent)!important;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 22%,transparent)!important}
+body.phone-polished[data-pastel] #mobileEditorBar>*:not(#zz):not(#zy) span{color:var(--c)!important;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 60%,transparent));font-size:26px}
+body.phone-polished[data-pastel][data-look="light"] #mobileEditorBar>*:not(#zz):not(#zy){background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,#fff),#fff)!important}
+body.phone-polished[data-pastel][data-look="light"] #mobileEditorBar>*:not(#zz):not(#zy){color:#2a1740!important}
+body.phone-polished[data-pastel] #phoneUndo span,body.phone-polished[data-pastel] #phoneRedo span{color:#ffb3dc!important}
