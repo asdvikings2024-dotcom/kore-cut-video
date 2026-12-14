@@ -12,6 +12,7 @@ export const SPECIAL_FX=[
  ['fxSpConfetti','🎉 Coriandoli'],['fxSpSnow','❄️ Neve'],['fxSpRain','🌧 Pioggia'],
  ['fxSpBeatFlash','⚡ Flash a ritmo'],['fxSpComic','💥 Fumetto POW'],['fxSpEQ','🎧 Equalizzatore'],
  ['fxSpHUD','🎯 Mirino HUD'],['fxSpFilmBurn','🔥 Pellicola bruciata'],['fxSpLights','🪩 Luci da club'],
+ ['fxSpNeonBloom','💜 Neon bloom'],['fxSpLightLeak','🌅 Luce che trapela'],['fxSpAuroraGlow','🌌 Aurora viola-rosa'],['fxSpGrain90','🎞 Pellicola 90s'],['fxSpFlare','☀️ Lens flare'],['fxSpStrobe','🚨 Strobo club'],
  ['fxSpY2K','💫 Stelle Y2K'],['fxSpMirror','🪞 Specchio'],['fxSpKaleido','🔮 Caleidoscopio'],['fxSpEcho','👻 Eco fantasma']
 ];
 export const SPECIAL_MOTION=[
@@ -91,6 +92,41 @@ export function drawSpecial(ctx,v,s,w,h){
  else if(v==='fxSpRain'){
   ctx.fillStyle='#0a2a5a22';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#cfe6ffaa';ctx.lineWidth=Math.max(1,u*.0025);
   for(let i=0;i<90;i++){const per=.55+hash(i)*.5,ph=(s/per+hash(i+5))%1,px=x+w*hash(i+3)+ph*u*.05,py=y+h*(-.1+1.2*ph),l=u*(.03+.04*hash(i+9));ctx.globalAlpha=.25+.5*hash(i+14);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-l*.18,py-l);ctx.stroke()}
+ }
+
+ else if(v==='fxSpNeonBloom'){
+  const p=.5+.5*Math.sin(s*3.2),r=Math.hypot(w,h)*.62;
+  const g=ctx.createRadialGradient(0,0,u*.28,0,0,r);g.addColorStop(0,'#0000');g.addColorStop(.7,'#a56eff33');g.addColorStop(1,'#ff2d92'+Math.round(90+80*p).toString(16).padStart(2,'0'));
+  ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  ctx.globalAlpha=.18+.14*p;ctx.strokeStyle='#ff7be0';ctx.lineWidth=u*.012;ctx.strokeRect(x+u*.01,y+u*.01,w-u*.02,h-u*.02);
+ }
+ else if(v==='fxSpLightLeak'){
+  ctx.globalCompositeOperation='screen';
+  for(let i=0;i<3;i++){const t=s*.35+i*2.1,cx=Math.sin(t)*w*.45,cy=Math.cos(t*.8+i)*h*.4,rr=u*(.55+.2*Math.sin(t*1.7));
+   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);const col=['#ff8a3d','#ff2d92','#a56eff'][i];g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.globalAlpha=.55;ctx.fillRect(x,y,w,h)}
+ }
+ else if(v==='fxSpAuroraGlow'){
+  ctx.globalCompositeOperation='soft-light';
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);const a=.5+.5*Math.sin(s*.8);
+  g.addColorStop(0,'#a56eff');g.addColorStop(.5+.2*a,'#ff4fb0');g.addColorStop(1,'#7be0ff');ctx.globalAlpha=.55;ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  ctx.globalCompositeOperation='screen';const v2=ctx.createRadialGradient(0,-h*.2,0,0,-h*.2,u*.9);v2.addColorStop(0,'#c58bff55');v2.addColorStop(1,'#0000');ctx.globalAlpha=.6;ctx.fillStyle=v2;ctx.fillRect(x,y,w,h);
+ }
+ else if(v==='fxSpGrain90'){
+  const slot=Math.floor(s*14);ctx.globalAlpha=.5;ctx.fillStyle='#fff';
+  for(let i=0;i<260;i++){const px=x+w*hash(slot*131+i),py=y+h*hash(slot*77+i+3),q=u*(.002+.003*hash(i));ctx.globalAlpha=.1+.3*hash(i+slot);ctx.fillRect(px,py,q,q)}
+  ctx.globalAlpha=.35;ctx.fillStyle='#ffe0b0';const sx=x+w*hash(slot+9);ctx.fillRect(sx,y,u*.0025,h);
+  ctx.globalCompositeOperation='multiply';const vg=ctx.createRadialGradient(0,0,u*.3,0,0,Math.hypot(w,h)*.62);vg.addColorStop(0,'#fff');vg.addColorStop(1,'#3a2418');ctx.globalAlpha=.9;ctx.fillStyle=vg;ctx.fillRect(x,y,w,h);
+ }
+ else if(v==='fxSpFlare'){
+  const t=(s*.25)%1,cx=x+w*(-.2+1.4*t),cy=y+h*(.18+.1*Math.sin(s*1.3));ctx.globalCompositeOperation='screen';
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,u*.55);g.addColorStop(0,'#ffffffee');g.addColorStop(.25,'#ffd6f5aa');g.addColorStop(1,'#ff2d9200');ctx.fillStyle=g;ctx.globalAlpha=.9;ctx.fillRect(x,y,w,h);
+  for(let i=1;i<=4;i++){const fx=cx+(w/2-cx)*i*.35,fy=cy+(h/2+y-cy)*i*.35,rr=u*(.04+.03*i);ctx.globalAlpha=.35;ctx.fillStyle=['#a56eff','#ff2d92','#7be0ff','#ffe14e'][i-1];ctx.beginPath();ctx.arc(fx,fy,rr,0,TAU);ctx.fill()}
+  ctx.globalAlpha=.5;ctx.fillStyle='#fff';ctx.fillRect(x,cy-u*.002,w,u*.004);
+ }
+ else if(v==='fxSpStrobe'){
+  const p=(s*4)%1,a=p<.12?1-p/.12:0,k=Math.floor(s*4)%3;ctx.globalCompositeOperation='screen';
+  ctx.globalAlpha=a*.7;ctx.fillStyle=['#ffffff','#ff2d92','#7be0ff'][k];ctx.fillRect(x,y,w,h);
+  ctx.globalAlpha=.25;for(let i=0;i<5;i++){const bx=x+w*((i+.5)/5),bh=h*(.4+.5*Math.abs(Math.sin(s*3+i)));const g=ctx.createLinearGradient(bx,y,bx,y+bh);g.addColorStop(0,['#a56eff','#ff2d92','#7be0ff'][i%3]+'aa');g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(bx-u*.04,y,u*.08,bh)}
  }
  else if(v==='fxSpBeatFlash'){
   const p=(s*2)%1,a=Math.exp(-p*9);ctx.globalAlpha=a*.55;ctx.fillStyle='#fff';ctx.fillRect(x,y,w,h);
