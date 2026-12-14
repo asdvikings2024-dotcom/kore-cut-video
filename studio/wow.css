@@ -83,3 +83,17 @@ body[data-pastel] .kc-tools button{color:color-mix(in srgb,var(--c) 40%,#fff)!im
 body[data-pastel] .kc-play{background:linear-gradient(135deg,#ff4fa3,#8b5cff)!important;border-radius:50%!important;box-shadow:0 6px 20px rgba(255,79,163,.45)}
 body[data-pastel] .kc-play span,body[data-pastel] .kc-play svg{color:#fff!important;fill:#fff!important}
 body[data-pastel] .kc-trans button.kc-ur,body[data-pastel] .kc-right button{color:#ffb3dc!important}
+/* Home telefono: icone a tessera colorata, come su desktop */
+body[data-pastel].phone-polished #mobileStart.kore-entry .entry-card:not(#mobileStartImport) .entry-icon{width:44px!important;height:44px!important;border-radius:14px!important;display:grid!important;place-items:center;background:color-mix(in srgb,var(--c) 28%,rgba(20,14,30,.6))!important;color:var(--c)!important;box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent)}
+body[data-pastel].phone-polished #mobileStart.kore-entry .entry-icon svg{width:26px;height:26px}
+body[data-pastel] #mobileStart .k-newvideo{--c:#ff7ab8}
+body[data-pastel] #mobileStart #mobileStartModels{--c:#b995ff}
+body[data-pastel] #mobileStart #mobilePhotoEditor{--c:#7cc8ff}
+body[data-pastel] #mobileStart #mobileHighlights{--c:#ffc27a}
+body[data-pastel] #mobileStart #mobileStartEditor{--c:#5fe0c8}
+body[data-pastel] #mobileStart #resumeSceneDraft{--c:#f58ad9}
+body[data-pastel] #mobileStart .entry-card:not(#mobileStartImport):not(.k-newvideo){background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,rgba(30,18,44,.85)),rgba(30,18,44,.8))!important;border-color:color-mix(in srgb,var(--c) 40%,transparent)!important}
+body[data-pastel].phone-polished #mobileStart .entry-card:not(#mobileStartImport):not(.k-newvideo) .entry-icon{--c:inherit}
+body[data-pastel] .bottom-nav button:nth-child(1),body[data-pastel] #mobileNav button:nth-child(1){--c:#ff7ab8}
+body[data-pastel] #mobileStart #resumeSceneDraft{border:1px solid color-mix(in srgb,var(--c) 45%,transparent)!important;outline:0!important}
+body[data-pastel] #mobileStart #resumeSceneDraft .entry-icon{width:44px!important;height:44px!important;border-radius:14px!important;display:grid!important;place-items:center;background:color-mix(in srgb,var(--c) 28%,rgba(20,14,30,.6))!important;color:var(--c)!important}
