@@ -53,7 +53,7 @@ body[data-pastel][data-look="light"] #tracks .track:nth-child(n+4):not(.fx-track
 #kStretch[hidden]{display:none}
 body.k-cc #kStretch{right:24px;bottom:auto;top:calc(100dvh - 340px + 8px);min-height:38px;padding:0 14px;font-size:13px}
 /* iPad / telefono: meno ingombro, icone colorate */
-body.k-dock:not(.k-cc) #kDock [data-k=fv],body.k-dock:not(.k-cc) #kDock [data-k=fs]{display:none!important}
+body.k-dock:not(.k-cc) #kDock [data-k=fv]{display:none!important}
 body.k-dock:not(.k-cc) #kDock button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11px}
 body[data-pastel].k-dock:not(.k-cc) #kDock button:not(.kcta) span{color:var(--c,#fff)!important}
 body[data-pastel] .kc-rail button:nth-child(6n+1) i{--c:#ff7ab8}
