@@ -13,6 +13,7 @@ export const SPECIAL_FX=[
  ['fxSpBeatFlash','⚡ Flash a ritmo'],['fxSpComic','💥 Fumetto POW'],['fxSpEQ','🎧 Equalizzatore'],
  ['fxSpHUD','🎯 Mirino HUD'],['fxSpFilmBurn','🔥 Pellicola bruciata'],['fxSpLights','🪩 Luci da club'],
  ['fxSpNeonBloom','💜 Neon bloom'],['fxSpLightLeak','🌅 Luce che trapela'],['fxSpAuroraGlow','🌌 Aurora viola-rosa'],['fxSpGrain90','🎞 Pellicola 90s'],['fxSpFlare','☀️ Lens flare'],['fxSpStrobe','🚨 Strobo club'],
+ ['fxSpCinema','🎬 Cinema'],['fxSpDream','☁️ Sogno soft'],['fxSpBokeh','🫧 Bokeh pastello'],['fxSpPrism','🌈 Prisma'],['fxSpTube','📺 TV a tubo'],['fxSpDuotone','💜 Duotone viola-rosa'],['fxSpSunset','🌇 Tramonto'],['fxSpLaser','🔦 Laser neon'],
  ['fxSpY2K','💫 Stelle Y2K'],['fxSpMirror','🪞 Specchio'],['fxSpKaleido','🔮 Caleidoscopio'],['fxSpEcho','👻 Eco fantasma']
 ];
 export const SPECIAL_MOTION=[
@@ -127,6 +128,41 @@ export function drawSpecial(ctx,v,s,w,h){
   const p=(s*4)%1,a=p<.12?1-p/.12:0,k=Math.floor(s*4)%3;ctx.globalCompositeOperation='screen';
   ctx.globalAlpha=a*.7;ctx.fillStyle=['#ffffff','#ff2d92','#7be0ff'][k];ctx.fillRect(x,y,w,h);
   ctx.globalAlpha=.25;for(let i=0;i<5;i++){const bx=x+w*((i+.5)/5),bh=h*(.4+.5*Math.abs(Math.sin(s*3+i)));const g=ctx.createLinearGradient(bx,y,bx,y+bh);g.addColorStop(0,['#a56eff','#ff2d92','#7be0ff'][i%3]+'aa');g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(bx-u*.04,y,u*.08,bh)}
+ }
+
+ else if(v==='fxSpCinema'){
+  ctx.globalCompositeOperation='overlay';const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#1d6f8c');g.addColorStop(1,'#ff9a4d');ctx.globalAlpha=.42;ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#000';const bar=h*.1;ctx.fillRect(x,y,w,bar);ctx.fillRect(x,y+h-bar,w,bar);
+ }
+ else if(v==='fxSpDream'){
+  ctx.globalCompositeOperation='screen';const g=ctx.createRadialGradient(0,-h*.1,0,0,-h*.1,Math.hypot(w,h)*.6);g.addColorStop(0,'#ffe3f6aa');g.addColorStop(.6,'#ffc2ec44');g.addColorStop(1,'#a56eff33');ctx.globalAlpha=.55+.15*Math.sin(s*1.4);ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+ }
+ else if(v==='fxSpBokeh'){
+  ctx.globalCompositeOperation='screen';const cols=['#ff9ec7','#c58bff','#ffe3f6','#7be0ff'];
+  for(let i=0;i<14;i++){const sp=.05+.08*hash(i),px=x+w*((hash(i+1)+s*sp*.3)%1),py=y+h*((hash(i+2)-s*sp)%1+1)%h,r=u*(.03+.06*hash(i+3));
+   const g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,cols[i%4]+'88');g.addColorStop(.8,cols[i%4]+'44');g.addColorStop(1,cols[i%4]+'00');ctx.globalAlpha=.55+.35*Math.sin(s*2+i);ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,r,0,TAU);ctx.fill()}
+ }
+ else if(v==='fxSpPrism'){
+  ctx.globalCompositeOperation='screen';const cols=['#ff4d6d','#ffb84d','#fff04d','#4dff88','#4dc8ff','#a04dff'];const sh=(s*.15)%1;
+  for(let i=0;i<6;i++){const g=ctx.createLinearGradient(x+w*(sh+i*.07-.3),y,x+w*(sh+i*.07-.1),y+h);g.addColorStop(0,cols[i]+'00');g.addColorStop(.5,cols[i]+'66');g.addColorStop(1,cols[i]+'00');ctx.globalAlpha=.5;ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}
+ }
+ else if(v==='fxSpTube'){
+  ctx.globalAlpha=.22;ctx.fillStyle='#000';for(let yy=y;yy<y+h;yy+=u*.012)ctx.fillRect(x,yy,w,u*.005);
+  ctx.globalAlpha=1;const g=ctx.createRadialGradient(0,0,u*.4,0,0,Math.hypot(w,h)*.62);g.addColorStop(0,'#0000');g.addColorStop(1,'#000c');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  ctx.globalCompositeOperation='screen';ctx.globalAlpha=.12;const ty=y+((s*.2)%1)*h;ctx.fillStyle='#bfe';ctx.fillRect(x,ty,w,u*.05);
+ }
+ else if(v==='fxSpDuotone'){
+  ctx.globalCompositeOperation='color';const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#7a3cff');g.addColorStop(1,'#ff4fb0');ctx.globalAlpha=.75;ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.5;ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+ }
+ else if(v==='fxSpSunset'){
+  ctx.globalCompositeOperation='overlay';const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#6a3cff');g.addColorStop(.5,'#ff4fb0');g.addColorStop(1,'#ffb347');ctx.globalAlpha=.6;ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  ctx.globalCompositeOperation='screen';ctx.globalAlpha=.35;const sun=ctx.createRadialGradient(0,h*.28,0,0,h*.28,u*.5);sun.addColorStop(0,'#ffe0a0');sun.addColorStop(1,'#ff8a3d00');ctx.fillStyle=sun;ctx.fillRect(x,y,w,h);
+ }
+ else if(v==='fxSpLaser'){
+  ctx.globalCompositeOperation='screen';ctx.lineCap='round';
+  for(let i=0;i<5;i++){const a=Math.sin(s*1.3+i*1.7)*.9,col=['#ff2d92','#7be0ff','#c58bff','#ffe14e','#4dff88'][i];ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.lineWidth=u*.006;ctx.shadowColor=col;ctx.shadowBlur=u*.03;ctx.beginPath();ctx.moveTo(x+w*(i+.5)/5,y+h);ctx.lineTo(x+w*(i+.5)/5+Math.tan(a)*h,y);ctx.stroke()}
+  ctx.shadowBlur=0;
  }
  else if(v==='fxSpBeatFlash'){
   const p=(s*2)%1,a=Math.exp(-p*9);ctx.globalAlpha=a*.55;ctx.fillStyle='#fff';ctx.fillRect(x,y,w,h);

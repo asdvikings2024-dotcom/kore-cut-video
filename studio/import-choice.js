@@ -12,12 +12,14 @@ function ask(files){
  const t=el('h2',null,files.length>1?'Dove aggiungo le foto?':'Dove aggiungo la foto?');
  const over=el('button','kic-big','<span>◫</span><b>Sopra il video</b><small>Logo o foto che sposti, ruoti e ingrandisci col dito</small>');
  const after=el('button','kic-big','<span>▶</span><b>Dopo il video</b><small>Come nuova scena in fondo</small>');
- const no=el('button','kic-no','Annulla');for(const b of [over,after,no])b.type='button';
+ const before=el('button','kic-big','<span>◀</span><b>Prima del video</b><small>Foto all’inizio: il video parte dopo</small>');
+ const no=el('button','kic-no','Annulla');for(const b of [over,before,after,no])b.type='button';
  const close=()=>wrap.remove();
  over.onclick=async()=>{close();const r=await window.koreOverlayImport?.(files);if(!r?.imported)window.alert('Non sono riuscito ad aggiungerla. Riprova con un altro file.');else if(r.clipId&&window.koreCap){window.koreCap.select(r.clipId)}};
  after.onclick=async()=>{close();await window.koreCap?.addFiles(files)};
+ before.onclick=async()=>{close();await window.koreApi?.photoBeforeFiles?.(files)};
  no.onclick=close;wrap.onclick=e=>{if(e.target===wrap)close()};
- sheet.append(t,over,after,no);wrap.append(sheet);document.body.append(wrap);over.focus();
+ sheet.append(t,over,before,after,no);wrap.append(sheet);document.body.append(wrap);over.focus();
 }
 function init(){
  const input=$('import');if(!input||input.dataset.kic)return !!input;input.dataset.kic='1';
