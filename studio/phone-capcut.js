@@ -167,6 +167,20 @@ function volumePop(id){
  const row=el('div','kc-vol');row.append(r,out);p.append(row,mute);
 }
 function setInput(id,v){const i=document.getElementById(id);if(!i)return false;i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));return true}
+function durPop(id){
+ const pop=openPop('Durata foto');
+ const cur=(()=>{try{return window.koreCap.rows().flatMap(r=>r.clips).find(q=>q.id===id)}catch(e){return null}})();
+ const dur0=cur?Math.max(.3,Number(cur.dur)||3):3;
+ const lab=el('div','kc-val',dur0.toFixed(1)+' s');lab.style.cssText='font-size:22px;font-weight:700;text-align:center;margin:4px 0 8px';
+ const set=v=>{v=Math.max(.5,Math.min(120,v));window.koreApi?.setPhotoDuration?.(id,v);lab.textContent=v.toFixed(1)+' s';r.value=String(Math.min(30,v))};
+ const r=el('input');r.type='range';r.min='.5';r.max='30';r.step='.5';r.value=String(Math.min(30,dur0));r.oninput=()=>set(Number(r.value));
+ const row=el('div','');row.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:8px 0';
+ const chip=(t,fn,strong)=>{const b=el('button','',t);b.type='button';b.style.cssText='flex:1 1 30%;border-radius:12px;padding:10px 8px;font-weight:700;border:1px solid #ffffff33;color:#fff;background:'+(strong?'linear-gradient(135deg,#8b5cf6,#ec4899)':'#ffffff14');b.onclick=fn;return b};
+ row.append(chip('−1 s',()=>set((Number(r.value))-1)),chip('+1 s',()=>set((Number(r.value))+1)),chip('+5 s',()=>set((Number(r.value))+5)),chip('3 s',()=>set(3)),chip('5 s',()=>set(5)),chip('10 s',()=>set(10)));
+ const big=el('div','');big.style.cssText='display:flex;flex-direction:column;gap:8px';
+ big.append(chip('🎵 Fino a fine audio',()=>{window.koreApi?.extendPhotoToAudio?.(id);closePop()},true),chip('🎞 Distribuisci tutte le foto su tutto l’audio',()=>{const n=window.koreApi?.fitPhotosToAudio?.();closePop();if(!n)alert('Aggiungi prima una traccia audio.')},true),chip('↔ Tutta la barra',()=>{window.koreApi?.stretchToAll?.(id);closePop()}));
+ pop.append(lab,r,row,big);
+}
 function transPop(id){
  const p=openPop('Transizioni');
  const sel=document.getElementById('transitionPreset');if(!sel){p.append(el('div','kc-val','Seleziona una clip.'));return}
@@ -239,6 +253,7 @@ function buildTools(){
  if(c&&c.kind==='title')toolbar.append(btn('Aa','Stile testo',()=>window.koreTextSheet?.()));
  if(c&&(c.tr||c.kind==='title'))toolbar.append(btn('✎','Correggi parole',()=>window.koreOpenTranscriptEditor?.()));
  if(c&&c.kind==='image')toolbar.append(
+  btn('⏱','Durata foto',()=>durPop(sel)),
   btn('↔','Fino a fine audio',()=>window.koreApi?.extendPhotoToAudio(sel)),
   btn('✦','Togli sfondo',()=>window.koreCutoutAI?.(sel))
  );

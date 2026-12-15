@@ -19,7 +19,7 @@ import {installEntryMenu} from './entry-menu.js?v=entry-9';
 import {sceneReady,sceneTarget,mediaMatchesFilter} from './scene-selection.js?v=immersive-7';
 import {encodeNormalizedWav} from './audio-tools.js?v=projects-6';
 import {drawStudioVideo,STUDIO_VIDEO_EFFECTS} from './creative-effects.js?v=objects-5';
-import {SPECIAL_FX,SPECIAL_MOTION,drawSpecial,drawSpecialSource,specialMotion} from './special-fx.js?v=sp-5';
+import {SPECIAL_FX,SPECIAL_MOTION,drawSpecial,drawSpecialSource,specialMotion} from './special-fx.js?v=sp-6';
 import {offlineSupported,offlineExport} from './offline-export.js?v=off-1';
 import {installMobileExperience} from './mobile-experience.js?v=phone-4';
 import { openPhotoEditor } from './photo-editor.js?v=smart-21';
@@ -1999,7 +1999,9 @@ function extendPhotoToAudio(id){
  mutate(()=>{photo.toEnd=false;photo.out=photo.in+(audioEnd-photo.start)*(photo.speed||1)});
  status('Foto estesa fino alla fine della traccia audio.');
 }
-window.koreApi={setTransitionAll(preset,dur){let n=0;mutate(()=>{for(const tr of project.tracks){const cs=trackClips(tr.id).filter(c=>c.kind==='video'||c.kind==='image').sort((a,b)=>a.start-b.start);cs.forEach((c,i)=>{if(i===0&&preset!=='none')return;c.transitionPreset=preset;if(dur)c.transitionDuration=dur;n++})}});return n},
+window.koreApi={setPhotoDuration(id,sec){sec=Math.max(.3,Math.min(600,Number(sec)||3));let ok=false;mutate(()=>{const c=project.clips.find(q=>q.id===id);if(!c||c.kind==='audio')return;const old=duration(c);c.out=c.in+sec*(c.speed||1);const delta=sec-old;for(const q of project.clips)if(q!==c&&q.track===c.track&&q.start>=c.start+old-1e-6)q.start=Math.max(0,q.start+delta);ok=true});return ok},
+fitPhotosToAudio(){const audioEnd=project.clips.reduce((e,c)=>c.kind==='audio'?Math.max(e,c.start+duration(c)):e,0);if(!audioEnd)return 0;let n=0;mutate(()=>{const tr=project.tracks[0].id;const cs=trackClips(tr).filter(c=>c.kind==='image'||c.kind==='video').sort((a,b)=>a.start-b.start);const imgs=cs.filter(c=>c.kind==='image');if(!imgs.length)return;const vidLen=cs.filter(c=>c.kind==='video').reduce((t,c)=>t+duration(c),0),each=Math.max(.5,(audioEnd-vidLen)/imgs.length);let t=0;for(const c of cs){c.start=t;if(c.kind==='image'){c.out=c.in+each*(c.speed||1);n++}t+=duration(c)}});return n},
+setTransitionAll(preset,dur){let n=0;mutate(()=>{for(const tr of project.tracks){const cs=trackClips(tr.id).filter(c=>c.kind==='video'||c.kind==='image').sort((a,b)=>a.start-b.start);cs.forEach((c,i)=>{if(i===0&&preset!=='none')return;c.transitionPreset=preset;if(dur)c.transitionDuration=dur;n++})}});return n},
 autoTransitions(dur=.6){const pool=['editflash0','editglitch0','editiris0','editcube0','editspinzoom0','editswing0','editdrop0','editblinds0','editcurtain0','editpush0','editwhip1','editzoom0'].filter(k=>KORE_EDIT_TRANSITIONS[k]);let n=0;mutate(()=>{for(const tr of project.tracks){const cs=trackClips(tr.id).filter(c=>c.kind==='video'||c.kind==='image').sort((a,b)=>a.start-b.start);cs.forEach((c,i)=>{if(i===0)return;c.transitionPreset=pool[(n++)%pool.length];c.transitionDuration=dur})}});return n},
 photoBeforeFiles(files,clipId){const first=clipId||trackClips(project.tracks[0].id).sort((a,b)=>a.start-b.start)[0]?.id||null;window.koreImportBefore=first;return importFiles([...files])},
 photoBefore(clipId){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{if(!inp.files?.length)return;const first=clipId||trackClips(project.tracks[0].id).sort((a,b)=>a.start-b.start)[0]?.id||null;window.koreImportBefore=first;await importFiles([...inp.files])};inp.click()},
