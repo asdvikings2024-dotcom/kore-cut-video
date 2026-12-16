@@ -20,3 +20,17 @@
  #koreCap .kc-tx.on{background:linear-gradient(135deg,#8b5cf6,#ec4899);border-color:#fff;box-shadow:0 0 0 3px #ec489955,0 2px 10px #000a}
  #koreCap .kc-tx:active{transform:scale(.92)}
 }
+/* Barra strumenti: pulsanti grandi, arrotondati, con icona a pastiglia colorata */
+@media (max-width:759px){
+ body.kore-cap #koreCap .kc-tools{gap:8px!important;padding:8px 10px calc(10px + env(safe-area-inset-bottom))!important;background:linear-gradient(#0c0912f2,#120c1cf5)!important;border-top:1px solid #ffffff1c!important}
+ body.kore-cap #koreCap .kc-tools button{flex:0 0 auto!important;min-width:72px!important;min-height:62px!important;padding:7px 10px!important;gap:4px!important;border-radius:18px!important;background:linear-gradient(160deg,#ffffff1c,#ffffff0a)!important;border:1px solid #ffffff26!important;box-shadow:0 3px 10px #0006!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;color:#fff!important}
+ body.kore-cap #koreCap .kc-tools button span{width:30px;height:30px;border-radius:50%;display:grid!important;place-items:center;font-size:16px!important;font-weight:800;background:linear-gradient(135deg,#8b5cf6,#c084fc);color:#fff;box-shadow:0 2px 6px #0006}
+ body.kore-cap #koreCap .kc-tools button:nth-child(3n+2) span{background:linear-gradient(135deg,#a855f7,#ec4899)}
+ body.kore-cap #koreCap .kc-tools button:nth-child(3n) span{background:linear-gradient(135deg,#ec4899,#f9a8d4)}
+ body.kore-cap #koreCap .kc-tools button small{font-size:12px!important;font-weight:700!important}
+ body.kore-cap #koreCap .kc-tools button.kc-primary{min-width:112px!important;background:linear-gradient(135deg,#8b5cf6,#ec4899)!important;border-color:#ffffff66!important;box-shadow:0 4px 16px #ec489966!important}
+ body.kore-cap #koreCap .kc-tools button.kc-primary span{background:#fff;color:#c026d3;font-size:20px!important}
+ body.kore-cap #koreCap .kc-tools button.danger{background:linear-gradient(160deg,#ff6b8a33,#ff6b8a14)!important;border-color:#ff6b8a66!important;color:#ffb4c4!important}
+ body.kore-cap #koreCap .kc-tools button.danger span{background:linear-gradient(135deg,#f43f5e,#fb7185)}
+ body.kore-cap #koreCap .kc-tools button:active{transform:scale(.96)}
+}

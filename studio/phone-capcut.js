@@ -244,6 +244,12 @@ function subtitleEdit(){if(window.koreTranscript?.find())window.koreOpenTranscri
 function subtitleMenu(){closePop();const panel=el('div','kc-pop');const h=el('div','kc-pop-h','<strong>Sottotitoli</strong>');const x=el('button','','×');x.onclick=()=>panel.remove();h.append(x);panel.append(h,btn('✎','Modifica parole e frasi',()=>{panel.remove();subtitleEdit()}),btn('✦','Genera sottotitoli AI',()=>{panel.remove();$('videoTranscribe')?.click()}));root.insertBefore(panel,toolbar)}
 function buildTools(){
  closePop();toolbar.replaceChildren();toolbar.classList.toggle('clip',tools!=='root');toolbar.hidden=false;
+ if(tools==='root')toolbar.append(
+  btn('＋','Aggiungi clip',addMedia,'kc-primary'),
+  btn('✂','Dividi',()=>{needClip();$('mobileSplit')?.click()}),
+  btn('T','Testo',()=>{$('mobileText')?.click();setTimeout(()=>{window.koreTextSheet?.()},700)}),
+  btn('♪','Audio',()=>window.koreMusicSheet?window.koreMusicSheet(pickAudio):pickAudio()),
+  btn('✦','Effetti',()=>{needClip();window.koreFxSheet?window.koreFxSheet():$('mobileEffects')?.click()}));
  toolbar.append(btn('▣','Formato',()=>window.koreOpenFormats?.()),btn('✎','Parole',subtitleEdit));
  if(tools==='root')return;
  const sel=api().selected(),c=api().rows().flatMap(r=>r.clips).find(x=>x.id===sel);
