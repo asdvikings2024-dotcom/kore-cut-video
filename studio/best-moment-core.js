@@ -1,0 +1,14 @@
+// Best Moment: sceglie i momenti più "vivi" di un video lungo (energia audio + dinamica + movimento).
+export function energyProfile(samples,rate=16000,hop=.5){const n=Math.max(1,Math.floor(samples.length/(rate*hop))),out=new Float32Array(n),step=Math.floor(rate*hop);for(let i=0;i<n;i++){let s=0;const a=i*step,b=Math.min(samples.length,a+step);for(let k=a;k<b;k+=2)s+=samples[k]*samples[k];out[i]=Math.sqrt(s/Math.max(1,(b-a)/2))}return out}
+const pct=(arr,p)=>{const a=[...arr].sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(a.length*p))]||0}
+export function windowScores(profile,hop,len){const w=Math.max(1,Math.round(len/hop)),ref=Math.max(1e-6,pct(profile,.95)),v=[...profile].map(x=>Math.min(1.4,x/ref)),out=[];for(let i=0;i+w<=v.length;i++){let sum=0,max=0;for(let k=i;k<i+w;k++){sum+=v[k];if(v[k]>max)max=v[k]}const mean=sum/w;let vr=0;for(let k=i;k<i+w;k++)vr+=(v[k]-mean)**2;const std=Math.sqrt(vr/w);out.push({i,start:i*hop,end:(i+w)*hop,audio:mean>.12?.55*mean+.25*max+.2*Math.min(1,std*2):0})}return out}
+export function segmentCount(target){return Math.max(2,Math.min(10,Math.round(target/7)))}
+export function candidateWindows(scores,len,k){const picked=[],pool=[...scores].sort((a,b)=>b.audio-a.audio);for(const c of pool){if(picked.length>=k)break;if(c.audio<=0)break;if(picked.every(p=>Math.abs(p.start-c.start)>=len*.7))picked.push(c)}return picked}
+export function snapToQuiet(profile,hop,t,range=.75){const a=Math.max(0,Math.round((t-range)/hop)),b=Math.min(profile.length-1,Math.round((t+range)/hop));let best=Math.round(t/hop),min=Infinity;for(let i=a;i<=b;i++)if(profile[i]<min){min=profile[i];best=i}return best*hop}
+export function chooseSegments(cands,motion,{target,count,profile,hop,total}){const maxM=Math.max(1e-6,...Object.values(motion||{}),0),scored=cands.map(c=>({...c,score:(motion&&maxM>1e-6?.65*c.audio+.35*Math.min(1,(motion[c.i]||0)/maxM):c.audio)})).sort((a,b)=>b.score-a.score),len=target/count,pick=[];for(const c of scored){if(pick.length>=count)break;if(pick.every(p=>Math.abs(p.start-c.start)>=len*.9))pick.push(c)}
+ pick.sort((a,b)=>a.start-b.start);let segs=pick.map(c=>{let s=snapToQuiet(profile,hop,c.start),e=snapToQuiet(profile,hop,c.start+len);if(e-s<len*.6||e-s>len*1.4){s=c.start;e=c.start+len}return [Math.max(0,s),Math.min(total,e)]});
+ // evita sovrapposizioni dopo lo snap
+ for(let i=1;i<segs.length;i++)if(segs[i][0]<segs[i-1][1])segs[i][0]=segs[i-1][1];segs=segs.filter(x=>x[1]-x[0]>.8);
+ // porta il totale esattamente al target (± 0,1 s) regolando l'ultimo/i primi segmenti
+ let sum=segs.reduce((a,x)=>a+x[1]-x[0],0),diff=target-sum;for(let i=segs.length-1;i>=0&&Math.abs(diff)>.1;i--){const room=diff>0?total-segs[i][1]:segs[i][1]-segs[i][0]-1,d=diff>0?Math.min(diff,room):-Math.min(-diff,room);segs[i][1]+=d;diff-=d}
+ return segs}

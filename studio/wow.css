@@ -1,0 +1,157 @@
+/* KORE · effetto wow: aurora morbida, timeline a colori, bagliori e micro-animazioni (tutto in pastello, stesso tema) */
+body[data-pastel]{--p1:#ff7ab8;--p2:#b995ff;--p3:#7cc8ff;--p4:#5fe0c8;--p5:#ffc27a;--p6:#f58ad9}
+@keyframes kfloat{0%{transform:translate3d(-4%,-2%,0) scale(1)}50%{transform:translate3d(5%,4%,0) scale(1.15)}100%{transform:translate3d(-4%,-2%,0) scale(1)}}
+@keyframes kpulse{0%{box-shadow:0 10px 30px rgba(255,122,184,.35),0 0 0 0 rgba(255,122,184,.45)}70%{box-shadow:0 10px 30px rgba(255,122,184,.35),0 0 0 22px rgba(255,122,184,0)}100%{box-shadow:0 10px 30px rgba(255,122,184,.35),0 0 0 0 rgba(255,122,184,0)}}
+@keyframes kshine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+/* aurora dietro l'anteprima */
+body[data-pastel].k-cc main.layout>.stage{isolation:isolate;overflow:hidden}
+body[data-pastel].k-cc main.layout>.stage::before{content:"";position:absolute;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(38% 42% at 30% 30%,rgba(255,122,184,.26),transparent 70%),radial-gradient(34% 40% at 72% 24%,rgba(124,200,255,.22),transparent 70%),radial-gradient(40% 44% at 62% 78%,rgba(185,149,255,.24),transparent 70%),radial-gradient(30% 34% at 20% 80%,rgba(95,224,200,.16),transparent 70%);filter:blur(30px);animation:kfloat 22s ease-in-out infinite}
+body[data-pastel][data-look="light"].k-cc main.layout>.stage::before{opacity:.8}
+/* riga luminosa sotto la barra in alto */
+body[data-pastel].k-cc>header{position:relative}
+body[data-pastel].k-cc>header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p4),var(--p5),var(--p1));background-size:200% 100%;animation:kshine 12s linear infinite;opacity:.9}
+/* barra sinistra: indicatore attivo con bagliore */
+body[data-pastel].k-cc #kDock button{position:relative;transition:background .18s,transform .18s}
+body[data-pastel].k-cc #kDock button.on:not([data-k=add])::before{content:"";position:absolute;left:-8px;top:18px;width:4px;height:30px;border-radius:0 4px 4px 0;background:var(--c);box-shadow:0 0 14px var(--c)}
+body[data-pastel].k-cc #kDock button:not([data-k=add]):hover span{transform:translateY(-2px) scale(1.06)}
+body[data-pastel].k-cc #kDock button span{transition:transform .18s,background .18s}
+/* timeline a colori */
+body[data-pastel] #tracks .track:has([data-track=v1]) .tracklabel{box-shadow:inset 4px 0 0 var(--p1);color:color-mix(in srgb,var(--p1) 80%,var(--tx,#fff))!important}
+body[data-pastel] #tracks .track:has([data-track=v2]) .tracklabel{box-shadow:inset 4px 0 0 #8fe9a6;color:color-mix(in srgb,#8fe9a6 80%,var(--tx,#fff))!important}
+body[data-pastel] #tracks .track.fx-track .tracklabel{box-shadow:inset 4px 0 0 var(--p6);color:color-mix(in srgb,var(--p6) 80%,var(--tx,#fff))!important}
+body[data-pastel] #tracks .track:nth-child(n+4):not(.fx-track) .tracklabel{box-shadow:inset 4px 0 0 var(--p5);color:color-mix(in srgb,var(--p5) 80%,var(--tx,#fff))!important}
+body[data-pastel] .clip[data-kind=video]{box-shadow:0 0 0 1.5px var(--p1),0 6px 18px rgba(255,122,184,.30)!important;border-radius:9px}
+body[data-pastel] .clip[data-kind=image]{box-shadow:0 0 0 1.5px var(--p3),0 6px 18px rgba(124,200,255,.30)!important;border-radius:9px}
+body[data-pastel] .clip[data-kind=audio]{box-shadow:0 0 0 1.5px var(--p4),0 6px 18px rgba(95,224,200,.28)!important;border-radius:9px}
+body[data-pastel] .clip[data-kind=title]{box-shadow:0 0 0 1.5px var(--p5),0 6px 18px rgba(255,194,122,.30)!important;border-radius:9px}
+body[data-pastel] .clip{transition:box-shadow .2s,transform .15s}
+body[data-pastel] .playhead{background:linear-gradient(var(--p1),var(--p2))!important;box-shadow:0 0 12px var(--p1)}
+body[data-pastel] .clip:hover{transform:translateY(-1px)}
+/* invito a caricare: anello pulsante */
+body[data-pastel] .k-empty-plus{animation:kpulse 2.6s ease-out infinite}
+/* Home: bagliore colorato per tipo di scheda */
+body[data-pastel] #welcome.kore-entry .entry-card{transition:transform .22s,box-shadow .22s,border-color .22s}
+body[data-pastel] #welcome.kore-entry .entry-card:hover{transform:translateY(-4px)}
+body[data-pastel] #welcome.kore-entry [data-entry-card=video]:hover{box-shadow:0 14px 38px rgba(255,122,184,.30);border-color:rgba(255,122,184,.7)!important}
+body[data-pastel] #welcome.kore-entry [data-entry-card=photo]:hover{box-shadow:0 14px 38px rgba(124,200,255,.30);border-color:rgba(124,200,255,.7)!important}
+body[data-pastel] #welcome.kore-entry [data-entry-card=models]:hover{box-shadow:0 14px 38px rgba(185,149,255,.32);border-color:rgba(185,149,255,.7)!important}
+body[data-pastel] #welcome.kore-entry [data-entry-card=highlights]:hover{box-shadow:0 14px 38px rgba(255,194,122,.30);border-color:rgba(255,194,122,.7)!important}
+body[data-pastel] #welcome.kore-entry [data-entry-card=projects]:hover{box-shadow:0 14px 38px rgba(95,224,200,.30);border-color:rgba(95,224,200,.7)!important}
+body[data-pastel] #welcome.kore-entry .entry-card:last-child:hover{box-shadow:0 14px 38px rgba(143,233,166,.30);border-color:rgba(143,233,166,.7)!important}
+/* pannelli: schede con bagliore al passaggio */
+body[data-pastel] #kSubPanel .ksp-card{transition:transform .18s,box-shadow .18s,border-color .18s}
+body[data-pastel] #kSubPanel .ksp-card:hover{transform:translateX(3px);border-color:var(--c,#ff7ab8);box-shadow:0 6px 22px color-mix(in srgb,var(--c,#ff7ab8) 28%,transparent)}
+/* Esporta: respiro luminoso */
+body[data-pastel].k-cc>header [data-k=exp]{background-size:200% 100%;background-image:linear-gradient(110deg,#ff7ab8,#b995ff,#7cc8ff,#b995ff,#ff7ab8)!important;animation:kshine 7s linear infinite;box-shadow:0 6px 22px rgba(185,149,255,.40)!important;color:rgb(20,10,35)!important}
+body[data-pastel].k-cc>header [data-k=exp] span,body[data-pastel].k-cc>header [data-k=exp] small{color:rgb(20,10,35)!important}
+@media(prefers-reduced-motion:reduce){body[data-pastel] *,body[data-pastel] *::before,body[data-pastel] *::after{animation:none!important;transition:none!important}}
+body[data-pastel][data-look="light"] #tracks .track:has([data-track=v1]) .tracklabel{color:#b03a78!important}
+body[data-pastel][data-look="light"] #tracks .track:has([data-track=v2]) .tracklabel{color:#2f8a52!important}
+body[data-pastel][data-look="light"] #tracks .track.fx-track .tracklabel{color:#a8399a!important}
+body[data-pastel][data-look="light"] #tracks .track:nth-child(n+4):not(.fx-track) .tracklabel{color:#a8681c!important}
+#kStretch{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:60;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff7ab8,#b995ff);color:rgb(25,10,40);font:800 15px/1 system-ui;box-shadow:0 8px 24px rgba(185,149,255,.45);display:flex;align-items:center;gap:8px}
+#kStretch[hidden]{display:none}
+body.k-cc #kStretch{right:24px;bottom:auto;top:calc(100dvh - 340px + 8px);min-height:38px;padding:0 14px;font-size:13px}
+/* iPad / telefono: meno ingombro, icone colorate */
+body.k-dock:not(.k-cc) #kDock [data-k=fv]{display:none!important}
+body.k-dock:not(.k-cc) #kDock button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11px}
+body[data-pastel].k-dock:not(.k-cc) #kDock button:not(.kcta) span{color:var(--c,#fff)!important}
+body[data-pastel] .kc-rail button:nth-child(6n+1) i{--c:#ff7ab8}
+body[data-pastel] .kc-rail button:nth-child(6n+2) i{--c:#7cc8ff}
+body[data-pastel] .kc-rail button:nth-child(6n+3) i{--c:#ffc27a}
+body[data-pastel] .kc-rail button:nth-child(6n+4) i{--c:#5fe0c8}
+body[data-pastel] .kc-rail button:nth-child(6n+5) i{--c:#f58ad9}
+body[data-pastel] .kc-rail button:nth-child(6n) i{--c:#b995ff}
+body[data-pastel] .kc-rail button i{color:var(--c)!important;background:color-mix(in srgb,var(--c) 22%,rgba(20,16,30,.55))!important;border-color:color-mix(in srgb,var(--c) 55%,transparent)!important;box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+/* Telefono: icone piene e colorate (viola/rosa + pastelli) */
+body[data-pastel] #koreRail.kc-rail button i{width:46px!important;height:46px!important;display:grid!important;place-items:center;border-radius:50%!important;font-size:21px!important;font-style:normal;color:#fff!important;border:0!important;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 45%,#6a3dff))!important;box-shadow:0 4px 16px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+body[data-pastel] #koreRail.kc-rail button{background:none!important;border:0!important;box-shadow:none!important}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+1){--c:#ff7ab8}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+2){--c:#7cc8ff}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+3){--c:#ffc27a}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+4){--c:#5fe0c8}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n+5){--c:#f58ad9}
+body[data-pastel] #koreRail.kc-rail button:nth-child(6n){--c:#b995ff}
+body[data-pastel] .kc-tools button:nth-child(6n+1){--c:#ff7ab8}
+body[data-pastel] .kc-tools button:nth-child(6n+2){--c:#7cc8ff}
+body[data-pastel] .kc-tools button:nth-child(6n+3){--c:#ffc27a}
+body[data-pastel] .kc-tools button:nth-child(6n+4){--c:#5fe0c8}
+body[data-pastel] .kc-tools button:nth-child(6n+5){--c:#f58ad9}
+body[data-pastel] .kc-tools button:nth-child(6n){--c:#b995ff}
+body[data-pastel] .kc-tools button span{color:var(--c)!important;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 55%,transparent))}
+body[data-pastel] .kc-tools button{color:color-mix(in srgb,var(--c) 40%,#fff)!important}
+body[data-pastel] .kc-play{background:linear-gradient(135deg,#ff4fa3,#8b5cff)!important;border-radius:50%!important;box-shadow:0 6px 20px rgba(255,79,163,.45)}
+body[data-pastel] .kc-play span,body[data-pastel] .kc-play svg{color:#fff!important;fill:#fff!important}
+body[data-pastel] .kc-trans button.kc-ur,body[data-pastel] .kc-right button{color:#ffb3dc!important}
+/* Home telefono: icone a tessera colorata, come su desktop */
+body[data-pastel].phone-polished #mobileStart.kore-entry .entry-card:not(#mobileStartImport) .entry-icon{width:44px!important;height:44px!important;border-radius:14px!important;display:grid!important;place-items:center;background:color-mix(in srgb,var(--c) 28%,rgba(20,14,30,.6))!important;color:var(--c)!important;box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent)}
+body[data-pastel].phone-polished #mobileStart.kore-entry .entry-icon svg{width:26px;height:26px}
+body[data-pastel] #mobileStart .k-newvideo{--c:#ff7ab8}
+body[data-pastel] #mobileStart #mobileStartModels{--c:#b995ff}
+body[data-pastel] #mobileStart #mobilePhotoEditor{--c:#7cc8ff}
+body[data-pastel] #mobileStart #mobileHighlights{--c:#ffc27a}
+body[data-pastel] #mobileStart #mobileStartEditor{--c:#5fe0c8}
+body[data-pastel] #mobileStart #resumeSceneDraft{--c:#f58ad9}
+body[data-pastel] #mobileStart .entry-card:not(#mobileStartImport):not(.k-newvideo){background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,rgba(30,18,44,.85)),rgba(30,18,44,.8))!important;border-color:color-mix(in srgb,var(--c) 40%,transparent)!important}
+body[data-pastel].phone-polished #mobileStart .entry-card:not(#mobileStartImport):not(.k-newvideo) .entry-icon{--c:inherit}
+body[data-pastel] .bottom-nav button:nth-child(1),body[data-pastel] #mobileNav button:nth-child(1){--c:#ff7ab8}
+body[data-pastel] #mobileStart #resumeSceneDraft{border:1px solid color-mix(in srgb,var(--c) 45%,transparent)!important;outline:0!important}
+body[data-pastel] #mobileStart #resumeSceneDraft .entry-icon{width:44px!important;height:44px!important;border-radius:14px!important;display:grid!important;place-items:center;background:color-mix(in srgb,var(--c) 28%,rgba(20,14,30,.6))!important;color:var(--c)!important}
+/* ===== Home telefono v2: schede colorate e icone a tessera piena (notte e bianca) ===== */
+body.phone-polished[data-pastel] #mobileStart.kore-entry .entry-card.entry-card:not(#mobileStartImport){--bg:rgba(28,18,44,.88);--tx:#fff;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 34%,var(--bg)),color-mix(in srgb,var(--c) 10%,var(--bg)))!important;border:1px solid color-mix(in srgb,var(--c) 55%,transparent)!important;color:var(--tx)!important;box-shadow:0 10px 28px color-mix(in srgb,var(--c) 22%,transparent)!important;outline:0!important}
+body.phone-polished[data-pastel][data-look="light"] #mobileStart.kore-entry .entry-card.entry-card:not(#mobileStartImport){--bg:rgba(255,255,255,.92);--tx:#2a1740;box-shadow:0 10px 26px color-mix(in srgb,var(--c) 30%,transparent)!important}
+body.phone-polished[data-pastel] #mobileStart.kore-entry .entry-card.entry-card:not(#mobileStartImport) strong,body.phone-polished[data-pastel] #mobileStart.kore-entry .entry-card.entry-card:not(#mobileStartImport) .entry-card-copy,body.phone-polished[data-pastel] #mobileStart.kore-entry .entry-card.entry-card:not(#mobileStartImport) .entry-card-copy *{color:var(--tx)!important}
+body.phone-polished[data-pastel][data-look="light"] #mobileStart.kore-entry .entry-card.entry-card:not(#mobileStartImport) small{color:#6a5580!important}
+body.phone-polished[data-pastel] #mobileStart.kore-entry .entry-card.entry-card:not(#mobileStartImport) .entry-icon,body.phone-polished[data-pastel] #mobileStart.kore-entry .entry-card.entry-card:not(#mobileStartImport) .entry-icon{width:50px!important;height:50px!important;border-radius:16px!important;display:grid!important;place-items:center;color:#fff!important;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 40%,#6a3dff))!important;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.45)!important}
+body.phone-polished[data-pastel] #mobileStart.kore-entry .entry-card.entry-card:not(#mobileStartImport) .entry-icon svg{width:28px!important;height:28px!important;stroke:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+body.phone-polished[data-pastel] #mobileStart.kore-entry #mobileStartImport{color:#fff!important}
+body.phone-polished[data-pastel] #mobileStart.kore-entry #mobileStartImport *{color:#fff!important}
+body.phone-polished[data-pastel] #mobileStart.kore-entry #mobileStartImport .entry-icon svg{stroke:#fff}
+body.phone-polished[data-pastel] #mobileStart.kore-entry .k-newvideo .entry-icon{color:#fff!important}
+
+body.phone-polished[data-pastel] .entry-card.projects-home-card,body.phone-polished[data-pastel] #resumeSceneDraft,body.phone-polished[data-pastel] .entry-card.k-resume{--c:#f58ad9;--tx:#fff;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 34%,rgba(28,18,44,.88)),color-mix(in srgb,var(--c) 10%,rgba(28,18,44,.88)))!important;border:1px solid color-mix(in srgb,var(--c) 55%,transparent)!important;color:#fff!important}
+body.phone-polished[data-pastel][data-look="light"] #resumeSceneDraft,body.phone-polished[data-pastel][data-look="light"] .entry-card.k-resume{background:linear-gradient(140deg,color-mix(in srgb,var(--c) 34%,#fff),color-mix(in srgb,var(--c) 10%,#fff))!important;color:#2a1740!important}
+body.phone-polished[data-pastel] .k-resume *,body.phone-polished[data-pastel] #resumeSceneDraft *{color:inherit!important}
+body.phone-polished[data-pastel] .k-resume .entry-icon,body.phone-polished[data-pastel] #resumeSceneDraft .entry-icon{width:50px!important;height:50px!important;border-radius:16px!important;display:grid!important;place-items:center;font-size:26px;color:#fff!important;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 40%,#6a3dff))!important;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 55%,transparent)!important}
+/* Una sola introduzione: la vecchia animazione con logo è nascosta */
+/* Editor telefono (anche vuoto): pulsanti con icone colorate */
+#mobileEditorBar>*{--c:#ff7ab8}
+#mobileEditorBar>*:nth-child(2){--c:#5fe0c8}
+#mobileEditorBar>*:nth-child(3){--c:#ffc27a}
+#mobileEditorBar>*:nth-child(4){--c:#7cc8ff}
+#mobileEditorBar>*:nth-child(5){--c:#b995ff}
+#mobileEditorBar>*:nth-child(6){--c:#f58ad9}
+body.phone-polished[data-pastel] #mobileEditorBar>*:not(#zz):not(#zy){background:linear-gradient(150deg,color-mix(in srgb,var(--c) 28%,rgba(26,18,40,.92)),rgba(26,18,40,.92))!important;border:1px solid color-mix(in srgb,var(--c) 50%,transparent)!important;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 22%,transparent)!important}
+body.phone-polished[data-pastel] #mobileEditorBar>*:not(#zz):not(#zy) span{color:var(--c)!important;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 60%,transparent));font-size:26px}
+body.phone-polished[data-pastel][data-look="light"] #mobileEditorBar>*:not(#zz):not(#zy){background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,#fff),#fff)!important}
+body.phone-polished[data-pastel][data-look="light"] #mobileEditorBar>*:not(#zz):not(#zy){color:#2a1740!important}
+body.phone-polished[data-pastel] #phoneUndo span,body.phone-polished[data-pastel] #phoneRedo span{color:#ffb3dc!important}
+/* Icone premium SVG */
+.kpi{width:1.45em;height:1.45em;display:block;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--g,#ff3d9a) 55%,transparent)) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.kpi-wrap{display:inline-grid!important;place-items:center;line-height:1!important}
+#koreRail button i.kpi-wrap{font-size:22px!important}
+body[data-pastel] #koreRail.kc-rail button i.kpi-wrap{background:linear-gradient(145deg,color-mix(in srgb,var(--c) 30%,rgba(20,14,32,.85)),rgba(20,14,32,.85))!important;border:1px solid color-mix(in srgb,var(--c) 55%,transparent)!important;color:inherit!important}
+body[data-pastel] #mobileEditorBar>* span.kpi-wrap,body[data-pastel] .kc-tools button span.kpi-wrap,body[data-pastel] #kDock button span.kpi-wrap{filter:none!important;font-size:22px!important}
+@media (max-width:900px){body.k-dock:not(.k-cc) #kDock{flex-wrap:wrap;justify-content:center;overflow:visible}
+body.k-dock:not(.k-cc) #kDock button{flex:0 0 calc(25% - 8px);min-width:0;min-height:58px}
+body.k-dock:not(.k-cc) #kDock button small{max-width:100%;font-size:11px}}
+
+/* Icone v2: piene, lucide, con riflesso */
+.kpi{width:1.6em;height:1.6em}
+svg.kpi.w{width:30px;height:30px;stroke:#fff!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+svg.kpi.w [fill^="url"]{fill:#fff!important;fill-opacity:.96!important}
+body[data-pastel] #mobileStart .entry-icon,body[data-pastel] .k-newvideo .entry-icon{position:relative;overflow:hidden}
+body[data-pastel] #mobileStart .entry-icon::before,body[data-pastel] .k-newvideo .entry-icon::before{content:"";position:absolute;inset:0 0 45% 0;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));border-radius:inherit;pointer-events:none}
+body[data-pastel] #mobileStart .entry-icon svg{position:relative;z-index:1}
+svg.kpi.w [stroke="#fff"]{stroke:var(--c,#a020d0)!important}
+svg.kpi.w circle[fill="#fff"]{fill:var(--c,#a020d0)!important}
+body[data-pastel] #mobileStartImport .entry-icon,body[data-pastel] #mobileStartImport svg{--c:#e0148c}
+body[data-pastel] #mobileStartImport .entry-icon::before{display:none!important}
+body[data-pastel] #mobileStartImport svg.kpi.w{width:34px;height:34px;stroke-width:2.4}
+#phoneHomeNav button span.kpi-wrap{font-size:22px!important}
+#phoneHomeNav button:not([aria-current]) .kpi{opacity:.78;filter:saturate(.9) drop-shadow(0 0 4px rgba(255,255,255,.12))}
+/* "Tutta la barra": sempre sopra la timeline, mai sul video in riproduzione */
+body.kc-playing #kStretch{display:none!important}
+@media (max-width:759px){#kStretch{bottom:auto!important;top:auto!important;right:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 232px)!important;min-height:34px!important;padding:0 14px!important;font-size:13px!important}}
+#kDiag{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:2147483000;padding:10px 12px;border:1px solid #ff7ab8;border-radius:12px;background:rgba(40,8,30,.94);color:#fff;font:600 12px/1.35 system-ui,sans-serif;text-align:left}
+#kUpdate{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:2147482000;padding:12px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#ff4fa3,#8b5cff);color:#fff;font:700 13px system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)}
