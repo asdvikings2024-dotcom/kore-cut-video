@@ -102,7 +102,7 @@ function clipEl(c,rowKind){
  if(rowKind==='main'||rowKind==='over'){
   if(c.url||c.image){const n=Math.max(1,Math.ceil(c.dur*PPS/FRAME_W));frames(c,n,b).then(u=>{if(!u||!b.isConnected)return;b.style.backgroundImage='url('+u+')';b.style.backgroundSize=c.image?FRAME_W+'px 100%':'100% 100%';b.style.backgroundRepeat=c.image?'repeat-x':'no-repeat';b.style.backgroundPosition='left center'})}
   else b.textContent=c.label||'';
- }else{b.append(el('span','kc-l',(c.kind==='title'?'T ':'♪ ')+(c.label||'')));if(c.kind==='audio'&&c.audioUrl)drawWave(b,c)}
+ }else{b.append(el('span','kc-l',(rowKind==='caps'?'':c.kind==='title'?'T ':'♪ ')+(c.label||'')));if(c.kind==='audio'&&c.audioUrl)drawWave(b,c)}
  addHandles(b,c);
  b.onclick=e=>{e.stopPropagation();const on=api().selected()===c.id;api().select(on?null:c.id)};
  return b;
@@ -123,25 +123,35 @@ function ruler(total){
 function render(){
  if(!built||!api())return;
  const rows=api().rows(),total=Math.max(1,api().end()),sel=api().selected();
- const sig=JSON.stringify(rows.map(r=>r.clips.map(c=>[c.id,c.start,c.dur,c.in,c.out,c.label,c.key,c.url])))+'|'+total;
+ const sig=JSON.stringify(rows.map(r=>r.clips.map(c=>[c.id,c.start,c.dur,c.in,c.out,c.label,c.key,c.url,c.tp])))+'|'+total;
  if(sig===lastRows){mark(sel);return}
  lastRows=sig;
  inner.replaceChildren();inner.style.width=total*PPS+'px';
  inner.append(ruler(total));
  const main=rows[0],over=rows.slice(1);
  const overClips=over.flatMap(r=>r.clips.filter(c=>c.kind==='video'||c.kind==='image'));
- const textClips=rows.flatMap(r=>r.clips.filter(c=>c.kind==='title'));
+ const textClips=rows.filter(r=>!r.caption).flatMap(r=>r.clips.filter(c=>c.kind==='title'));
+ const capClips=rows.filter(r=>r.caption).flatMap(r=>r.clips.filter(c=>c.kind==='title'));
  const audioClips=rows.flatMap(r=>r.clips.filter(c=>c.kind==='audio'));
  let h=26;
  const mk=(cls,hh)=>{const d=el('div','kc-row '+cls);d.style.height=hh+'px';inner.append(d);h+=hh+7;return d};
- const rm=mk('main',ROW);for(const c of main.clips.filter(c=>c.kind!=='title'&&c.kind!=='audio'))rm.append(clipEl(c,'main'));
+ const rm=mk('main',ROW);const mainClips=main.clips.filter(c=>c.kind!=='title'&&c.kind!=='audio').sort((x,y)=>x.start-y.start);for(const c of mainClips)rm.append(clipEl(c,'main'));
+ for(let i=1;i<mainClips.length;i++){const a=mainClips[i-1],n=mainClips[i],end=a.start+a.dur;if(n.start-end>.25)continue;const x=Math.min(n.start,end);const t=el('button','kc-tx'+(n.tp&&n.tp!=='none'?' on':''),'<span>⇄</span>');t.type='button';t.dataset.next=n.id;t.style.left=x*PPS+'px';t.setAttribute('aria-label',n.tp&&n.tp!=='none'?'Cambia transizione':'Aggiungi transizione');t.onclick=e=>{e.stopPropagation();api().select(n.id);setTimeout(()=>transPop(n.id),60)};rm.append(t)}
  const plus=el('button','kc-plus','＋');plus.type='button';plus.setAttribute('aria-label','Aggiungi un altro video o foto');plus.style.left=(total*PPS+8)+'px';plus.onclick=e=>{e.stopPropagation();addMedia()};rm.append(plus);
  if(overClips.length){const ro=mk('over',OVER);for(const c of overClips)ro.append(clipEl(c,'over'))}
  if(textClips.length){const rt=mk('text',SMALL);for(const c of textClips)rt.append(clipEl(c,'text'))}
+ if(capClips.length){const rc=mk('caps',SMALL);for(const c of capClips)rc.append(clipEl(c,'caps'))}
  if(audioClips.length){const ra=mk('audio',SMALL);for(const c of audioClips)ra.append(clipEl(c,'audio'))}
  scroller.style.height=(h+2)+'px';
+ laneLabels();
  inner.onclick=()=>api().select(null);
  mark(sel);
+}
+const LANES={main:['🎬','Video'],over:['🖼','Sopra'],text:['T','Testo'],caps:['CC','Sottotitoli'],audio:['♪','Audio']};
+function laneLabels(){
+ const tl=root?.querySelector('.kc-tl');if(!tl)return;let box=tl.querySelector('.kc-lanes');if(!box){box=el('div','kc-lanes');box.setAttribute('aria-hidden','true');tl.append(box)}
+ box.replaceChildren();
+ for(const r of inner.querySelectorAll('.kc-row')){const k=[...r.classList].find(x=>LANES[x]);if(!k)continue;const chip=el('i','kc-lane kc-lane-'+k,'<b>'+LANES[k][0]+'</b>');chip.title=LANES[k][1];chip.style.top=(r.offsetTop+Math.max(0,(r.offsetHeight-24)/2))+'px';box.append(chip)}
 }
 function mark(sel){
  for(const b of inner.querySelectorAll('.kc-clip'))b.classList.toggle('on',b.dataset.id===sel);

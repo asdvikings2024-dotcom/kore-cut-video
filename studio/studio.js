@@ -1930,7 +1930,7 @@ window.koreSimple={
 };
 // API per la schermata stile CapCut da telefono (timeline con cursore fisso).
 window.koreCap={
- rows(){return project.tracks.map((t,i)=>({id:t.id,index:i,clips:trackClips(t.id).map(c=>{const m=media.get(c.media);return {id:c.id,kind:c.kind,start:c.start,dur:duration(c),in:c.in,out:c.out,label:c.kind==='title'?String(c.text||'Testo').split('\n')[0]:(m?.name||''),url:m?.kind==='video'?m.url:null,audioUrl:m?.kind==='audio'?m.url:null,image:m?.kind==='image'?m.el:null,key:c.media||c.id,tr:!!c.transcriptCues}})}))},
+ rows(){return project.tracks.map((t,i)=>({id:t.id,index:i,name:t.name||'',caption:!!t.caption,clips:trackClips(t.id).map(c=>{const m=media.get(c.media);return {id:c.id,kind:c.kind,start:c.start,dur:duration(c),in:c.in,out:c.out,label:c.kind==='title'?String(c.text||'Testo').split('\n')[0]:(m?.name||''),url:m?.kind==='video'?m.url:null,audioUrl:m?.kind==='audio'?m.url:null,image:m?.kind==='image'?m.el:null,key:c.media||c.id,tr:!!c.transcriptCues,tp:c.transitionPreset||'none'}})}))},
  end:()=>endTime(),time:()=>time,playing:()=>playing,seek:t=>seek(t),toggle:()=>togglePlay(),
  selected:()=>selected,select(id){selected=id;refresh()},
  atPlayhead(){const c=project.clips.filter(c=>c.kind!=='audio'&&c.start<=time+.01&&time<c.start+duration(c)).sort((a,b)=>b.start-a.start)[0];return c?.id||null},
