@@ -1,13 +1,13 @@
-import {enhanceSpeech} from './asr-audio.js?v=aud-1';
+import {enhanceSpeech} from './asr-audio.js?v=aud-2';
 import {readCheckpoint,saveCheckpoint,clearCheckpoint} from './asr-checkpoint.js?v=nav-22';
 
 export function prepareSpeech(samples){
  let energy=0;
  for(const value of samples)energy+=value*value;
- if(Math.sqrt(energy/Math.max(1,samples.length))<.0001){
-  throw Error('Segnale audio troppo debole. Prova Dal file o importa una traccia audio separata.');
+ if(Math.sqrt(energy/Math.max(1,samples.length))<.00002){
+  throw Error('Nell’audio non c’è praticamente nulla (silenzio digitale). Controlla che il video abbia l’audio acceso.');
  }
- return enhanceSpeech(samples);
+ const info={};const out=enhanceSpeech(samples,info);window.koreAsrAudio=info;return out;
 }
 
 let sharedWorker=null,pending=false,idle=null;
@@ -36,7 +36,7 @@ export async function transcribeInWorker(samples,{language,model,wordTimestamps=
   crumb('Preparazione audio');
   const hash=await crypto.subtle.digest('SHA-256',samples);
   const digest=Array.from(new Uint8Array(hash),value=>value.toString(16).padStart(2,'0')).join('');
-  const key=['precision-4',language,model,wordTimestamps,digest].join(':');
+  const key=['precision-5',language,model,wordTimestamps,digest].join(':');
   if(signal?.aborted)throw abortError();
   if(results.has(key)){
    progress('Trascrizione già disponibile · riutilizzo risultato');

@@ -231,3 +231,7 @@ dialog.kore-text-tools input[type=text]{-webkit-appearance:none;appearance:none;
 #kStyleBar .ksb-head{flex-wrap:wrap}
 #kStyleBar .ksb-aa{font-size:18px;white-space:normal;line-height:1.15;max-width:100%}
 #kStyleBar .ksb-strip button{width:128px;min-height:80px}
+/* Durante l'esportazione: niente animazioni, sfocature e pannelli dietro la finestra di avanzamento (meno lag) */
+body.k-exporting *,body.k-exporting *::before,body.k-exporting *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.k-exporting dialog::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0b0711!important}
+body.k-exporting>*:not(dialog):not(script):not(style):not(:has(#canvas)){visibility:hidden!important}
