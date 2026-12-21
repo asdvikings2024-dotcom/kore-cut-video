@@ -1,0 +1,33 @@
+/* Home: schede vive in viola/rosa (nessun blu/verde/arancio), ultima scheda a tutta larghezza, tema fuori dal testo */
+body #welcome.entry-desktop .entry-header{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(min-width:760px){
+ body #welcome.entry-desktop .k-themes{position:fixed!important;top:18px!important;right:176px!important;left:auto!important;bottom:auto!important;width:270px!important;grid-template-columns:repeat(2,1fr)!important;margin:0!important;z-index:70}
+ body #welcome.entry-desktop .k-themes button{min-height:36px!important;font-size:12px!important}
+ body #welcome.entry-desktop .k-themes button:nth-child(n+3){display:none!important}
+ #welcome.kore-entry .entry-functions{gap:12px!important}
+ #welcome.kore-entry .entry-functions>.entry-card{min-height:96px!important;border-radius:22px!important;border:1px solid #ffffff2e!important;box-shadow:0 8px 28px #0006,inset 0 1px 0 #ffffff26!important;background:linear-gradient(135deg,#6d28d9cc,#a21caf88)!important;transition:transform .18s,box-shadow .18s!important}
+ #welcome.kore-entry .entry-functions>.entry-card:hover{transform:translateY(-3px)!important;box-shadow:0 14px 34px #c026d355,inset 0 1px 0 #ffffff40!important}
+ #welcome.kore-entry .entry-functions>.entry-card strong{font-size:19px!important;font-weight:800!important}
+ #welcome.kore-entry .entry-functions>.entry-card small{color:#f3e8ffcc!important;font-size:12.5px!important}
+ #welcome.kore-entry .entry-functions>.entry-card.k-newvideo{background:linear-gradient(135deg,#c026d3,#ec4899)!important;border-color:#ffffff55!important}
+ #welcome.kore-entry .entry-functions>#desktopEntryImport{background:linear-gradient(135deg,#7c3aed,#a855f7)!important}
+ #welcome.kore-entry .entry-functions>#desktopStartModels{background:linear-gradient(135deg,#5b21b6,#8b5cf6)!important}
+ #welcome.kore-entry .entry-functions>#startPhotoEditor{background:linear-gradient(135deg,#9333ea,#f472b6)!important}
+ #welcome.kore-entry .entry-functions>#startHighlights{background:linear-gradient(135deg,#be185d,#fb7185)!important}
+ #welcome.kore-entry .entry-functions>#desktopProjects{background:linear-gradient(135deg,#6d28d9,#c084fc)!important}
+ #welcome.kore-entry .entry-functions>.entry-card:last-child{grid-column:1/-1!important;min-height:72px!important;background:linear-gradient(100deg,#4c1d95,#a21caf 60%,#ec4899)!important}
+ #welcome.kore-entry .entry-functions>.entry-card{padding:12px 16px!important;gap:6px!important}
+ #welcome.kore-entry .entry-card .entry-icon{width:36px!important;height:36px!important}
+ #welcome.kore-entry .entry-card-arrow{width:32px!important;height:32px!important;border-radius:50%!important;border:1.5px solid #ffffff88!important;display:grid!important;place-items:center!important;background:#ffffff1f!important}
+ #welcome.kore-entry .entry-card .entry-icon{background:#ffffff26!important;color:#fff!important;box-shadow:0 2px 10px #0004!important}
+ #welcome.kore-entry .entry-card-tag{color:#ffffffb3!important;font-weight:700!important}
+}
+/* Telefono: toni viola/rosa al posto di blu, verde e arancio */
+body[data-pastel].phone-polished #mobileStart #mobilePhotoEditor{--c:#c4a8ff}
+body[data-pastel].phone-polished #mobileStart #mobileHighlights{--c:#ff9ec9}
+body[data-pastel].phone-polished #mobileStart #mobileStartEditor{--c:#a78bfa}
+body[data-pastel].phone-polished #mobileStart #mobileStartModels{--c:#d19bff}
+body[data-pastel].phone-polished #mobileStart #resumeSceneDraft{--c:#f58ad9}
+body[data-pastel].phone-polished #mobileEditorBar>*:nth-child(2){--c:#a78bfa}
+body[data-pastel].phone-polished #mobileEditorBar>*:nth-child(3){--c:#ff9ec9}
+body[data-pastel].phone-polished #mobileEditorBar>*:nth-child(4){--c:#c4a8ff}
