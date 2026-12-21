@@ -1368,14 +1368,14 @@ function dynamicZoom(){const c=selectedClip();if(!c)return status('Seleziona una
 // Reusable editing shortcuts use the same keyframes and filters as preview/export.
 let lookClipboard=null;
 function motionPresetFrames(c,preset){
- const d=duration(c);if(!Number.isFinite(d)||d<=0)return null;
+ const K=Math.max(.2,Math.min(2.5,(Number($('motionIntensity')?.value)||100)/100)),d=duration(c);if(!Number.isFinite(d)||d<=0)return null;
  const base={x:c.x??0,y:c.y??0,zoom:c.zoom??1,rotation:c.rotation??0,opacity:c.opacity??1};
  const frame=(at,values={})=>({at,...base,...values});
  if(preset==='none')return [];
- if(preset==='push')return [frame(0),frame(d,{zoom:base.zoom*1.18})];
- if(preset==='pull')return [frame(0,{zoom:base.zoom*1.18}),frame(d)];
- if(preset==='panLeft'||preset==='panRight'){const sign=preset==='panLeft'?1:-1,z=base.zoom*1.2;return [frame(0,{x:base.x+sign*.04,zoom:z}),frame(d,{x:base.x-sign*.04,zoom:z})]}
- if(preset==='punch')return [frame(0),frame(d*.4,{zoom:base.zoom*1.24}),frame(d*.65,{zoom:base.zoom*1.24}),frame(d)];
+ if(preset==='push')return [frame(0),frame(d,{zoom:base.zoom*(1+.18*K)})];
+ if(preset==='pull')return [frame(0,{zoom:base.zoom*(1+.18*K)}),frame(d)];
+ if(preset==='panLeft'||preset==='panRight'){const sign=preset==='panLeft'?1:-1,z=base.zoom*(1+.2*Math.max(.5,K)),m=.04*K;return [frame(0,{x:base.x+sign*m,zoom:z}),frame(d,{x:base.x-sign*m,zoom:z})]}
+ if(preset==='punch'){const z=base.zoom*(1+.24*K);return [frame(0),frame(d*.4,{zoom:z}),frame(d*.65,{zoom:z}),frame(d)]}
  return null;
 }
 function applyMotionPreset(){
@@ -1713,7 +1713,7 @@ $('undo').onclick=()=>{if(!history.length)return;future.push(clone(project));pro
 $('redo').onclick=()=>{if(!future.length)return;history.push(clone(project));project=future.pop();selected=null;canvasSize();syncVideoPlayback(true);refresh();persist();status('Modifica ripristinata')};
 $('split').onclick=split;$('trimStart').onclick=trimStart;$('trimEnd').onclick=trimEnd;$('duplicate').onclick=duplicate;$('crossfade').onclick=()=>{const c=selectedClip();if(!c)return;const prev=project.clips.filter(p=>p.id!==c.id&&p.track===c.track&&p.start<c.start).sort((a,b)=>b.start-a.start)[0];if(!prev)return status('Serve una clip precedente sulla stessa traccia.');const span=Math.min(clamp(c.transitionDuration??.7,.1,2),duration(prev)/2,duration(c)/2);if(span<=.05)return status('Clip troppo corta per la dissolvenza.');mutate(()=>{c.start=Math.max(prev.start+.05,prev.start+duration(prev)-span);c.transitionPreset='crossfade';c.fadeIn=0;c.fadeOut=0});status('Dissolvenza tra clip: sovrapposizione '+span.toFixed(2)+'s')};$('remove').onclick=()=>{if(!selectedClip())return;mutate(()=>{project.clips=project.clips.filter(c=>c.id!==selected);selected=null})};
 $('moveBack').onclick=()=>move(-1);$('moveForward').onclick=()=>move(1);$('addText').onclick=()=>{const name='Il mio titolo';mutate(()=>{const track=project.tracks[1]?.id||project.tracks[0].id;const c={id:uid(),kind:'title',media:null,track,start:time,in:0,out:3,speed:1,opacity:1,zoom:1,rotation:0,x:0,y:0,text:name,fontSize:68,fontFamily:'bebas',fontColor:'#ffffff',fontStroke:'#000000',effect:'original'};project.clips.push(c);selected=c.id});status('Titolo aggiunto: selezionalo e modifica il testo nel pannello a destra (o sotto su telefono)')};
-$('applyMotion').onclick=applyMotionPreset;$('copyLook').onclick=copyClipLook;$('pasteLook').onclick=pasteClipLook;
+$('applyMotion').onclick=applyMotionPreset;$('motionIntensity')?.addEventListener('input',()=>{$('motionIntensityValue').textContent=$('motionIntensity').value+'%'});$('motionIntensity')?.addEventListener('change',()=>{if(selectedClip()&&$('motionPreset').value!=='none')applyMotionPreset()});$('motionPreset')?.addEventListener('change',()=>{if(selectedClip()&&$('motionPreset').value!=='none')applyMotionPreset()});$('copyLook').onclick=copyClipLook;$('pasteLook').onclick=pasteClipLook;
 $('freezeFrame').onclick=freezeFrame;$('reverseClip').onclick=reverseMotion;$('speedRamp').onclick=dynamicZoom;
 $('addKeyframe').onclick=()=>{const c=selectedClip();if(!c||time<c.start||time>c.start+duration(c))return status('Porta la testina dentro la clip per aggiungere un keyframe.');const at=Math.round((time-c.start)*100)/100;const view=animated(c,time);mutate(()=>{c.keyframes=(c.keyframes||[]).filter(f=>Math.abs(f.at-at)>.1);c.keyframes.push({at,...Object.fromEntries(animatedProps.map(k=>[k,view[k]]))});c.keyframes.sort((a,b)=>a.at-b.at)});status('Keyframe salvato a '+at.toFixed(2)+'s')};
 function seekPrecisely(input){
@@ -1859,7 +1859,8 @@ function enableClipDragging(){
   const track=project.tracks.find(t=>t.id===row?.dataset.track);
   mutate(()=>{
    const before={...clip},change=changeForDrag(clip,state,delta);
-   Object.assign(clip,change);
+   const oldDur=duration(before);Object.assign(clip,change);
+   if(state.edge==='end'&&(clip.kind==='image'||clip.kind==='video')){const tr=project.tracks.find(t=>t.id===clip.track);if(tr&&!tr.caption&&tr.kind!=='audio'){const delta=duration(clip)-oldDur;if(Math.abs(delta)>1e-6)for(const q of project.clips)if(q!==clip&&q.track===clip.track&&q.kind!=='audio'&&q.start>=before.start+oldDur-1e-6)q.start=Math.max(0,q.start+delta)}}
    if(state.edge&&before.keyframes?.length){
     const offset=clip.start-before.start;
     clip.keyframes=offset<0?before.keyframes.map(frame=>({...frame,at:frame.at-offset})):slicedKeyframes(before,offset,offset+duration(clip));
@@ -1996,7 +1997,7 @@ function extendPhotoToAudio(id){
   ?Math.max(end,clip.start+duration(clip)):end,0);
  if(audioEnd<=photo.start)return editorInfo('Aggiungi una traccia audio che prosegua oltre l’inizio della foto.');
  if(photo.start+duration(photo)>=audioEnd)return status('La foto arriva già alla fine dell’audio.');
- mutate(()=>{photo.toEnd=false;photo.out=photo.in+(audioEnd-photo.start)*(photo.speed||1)});
+ mutate(()=>{const old=duration(photo);photo.toEnd=false;photo.out=photo.in+(audioEnd-photo.start)*(photo.speed||1);const delta=duration(photo)-old;for(const q of project.clips)if(q!==photo&&q.track===photo.track&&q.kind!=='audio'&&q.start>=photo.start+old-1e-6)q.start=Math.max(0,q.start+delta)});
  status('Foto estesa fino alla fine della traccia audio.');
 }
 window.koreApi={setPhotoDuration(id,sec){sec=Math.max(.3,Math.min(600,Number(sec)||3));let ok=false;mutate(()=>{const c=project.clips.find(q=>q.id===id);if(!c||c.kind==='audio')return;const old=duration(c);c.out=c.in+sec*(c.speed||1);const delta=sec-old;for(const q of project.clips)if(q!==c&&q.track===c.track&&q.start>=c.start+old-1e-6)q.start=Math.max(0,q.start+delta);ok=true});return ok},
