@@ -1376,6 +1376,21 @@ function motionPresetFrames(c,preset){
  if(preset==='pull')return [frame(0,{zoom:base.zoom*(1+.18*K)}),frame(d)];
  if(preset==='panLeft'||preset==='panRight'){const sign=preset==='panLeft'?1:-1,z=base.zoom*(1+.2*Math.max(.5,K)),m=.04*K;return [frame(0,{x:base.x+sign*m,zoom:z}),frame(d,{x:base.x-sign*m,zoom:z})]}
  if(preset==='punch'){const z=base.zoom*(1+.24*K);return [frame(0),frame(d*.4,{zoom:z}),frame(d*.65,{zoom:z}),frame(d)]}
+ const Z=base.zoom,P=(n,f)=>Array.from({length:n+1},(_,i)=>frame(d*i/n,f(i/n,i)));
+ if(preset==='kenburns')return [frame(0,{zoom:Z*(1+.04*K),x:base.x-.03*K,y:base.y+.02*K}),frame(d,{zoom:Z*(1+.2*K),x:base.x+.03*K,y:base.y-.02*K})];
+ if(preset==='driftUp'||preset==='driftDown'){const s=preset==='driftUp'?1:-1,z=Z*(1+.16*Math.max(.5,K));return [frame(0,{y:base.y+s*.04*K,zoom:z}),frame(d,{y:base.y-s*.04*K,zoom:z})]}
+ if(preset==='diagUp'||preset==='diagDown'){const s=preset==='diagUp'?1:-1,z=Z*(1+.2*Math.max(.5,K));return [frame(0,{x:base.x-.04*K,y:base.y+s*.04*K,zoom:z}),frame(d,{x:base.x+.04*K,y:base.y-s*.04*K,zoom:z})]}
+ if(preset==='breathe')return P(4,(t,i)=>({zoom:Z*(1+(i%2?.1:0)*K)}));
+ if(preset==='pulse'){const n=Math.max(2,Math.round(d*2));return P(n*2,(t,i)=>({zoom:Z*(1+(i%2?.12:0)*K)}))}
+ if(preset==='rotateSlow')return [frame(0,{rotation:base.rotation-4*K,zoom:Z*(1+.12*K)}),frame(d,{rotation:base.rotation+4*K,zoom:Z*(1+.12*K)})];
+ if(preset==='sway')return P(4,(t,i)=>({rotation:base.rotation+[-1,1,-1,1,0][i]*2.5*K,zoom:Z*(1+.1*K)}));
+ if(preset==='spiral')return [frame(0,{rotation:base.rotation-8*K,zoom:Z*(1+.35*K)}),frame(d,{rotation:base.rotation,zoom:Z})];
+ if(preset==='reveal')return [frame(0,{zoom:Z*(1+.3*K),opacity:0}),frame(Math.min(d*.3,.8),{zoom:Z*(1+.22*K),opacity:base.opacity}),frame(d,{zoom:Z})];
+ if(preset==='fadeInOut'){const f=Math.min(d*.25,.8);return [frame(0,{opacity:0}),frame(f),frame(Math.max(f,d-f)),frame(d,{opacity:0})]}
+ if(preset==='shake'){const n=Math.max(6,Math.round(d*10));return P(n,(t,i)=>({x:base.x+(i%2?1:-1)*.012*K*(i%3?1:.5),y:base.y+(i%3===1?1:-1)*.01*K,zoom:Z*(1+.06*K)}))}
+ if(preset==='whip'){const f=Math.min(.35,d*.3);return [frame(0,{x:base.x+.12*K,zoom:Z*(1+.25*K),opacity:.4}),frame(f,{x:base.x,zoom:Z*1.03,opacity:base.opacity}),frame(d,{zoom:Z*(1+.06*K)})]}
+ if(preset==='bounce'){const f=Math.min(.6,d*.3);return [frame(0,{zoom:Z*.8}),frame(f*.6,{zoom:Z*(1+.1*K)}),frame(f*.85,{zoom:Z*.97}),frame(f),frame(d)]}
+ if(preset==='tilt')return [frame(0,{rotation:base.rotation+5*K,zoom:Z*(1+.15*K),x:base.x-.03*K}),frame(d,{rotation:base.rotation,zoom:Z,x:base.x})];
  return null;
 }
 function applyMotionPreset(){
