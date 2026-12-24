@@ -1,5 +1,5 @@
-import {recognizeSegments} from './asr-segments.js?v=precision-1';
-import {suspiciousRepetition} from './asr-quality.js?v=speed-13';
+import {recognizeSegments} from './asr-segments.js?v=precision-2';
+import {suspiciousRepetition} from './asr-quality.js?v=speed-14';
 let model=null,modelKey=null;
 self.onmessage=async({data})=>{try{
  const send=text=>self.postMessage({type:'progress',text});

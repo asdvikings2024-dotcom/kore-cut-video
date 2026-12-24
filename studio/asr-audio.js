@@ -5,6 +5,13 @@ export function highPass(samples,cut=100,rate=RATE){
  const out=new Float32Array(samples.length),rc=1/(2*Math.PI*cut),dt=1/rate,a=rc/(rc+dt);
  let px=0,py=0;for(let i=0;i<samples.length;i++){const x=samples[i];py=a*(py+x-px);px=x;out[i]=py}return out;
 }
+// Taglia fruscio e sibili sopra la banda della voce (il parlato utile sta sotto ~4 kHz): meno errori con audio ambientale.
+export function lowPass(samples,cut=4200,rate=RATE){
+ const out=new Float32Array(samples.length),dt=1/rate,rc=1/(2*Math.PI*cut),al=dt/(rc+dt);let y1=0,y2=0;
+ for(let i=0;i<samples.length;i++){y1+=al*(samples[i]-y1);y2+=al*(y1-y2);out[i]=y2}return out;
+}
+// Seconda possibilità per un tratto che non ha dato testo: porta il picco a ~0.7 (max +30 dB) senza toccare l'originale.
+export function boostWindow(audio){let peak=1e-6;for(let i=0;i<audio.length;i+=4)peak=Math.max(peak,Math.abs(audio[i]));const g=Math.min(31.6,Math.max(1,.7/peak)),out=new Float32Array(audio.length);for(let i=0;i<audio.length;i++)out[i]=Math.max(-1,Math.min(1,audio[i]*g));return out}
 export function levelSpeech(samples,{rate=RATE,target=.1,maxGain=10,win=.5,inPlace=false}={}){
  const n=Math.floor(samples.length/(rate*win)),size=Math.round(rate*win);if(n<2)return samples;
  const rms=new Float32Array(n);for(let k=0;k<n;k++){let e=0;for(let i=k*size;i<(k+1)*size;i++)e+=samples[i]*samples[i];rms[k]=Math.sqrt(e/size)}
@@ -57,6 +64,7 @@ export function enhanceSpeech(samples,info={}){
  let x=highPass(samples);
  const before=measureSpeech(x);info.before=before;
  if(before.snr<24||before.speech<.03){x=denoise(x,{strength:before.snr<12?1.9:1.5});info.denoised=true}
+ if(before.snr<20){x=lowPass(x);info.lowPass=true}
  const after=measureSpeech(x),want=.1/after.speech;
  const maxGain=Math.max(4,Math.min(56,want*1.3,.06/after.noise));
  info.after=after;info.gainDb=Math.round(20*Math.log10(Math.min(maxGain,Math.max(1,want))));

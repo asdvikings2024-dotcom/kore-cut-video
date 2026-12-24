@@ -40,3 +40,21 @@ assert.equal(instant.text,'una parola breve','valid words must survive equal sta
 const {normalizeAsrTiming}=await import('../studio/asr-timing.js');
 assert.deepEqual(normalizeAsrTiming(instant,2).cues.map(c=>c.text),['una','parola','breve']);
 console.log('asr-segments: parole con timestamp coincidenti conservate per la normalizzazione');
+
+// Audio ambientale: tratto con voce ma senza testo → riprovato a metà e con più volume; frasi fantasma scartate.
+{
+ const R=16000,n=R*12,sig=new Float32Array(n);
+ for(let i=0;i<n;i++)sig[i]=(Math.sin(i*.31)*.002)+(i%R<R*.6?Math.sin(i*.07)*.05*(1+Math.sin(i*.0009)):0);
+ let calls=0,boostedSeen=0;
+ const model=async audio=>{calls++;let peak=0;for(const v of audio)peak=Math.max(peak,Math.abs(v));
+  if(peak>.5){boostedSeen++;return {text:'parlato ritrovato',chunks:[{text:'parlato ritrovato',timestamp:[.2,1.2]}]}}
+  return {text:'',chunks:[]}};
+ const r=await recognizeSegments(model,sig,{windowSeconds:20});
+ assert(boostedSeen>=1,'il tratto debole deve essere riprovato con più volume');
+ assert(r.text.includes('parlato ritrovato'));
+ const ghost=await recognizeSegments(async()=>({text:'Sottotitoli a cura di Amara.org',chunks:[{text:'Sottotitoli a cura di Amara.org',timestamp:[0,2]}]}),new Float32Array(R*3).fill(.04),{windowSeconds:6});
+ assert.equal(ghost.text,'');
+ const real=await recognizeSegments(async()=>({text:'grazie a tutti per essere qui oggi con noi',chunks:[{text:'grazie a tutti per essere qui oggi con noi',timestamp:[0,2]}]}),new Float32Array(R*3).fill(.04),{windowSeconds:6});
+ assert(real.text.includes('grazie a tutti'));
+ console.log('asr-segments: tratti deboli riprovati con più volume, frasi fantasma scartate');
+}

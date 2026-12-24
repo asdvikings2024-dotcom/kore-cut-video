@@ -1,4 +1,4 @@
-import {enhanceSpeech} from './asr-audio.js?v=aud-2';
+import {enhanceSpeech} from './asr-audio.js?v=aud-3';
 import {readCheckpoint,saveCheckpoint,clearCheckpoint} from './asr-checkpoint.js?v=nav-22';
 
 export function prepareSpeech(samples){
@@ -36,7 +36,7 @@ export async function transcribeInWorker(samples,{language,model,wordTimestamps=
   crumb('Preparazione audio');
   const hash=await crypto.subtle.digest('SHA-256',samples);
   const digest=Array.from(new Uint8Array(hash),value=>value.toString(16).padStart(2,'0')).join('');
-  const key=['precision-5',language,model,wordTimestamps,digest].join(':');
+  const key=['precision-6',language,model,wordTimestamps,digest].join(':');
   if(signal?.aborted)throw abortError();
   if(results.has(key)){
    progress('Trascrizione già disponibile · riutilizzo risultato');
@@ -63,7 +63,7 @@ export async function transcribeInWorker(samples,{language,model,wordTimestamps=
    return new Promise((resolve,reject)=>{
     if(signal?.aborted){reject(abortError());return}
     clearTimeout(idle);
-    const worker=sharedWorker||new Worker(new URL('./asr-worker.js?v=recovery-3',import.meta.url),{type:'module'});
+    const worker=sharedWorker||new Worker(new URL('./asr-worker.js?v=recovery-4',import.meta.url),{type:'module'});
     sharedWorker=worker;
     let timer,finished=false;
     const finish=(settle,value,destroy=false)=>{
