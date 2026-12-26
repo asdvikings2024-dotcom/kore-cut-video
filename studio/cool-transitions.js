@@ -81,10 +81,63 @@ add('Effetti speciali','portal',[[0,'🌌 Portale']]);
 add('Smart','morph',[[0,'🤖 Morph morbido']]);
 add('Smart','match',[[0,'🎯 Motion match']]);
 
+// Passate extra (sfocatura di movimento, zoom radiale, rotazione, split RGB): le legge studio.js quando disegna la clip che entra.
+export const coolGhost={plan:null};
+export function takeGhost(){const p=coolGhost.plan;coolGhost.plan=null;return p}
+const TINT=['sepia(1) saturate(9) hue-rotate(320deg)','sepia(1) saturate(9) hue-rotate(170deg)'];
+export function runGhost(ctx,plan,paint,w,h){
+ const base=ctx.globalAlpha,n=Math.max(1,Math.min(14,plan.n||8)),has=plan.blur||plan.zoom||plan.spin;
+ if(has){for(let k=0;k<n;k++){const f=n>1?k/(n-1)-.5:0;ctx.save();ctx.globalAlpha=base/(k+1);
+  if(plan.blur)ctx.translate(plan.blur[0]*f,plan.blur[1]*f);if(plan.zoom){const s=1+plan.zoom*f;ctx.scale(s,s)}if(plan.spin)ctx.rotate(plan.spin*f);paint(ctx);ctx.restore()}}
+ else paint(ctx);
+ if(plan.rgb){const d=plan.rgb*w,keep=ctx.filter;ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=base*.6;
+  ctx.filter=TINT[0]+' '+(keep&&keep!=='none'?keep:'');ctx.translate(d,0);paint(ctx);ctx.translate(-2*d,0);ctx.filter=TINT[1]+' '+(keep&&keep!=='none'?keep:'');paint(ctx);ctx.restore()}
+}
+function plan(o){coolGhost.plan=o}
+// Prepara la passata extra, poi il resto della transizione gira come prima.
+function premium(type,v,p,w,h){
+ const q=E(p),a=1-q,sl=Math.floor(p*18);
+ switch(type){
+ case 'whip':{const [dx,dy]=DIRS[v];plan({blur:[-dx*w*.55*Math.pow(a,1.2),-dy*h*.55*Math.pow(a,1.2)],n:10,rgb:.012*a});break}
+ case 'selastic':plan({blur:[(v?-1:1)*w*.25*a,0],n:8});break;
+ case 'sdiag':plan({blur:[w*.25*a,h*.18*a],n:8});break;
+ case 'parallax':plan({blur:[w*.12*a,0],n:6});break;
+ case 'crash':plan({zoom:.9*Math.pow(a,1.4),n:12,rgb:.01*a});break;
+ case 'tunnel':plan({zoom:.5*a,n:10,spin:.15*a});break;
+ case 'zshake':case 'inhale':plan({zoom:.35*a,n:8,blur:[(R(sl,1)-.5)*w*.06*a,(R(sl,2)-.5)*h*.04*a]});break;
+ case 'drop':plan({zoom:.6*a*a,n:10,rgb:.015*a});break;
+ case 'dolly':plan({zoom:.4*a,n:8});break;
+ case 'energy':case 'portal':plan({zoom:.45*a,n:9});break;
+ case 'roll':case 'whirl':plan({spin:(v?-1:1)*.6*a,n:10});break;
+ case 'spin3d':plan({blur:[(v?1:-1)*w*.18*a,0],n:7});break;
+ case 'camshake':plan({blur:[(R(sl,1)-.5)*w*.12*a,(R(sl,2)-.5)*h*.08*a],n:7,rgb:.008*a});break;
+ case 'rgb':plan({rgb:.045*Math.sin(Math.PI*Math.min(1,p*1.2))+.01*a,blur:[w*.05*a,0],n:5});break;
+ case 'tear':case 'lost':case 'vhs':plan({rgb:.03*a+.006,n:1});break;
+ case 'stretch':plan({blur:[0,h*.3*a],n:8});break;
+ case 'ramp':plan({zoom:.5*Math.sin(Math.PI*p),n:8});break;
+ case 'morph':plan({zoom:.06*a,n:5,blur:[w*.02*a,0]});break;
+ case 'freeze':plan({rgb:.03*a,n:1,blur:[(R(sl,1)-.5)*w*.08*a,0]});break;
+ }
+}
+const SIG=[
+ ['💥 Kore Burst',(c,p,w,h)=>{coolTransition(c,'flash',3,p,w,h);coolTransition(c,'crash',0,p,w,h)}],
+ ['🌈 Kore Whip RGB',(c,p,w,h)=>{coolTransition(c,'whip',1,p,w,h);coolTransition(c,'rgb',0,p,w,h)}],
+ ['⚡ Kore Neon Cut',(c,p,w,h)=>{coolTransition(c,'strobe',0,p,w,h);coolTransition(c,'drop',0,p,w,h)}],
+ ['📺 Kore Glitch Slice',(c,p,w,h)=>{coolTransition(c,'tear',0,p,w,h);coolTransition(c,'camshake',0,p,w,h)}],
+ ['🌀 Kore Vortex',(c,p,w,h)=>{coolTransition(c,'whirl',0,p,w,h);coolTransition(c,'tunnel',0,p,w,h)}],
+ ['🎞 Kore Cinema Push',(c,p,w,h)=>{coolTransition(c,'letter',0,p,w,h);coolTransition(c,'dolly',0,p,w,h)}],
+ ['🌅 Kore Dream',(c,p,w,h)=>{coolTransition(c,'leak',1,p,w,h);coolTransition(c,'morph',0,p,w,h)}],
+ ['🥊 Kore Impact',(c,p,w,h)=>{coolTransition(c,'freeze',0,p,w,h);coolTransition(c,'zshake',0,p,w,h)}],
+ ['✨ Kore Light Sweep',(c,p,w,h)=>{coolTransition(c,'flare',0,p,w,h);coolTransition(c,'selastic',1,p,w,h)}],
+ ['🔮 Kore Portal Pro',(c,p,w,h)=>{coolTransition(c,'portal',0,p,w,h);coolTransition(c,'energy',0,p,w,h)}]
+];
+SIG.forEach(([label],i)=>{COOL_TRANSITIONS['cool_sig'+i]=['sig',i,label,'Signature']});
 /** Applica la transizione alla clip che entra. p: 0 = inizio, 1 = fine. Ritorna true se gestita. */
 export function coolTransition(ctx,type,v,p,w,h){
+ premium(type,v,p,w,h);
  const q=E(p),a=1-q,hy=Math.hypot(w,h),cx=w/2,cy=h/2,slot=Math.floor(p*18);
  switch(type){
+ case 'sig':{SIG[v][1](ctx,p,w,h);return true}
  case 'flash':{const c=FLASH[v];over(ctx,()=>{ctx.globalAlpha=clamp(a*1.25,0,1);ctx.fillStyle=c;ctx.fillRect(0,0,w,h)});fade(ctx,q*1.3);return true}
  case 'strobe':{const on=slot%2===1;over(ctx,()=>{ctx.globalAlpha=on?.9*a+.1:0;ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)});fade(ctx,on?.4:Math.min(1,q*1.5+.3));return true}
  case 'leak':{const cols=[['#ffb347','#ff3f6c'],['#ff7ac8','#ff3fb4'],['#b46bff','#5b6bff']][v];over(ctx,()=>{ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.sin(Math.PI*p)*.95;glow(ctx,w*(v===1?.2:.85),h*.15,hy*.8,cols[0],'#0000');glow(ctx,w*(v===1?.8:.1),h*.9,hy*.6,cols[1],'#0000')});fade(ctx,Math.min(1,q*1.6));return true}

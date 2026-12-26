@@ -98,3 +98,23 @@
  #tracks .clip .clip-trim[data-edge="end"]{right:0;border-radius:0 8px 8px 0}
  #tracks .clip .clip-trim:hover{opacity:1;width:18px}
 }
+/* Applica: barra fissa nella libreria */
+@media (min-width:760px){
+ .aa-bar{position:fixed;z-index:60;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#1d1033;border:1px solid #ff3fb4aa;box-shadow:0 -8px 24px #0009,0 0 0 1px #0008}
+ .aa-bar[hidden]{display:none}
+ .aa-bar{flex-wrap:wrap}.aa-text{flex:1 1 100%;min-width:0}.aa-bar button{flex:1}.aa-name{font:700 14px/1.25 inherit;color:#fff}
+ .aa-text small{display:block;margin-top:3px;font:500 11px/1.3 inherit;color:#cdbbe8}
+ .aa-bar button{min-height:38px;border-radius:10px;padding:0 14px;font:700 13px/1 inherit;cursor:pointer;white-space:nowrap}
+ .aa-ok{background:linear-gradient(135deg,#ff3fb4,#b46bff);color:#fff;border:0}
+ .aa-no{background:#ffffff12;color:#efe8fb;border:1px solid #ffffff2a}
+ .aa-bar.aa-done{border-color:#7ee8b0}.aa-bar.aa-done .aa-text{padding:2px 0}
+ .asset-card.aa-pending{outline:2px solid #ff3fb4;outline-offset:-2px;background:#ff3fb422!important}
+ /* etichette effetto/transizione: colorate e leggibili sotto ogni clip */
+ body.k-dock #timeline{max-height:clamp(230px,38vh,400px)!important;min-height:min(236px,31vh)!important}
+ .clip-assets{gap:3px}
+ .clip-asset-badge{min-height:0!important;height:20px!important;padding:0 9px!important;border-radius:999px!important;font:700 11px/20px inherit!important;color:#fff!important;border:0!important;box-shadow:0 1px 6px #0008}
+ .clip-asset-badge.effect{background:linear-gradient(90deg,#ff3fb4,#b46bff)!important}
+ .clip-asset-badge.transition{background:linear-gradient(90deg,#6c5cff,#22c6ff)!important}
+ .clip-asset-badge.motion{background:linear-gradient(90deg,#ff9d3f,#ff5d8f)!important}
+ #tracks .clip.has-fx{box-shadow:inset 0 -3px 0 #ff3fb4}
+}
