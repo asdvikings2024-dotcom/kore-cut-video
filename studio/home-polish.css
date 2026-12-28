@@ -1,0 +1,46 @@
+/* Home: schede vive in viola/rosa (nessun blu/verde/arancio), ultima scheda a tutta larghezza, tema fuori dal testo */
+body #welcome.entry-desktop .entry-header{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(min-width:760px){
+ /* cambio tema: in basso a destra, piccolo, non copre nulla */
+ body #welcome.entry-desktop .k-themes{position:fixed!important;top:auto!important;bottom:12px!important;right:auto!important;left:50%!important;transform:translateX(-50%)!important;width:230px!important;grid-template-columns:repeat(2,1fr)!important;margin:0!important;z-index:70}
+ body #welcome.entry-desktop .k-themes button{min-height:30px!important;font-size:11px!important;border-radius:11px!important}
+ body #welcome.entry-desktop .k-themes button:nth-child(n+3){display:none!important}
+ #welcome.kore-entry .entry-functions{gap:16px!important}
+ /* schede: vetro scuro, bordo neon, illustrazione in alto a destra */
+ #welcome.kore-entry .entry-functions>.entry-card{--hc:#ff3fb4;position:relative;overflow:hidden;min-height:clamp(128px,17.5vh,176px)!important;padding:18px 20px!important;border-radius:22px!important;border:1.5px solid var(--hc)!important;background:radial-gradient(120% 120% at 92% 4%,color-mix(in srgb,var(--hc) 34%,transparent),transparent 62%),linear-gradient(150deg,#22103f,#12091f)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--hc) 22%,transparent),0 0 26px color-mix(in srgb,var(--hc) 38%,transparent),inset 0 0 34px color-mix(in srgb,var(--hc) 12%,transparent)!important;transition:transform .18s,box-shadow .18s!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;gap:4px!important}
+ #welcome.kore-entry .entry-functions>.entry-card:hover{transform:translateY(-3px)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--hc) 40%,transparent),0 0 38px color-mix(in srgb,var(--hc) 60%,transparent),inset 0 0 34px color-mix(in srgb,var(--hc) 18%,transparent)!important}
+ #welcome.kore-entry .entry-functions>.k-newvideo{--hc:#ff3fb4}
+ #welcome.kore-entry .entry-functions>#desktopEntryImport{--hc:#b46bff}
+ #welcome.kore-entry .entry-functions>#desktopStartModels{--hc:#8b7bff}
+ #welcome.kore-entry .entry-functions>#startPhotoEditor{--hc:#e879f9}
+ #welcome.kore-entry .entry-functions>#startHighlights{--hc:#ff7aa8}
+ #welcome.kore-entry .entry-functions>#desktopProjects{--hc:#a78bfa}
+ #welcome.kore-entry .entry-functions>.entry-card:last-child{--hc:#d946ef;grid-column:1/-1!important;min-height:clamp(96px,12vh,120px)!important;justify-content:center!important;background:radial-gradient(80% 160% at 96% 50%,color-mix(in srgb,var(--hc) 32%,transparent),transparent 70%),linear-gradient(100deg,#2a1150,#14091f)!important}
+ #welcome.kore-entry .entry-card .entry-icon{position:absolute!important;top:16px!important;left:18px!important;width:40px!important;height:40px!important;background:none!important;box-shadow:none!important;color:var(--hc)!important;filter:drop-shadow(0 0 8px var(--hc))}
+ #welcome.kore-entry .entry-card .entry-icon svg{width:34px!important;height:34px!important;stroke:var(--hc)!important;stroke-width:1.6!important}
+ #welcome.kore-entry .entry-functions>.entry-card:last-child .entry-icon{top:50%!important;transform:translateY(-50%)}
+ #welcome.kore-entry .entry-functions>.entry-card:last-child .entry-card-copy{padding-left:62px}
+ #welcome.kore-entry .entry-card-copy strong{font-size:clamp(18px,1.5vw,23px)!important;font-weight:800!important;color:#fff!important}
+ #welcome.kore-entry .entry-card-copy small{display:block;margin-top:3px;font-size:clamp(12px,.9vw,14px)!important;color:#d7c8ea!important;max-width:78%}
+ #welcome.kore-entry .entry-card-tag{display:none!important}
+ #welcome.kore-entry .entry-card-arrow{position:absolute!important;right:16px!important;bottom:16px!important;top:auto!important;width:34px!important;height:34px!important;border-radius:50%!important;border:1.5px solid var(--hc)!important;background:color-mix(in srgb,var(--hc) 14%,transparent)!important;color:#fff!important;display:grid!important;place-items:center!important}
+ .hp-art{position:absolute;right:16px;top:12px;width:34%;height:46%;background-repeat:no-repeat;background-position:right top;background-size:contain;pointer-events:none;filter:drop-shadow(0 0 9px var(--hc));opacity:.95}
+ .entry-card:last-child .hp-art{width:36%;height:80%;top:10%;right:72px;background-position:right center}
+ #welcome.kore-entry .entry-functions>.entry-card:last-child .entry-card-copy small{max-width:52%}
+ /* sinistra: slogan e pulsanti come nel disegno */
+ .hp-actions{display:flex;gap:14px;margin-top:26px;flex-wrap:wrap}
+ .hp-actions button{min-height:52px;padding:0 26px;border-radius:16px;font:700 16px/1 inherit;color:#fff;cursor:pointer}
+ .hp-new{border:0;background:linear-gradient(110deg,#ff3fb4,#9b5cff);box-shadow:0 8px 26px #ff3fb455}
+ .hp-proj{background:#ffffff10;border:1.5px solid #ffffff40}
+ #welcome .entry-eyebrow{letter-spacing:.34em!important;font-weight:700!important}
+ #welcome .entry-emblem img{filter:drop-shadow(0 0 28px #d946efaa)}
+}
+/* Telefono: toni viola/rosa al posto di blu, verde e arancio */
+body[data-pastel].phone-polished #mobileStart #mobilePhotoEditor{--c:#c4a8ff}
+body[data-pastel].phone-polished #mobileStart #mobileHighlights{--c:#ff9ec9}
+body[data-pastel].phone-polished #mobileStart #mobileStartEditor{--c:#a78bfa}
+body[data-pastel].phone-polished #mobileStart #mobileStartModels{--c:#d19bff}
+body[data-pastel].phone-polished #mobileStart #resumeSceneDraft{--c:#f58ad9}
+body[data-pastel].phone-polished #mobileEditorBar>*:nth-child(2){--c:#a78bfa}
+body[data-pastel].phone-polished #mobileEditorBar>*:nth-child(3){--c:#ff9ec9}
+body[data-pastel].phone-polished #mobileEditorBar>*:nth-child(4){--c:#c4a8ff}

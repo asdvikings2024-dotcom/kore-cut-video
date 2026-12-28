@@ -1,0 +1,10 @@
+/* KORE · look pulito: neutri + rosa/viola solo come accento (pulsanti principali, selezioni) */
+.toolbar button:not(.primary):not(.accent),#kDock button{border:1px solid rgba(255,255,255,.10)!important;background:rgba(255,255,255,.07)!important;color:rgb(255,255,255)!important;box-shadow:none!important;font-weight:700}
+#kDock button.on,#kDock button[aria-pressed=true]{background:linear-gradient(135deg,rgb(255,45,146),rgb(168,85,247))!important;border-color:transparent!important}
+.toolbar button.kcta,#kDock button.kcta,button.primary,.big-save{background:linear-gradient(135deg,rgb(255,45,146),rgb(168,85,247))!important;color:rgb(255,255,255)!important;border:0!important;box-shadow:0 6px 18px rgba(255,45,146,.30)!important}
+#tracks .tracklabel{font-weight:800}
+.kore-caption-panel,dialog.kore-text-tools,#inspector{border:1px solid rgba(255,255,255,.14)!important}
+input[type=range]{accent-color:rgb(255,45,146)}
+body[data-look="light"] .toolbar button:not(.primary):not(.accent),body[data-look="light"] #kDock button{background:rgb(255,255,255)!important;color:rgb(30,30,40)!important;border:1px solid rgb(222,225,232)!important;box-shadow:none!important}
+body[data-look="light"] .toolbar button.kcta,body[data-look="light"] #kDock button.kcta{background:linear-gradient(135deg,rgb(255,45,146),rgb(168,85,247))!important;color:rgb(255,255,255)!important;border:0!important}
+body[data-look="light"] .kore-caption-panel,body[data-look="light"] dialog.kore-text-tools,body[data-look="light"] #inspector{background:rgb(255,255,255)!important;color:rgb(25,25,35)!important;border:1px solid rgb(222,225,232)!important}
