@@ -142,3 +142,21 @@
  .mp-actions button:disabled{opacity:.35;cursor:default}
  .mp-empty{grid-column:1/-1;color:#bba9d6;font-size:13px}
 }
+
+/* ===== KORE Auto: Crea video automatico ===== */
+.ka-btn{background:linear-gradient(135deg,#8b5cf6,#ec4899)!important;color:#fff!important;border:0!important;font-weight:700}
+.ka-panel{max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.ka-panel h3{margin:0}.ka-panel p{margin:0 0 4px;font-size:13px;line-height:1.35;color:#d9cdea}
+.ka-panel textarea,.ka-panel input,.ka-panel select{width:100%;box-sizing:border-box;background:#120a1b;color:#fff;border:1px solid #6d4a9a;border-radius:10px;padding:10px;font-size:15px}
+.ka-panel label{font-size:12px;font-weight:700;color:#c9b2ee;margin-top:4px}
+.ka-read{font-size:12.5px;color:#f5b6dc;min-height:16px}
+.ka-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ka-chips button{padding:8px 12px;border-radius:999px;border:1px solid #6d4a9a;background:#241433;color:#eadcff;font-size:13px;font-weight:600}
+.ka-chips button.on{background:linear-gradient(135deg,#8b5cf6,#ec4899);border-color:transparent;color:#fff}
+.ka-media{font-size:12.5px;color:#d9cdea}.ka-msg{font-size:13px;color:#ffd1e8;min-height:16px}
+.ka-add{padding:10px;border-radius:10px;border:1px dashed #a78bfa;background:transparent;color:#eadcff;font-weight:600}
+.ka-actions{display:flex;gap:8px}.ka-actions button{flex:1;padding:12px;border-radius:10px;font-weight:700;font-size:15px}
+.ka-go{background:linear-gradient(135deg,#8b5cf6,#ec4899)!important;color:#fff!important;border:0!important}.ka-go:disabled{opacity:.5}
+.ka-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);max-width:92vw;background:#241433;color:#fff;border:1px solid #ec4899;border-radius:12px;padding:11px 15px;font-size:13px;z-index:99999;box-shadow:0 8px 30px #000a}
+#koreAutoStart,#koreAutoMobile{cursor:pointer}
+.ka-rep{display:flex;align-items:center;gap:6px;font-size:12.5px!important;font-weight:600!important;color:#eadcff!important}.ka-rep input{width:auto!important}

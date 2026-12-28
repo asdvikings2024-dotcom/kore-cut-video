@@ -2,6 +2,8 @@ import {subtitleSource} from './subtitle-source.js';
 import {COOL_TRANSITIONS,coolTransition,takeGhost,runGhost} from './cool-transitions.js?v=ct-2';
 import {KORE_PRO_MODELS,KORE_PRO_CATEGORIES} from './kore-pro-models.js?v=kp-1';
 import {syncLinkedCaptions} from './linked-captions.js';
+import {parseRequest,resolveSettings,planCuts,STYLE_CATEGORY,STYLE_LABEL} from './auto-plan.js?v=au-1';
+import {energyProfile} from './best-moment-core.js';
 import {uniqueVisibleCaptions} from './caption-visibility.js?v=nav-22';
 import {installPreviewLayout} from './preview-layout.js?v=layout-23';
 import {installTouchEditor} from './touch-editor.js?v=overlay-8';
@@ -2562,3 +2564,60 @@ installTouchEditor({seek,previewLayout,renderFormatPreview,canvas,getProject:()=
 for(const parent of [$('mobileStartEditor')?.parentElement,$('desktopOpenEditor')?.parentElement].filter(Boolean)){const resume=document.createElement('button');resume.type='button';resume.className='entry-card';resume.innerHTML='<span class="entry-icon">↺</span><span class="entry-card-copy"><strong>Riprendi ultimo montaggio</strong><small>Riapri il progetto e il punto del video salvati.</small></span>';resume.onclick=async()=>{try{await storageReady;const last=JSON.parse(localStorage.getItem('kore-last-editor')||'null');if(!last?.key)throw Error('Nessun montaggio recente salvato');const row=await tx('project','readonly',{type:'get',args:[last.key]});const draft=row?.project||row;if(!draft?.clips?.length)throw Error('Nessun montaggio recente da riprendere');await openEditorDraft(last.key,draft);if(matchMedia('(max-width:759px)').matches)$('mobileStartEditor').click();else $('desktopOpenEditor').click();seek(Math.min(Number(last.time)||0,endTime()));status('Montaggio recuperato. Puoi riprendere una trascrizione interrotta dagli stessi Sottotitoli AI.')}catch(e){editorInfo(e.message)}};parent.append(resume)}
 
 window.koreDebugProject=()=>project;window.koreCapDiag=()=>{try{const t=time;const cap=project.clips.filter(c=>c.kind==='title'&&(c.subtitle||c.transcriptCues||c.transcriptSource));const base=project.clips.find(c=>c.kind==='video');return {t:t==null?null:+(+t).toFixed(2),video:base?{s:+base.start.toFixed(2),i:+base.in.toFixed(2),o:+base.out.toFixed(2)}:null,caps:cap.map(c=>({s:+c.start.toFixed(2),i:+c.in.toFixed(2),o:+c.out.toFixed(2),sp:c.speed,tr:(project.tracks.find(x=>x.id===c.track)||{}).name,cues:Array.isArray(c.transcriptCues)?c.transcriptCues.length:'-',c0:c.transcriptCues&&c.transcriptCues[0]?[+c.transcriptCues[0].start.toFixed(2),+c.transcriptCues[0].end.toFixed(2)]:null,sil:(c.transcriptSilences||[]).length,pt:!!c.transcriptPhraseTiming,op:c.opacity,x:c.x,y:c.y,fs:c.fontSize,kar:!!c.karaoke,txt:String(c.text||'').length}))}}catch(e){return {err:String(e)}}};
+
+// ===== KORE Auto: creazione video automatica da richiesta scritta + canzone =====
+async function koreSongAnalysis(item){
+ const Ctor=window.AudioContext||window.webkitAudioContext;if(!Ctor)throw Error('Analisi audio non disponibile in questo browser.');
+ const context=new Ctor();let buffer;try{buffer=await context.decodeAudioData(await item.blob.arrayBuffer())}finally{await context.close()}
+ const ch=buffer.getChannelData(0),rate=buffer.sampleRate,hop=Math.max(1,Math.round(rate*.012)),flux=[];let prev=0,low=0;
+ for(let i=0;i+hop<=ch.length;i+=hop){let e=0;for(let j=i;j<i+hop;j+=4){low+=.07*(ch[j]-low);e+=low*low}const r=Math.sqrt(e/Math.ceil(hop/4));flux.push(Math.max(0,r-prev));prev=r;if(flux.length%2500===0)await new Promise(r=>setTimeout(r,0))}
+ const beats=[];for(let i=3;i<flux.length-2;i++){let b=0,n=0;for(let k=Math.max(0,i-21);k<i;k++){b+=flux[k];n++}b/=Math.max(1,n);const at=i*hop/rate;if(flux[i]>.012&&flux[i]>b*2.4&&flux[i]>=flux[i-1]&&flux[i]>=flux[i+1]&&at-(beats.at(-1)??-1)>.2)beats.push(at)}
+ const raw=energyProfile(ch,rate,.5),sorted=[...raw].sort((a,b)=>a-b),ref=Math.max(1e-6,sorted[Math.floor(sorted.length*.95)]||1e-6),energy=Array.from(raw,v=>Math.min(1,v/ref));
+ return {duration:buffer.duration,beats,energy};
+}
+function koreBestWindow(song,seconds){
+ const step=.5,w=Math.max(1,Math.round(seconds/step)),e=song.energy;if(e.length<=w)return 0;
+ let best=0,bestSum=-1,sum=0;for(let i=0;i<w;i++)sum+=e[i];bestSum=sum;
+ for(let i=1;i+w<=e.length;i++){sum+=e[i+w-1]-e[i-1];if(sum>bestSum){bestSum=sum;best=i}}
+ let at=best*step;const near=song.beats.filter(b=>Math.abs(b-at)<.6).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))[0];if(near!=null)at=near;
+ return Math.max(0,Math.min(at,Math.max(0,song.duration-seconds)));
+}
+const AUTO_MOTION={sport:['push','whip','shake','bounce','diagUp','pull'],dj:['pulse','shake','bounce','whip','push','tilt'],street:['whip','tilt','sway','push','panLeft','diagDown'],cinema:['kenburns','pull','driftUp','breathe','panRight','push'],social:['push','tilt','bounce','pulse','sway','driftDown']};
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+function koreAutoMedia(){return [...media.values()].filter(m=>m.ready&&['image','video','audio'].includes(m.kind)).map(m=>({id:m.id,kind:m.kind,name:m.name||'',duration:m.kind==='image'?null:m.el?.duration||null}))}
+async function koreAutoCreate(opts={}){
+ if(exporting)throw Error('Attendi la fine dell’esportazione.');
+ const visuals=[...media.values()].filter(m=>m.ready&&(m.kind==='image'||m.kind==='video')&&(!opts.mediaIds||opts.mediaIds.includes(m.id)));
+ if(!visuals.length)throw Error('Aggiungi almeno una foto o un video.');
+ const song=opts.songId?media.get(opts.songId):null;
+ const req=parseRequest(opts.text||''),st=resolveSettings({...req,style:opts.style||req.style,pace:opts.pace||req.pace,seconds:opts.seconds||req.seconds},'social');
+ let analysis=null;if(song){status('Ascolto la canzone: cerco battiti e parti più forti…');analysis=await koreSongAnalysis(song)}
+ let total=st.seconds||(analysis?Math.min(analysis.duration,30):Math.max(8,Math.min(60,visuals.length*2)));
+ if(analysis)total=Math.min(total,analysis.duration);total=Math.max(3,total);
+ const winStart=analysis?koreBestWindow(analysis,total):0,beats=analysis?analysis.beats.filter(b=>b>winStart&&b<winStart+total).map(b=>b-winStart):[];
+ const energy=analysis?analysis.energy.slice(Math.floor(winStart/.5),Math.ceil((winStart+total)/.5)):[];
+ const [minLen,maxLen]=st.range,scenes=planCuts({beats,total,minLen,maxLen,energy});
+ const pool=SOCIAL_MIX_TEMPLATES.filter(t=>t.category===STYLE_CATEGORY[st.style]&&t.effects&&t.transitions);const model=pool.length?pickOne(pool):null;
+ const tr=model?.transitions?.filter(x=>x&&x!=='none')||['flash','zoomIn'],fx=model?.effects||['original'];
+ const motions=AUTO_MOTION[st.style]||AUTO_MOTION.social,soft=st.intensity==='low';
+ const replace=opts.replace!==false&&project.clips.length>0,start=project.clips.length&&!replace?Math.max(time,endTime()):0,track=project.tracks[0].id,made=[],used=new Map();let order=[],cursor=start,last=null;
+ scenes.forEach((sc,i)=>{
+  if(!order.length){order=visuals.map(m=>m.id).sort(()=>Math.random()-.5);if(order[0]===last&&order.length>1)order.push(order.shift())}
+  const m=media.get(order.shift());last=m.id;let secs=sc.seconds;const vd=m.kind==='video'?m.el?.duration:0;if(m.kind==='video'&&Number.isFinite(vd))secs=Math.min(secs,Math.max(.3,vd-.05));
+  const n=used.get(m.id)||0;used.set(m.id,n+1);const room=m.kind==='video'&&Number.isFinite(vd)?Math.max(0,vd-secs-.05):0,off=room>0?(n*(secs+.4))%room:0;
+  const hi=sc.energy>=.66,lo=sc.energy<=.33,effect=soft||lo?'original':pickOne(fx),safe=m.kind==='image'&&['dream','filmFog','filmGlow','filmPurpleHaze','fxPixel'].includes(effect)?'modernClean':effect;
+  const c={id:uid(),kind:m.kind,media:m.id,track,start:cursor,in:off,out:off+secs,speed:1,opacity:1,zoom:m.kind==='image'?1:(model?.zoom||1),rotation:0,x:0,y:0,fitMode:m.kind==='image'?'contain':'cover',sceneBackdrop:true,effect:safe,transitionPreset:i===0?'none':soft?'fade':lo?pickOne(['fade','soft']):pickOne(tr),transitionDuration:Math.min(.42,secs*.3),fadeIn:.05,fadeOut:.05,volume:song?0:1};
+  if(m.kind==='image'||(hi&&!soft)){const list=hi?motions.slice(0,3):motions.slice(2);const fr=motionPresetFrames(c,m.kind==='image'?pickOne(list):'push');c.keyframes=fr||[];if(fr?.length)c.keyframeEasing='ease'}
+  made.push(c);cursor+=secs;
+ });
+ if(made.length)made.at(-1).fadeOut=.4;
+ const extra=[];
+ if(song&&analysis)extra.push({id:uid(),kind:'audio',media:song.id,track:ensureAudioTrack(),start,in:winStart,out:winStart+(cursor-start),speed:1,volume:.9,opacity:1,audioFadeIn:.1,audioFadeOut:Math.min(1.5,total/4),koreOriginal:true});
+ if(st.title)extra.push({id:uid(),kind:'title',media:null,track:project.tracks[1]?.id||project.tracks[0].id,start,in:0,out:Math.min(2.4,cursor-start),speed:1,opacity:1,zoom:1,rotation:0,x:0,y:0,text:st.title,fontSize:68,fontFamily:'bebas',fontColor:'#ffffff',fontStroke:'#000000',effect:'original',fadeIn:.2,fadeOut:.3});
+ mutate(()=>{if(replace)project.clips.length=0;project.clips.push(...made,...extra);selected=made[0]?.id||null});
+ seek(start);
+ const info={scenes:made.length,style:st.style,styleLabel:STYLE_LABEL[st.style],pace:st.pace,seconds:Math.round((cursor-start)*10)/10,beats:beats.length,song:!!analysis,model:model?.name||null,title:st.title||null};
+ status('✓ Video creato: '+info.scenes+' scene · stile '+info.styleLabel+(model?' ('+model.name+')':'')+(info.song?' · tagliato su '+info.beats+' battiti':'')+' · premi Play');
+ return info;
+}
+window.koreApi=Object.assign(window.koreApi||{},{autoCreate:koreAutoCreate,autoParse:t=>{const r=parseRequest(t);return {...r,styleLabel:STYLE_LABEL[r.style]||null}},autoMedia:koreAutoMedia});
