@@ -18,10 +18,10 @@
  function refreshMedia(){
   const d=$('koreAutoDialog');if(!d||!window.koreApi?.autoMedia)return;const list=window.koreApi.autoMedia();
   const vis=list.filter(m=>m.kind!=='audio'),songs=list.filter(m=>m.kind==='audio');
-  const info=d.querySelector('.ka-media');info.textContent=vis.length?'Foto e video nel progetto: '+vis.length+' ('+vis.filter(m=>m.kind==='image').length+' foto · '+vis.filter(m=>m.kind==='video').length+' video)':'Non hai ancora foto o video: aggiungili qui sotto.';
+  const info=d.querySelector('.ka-media');info.textContent=vis.length?'Foto e video nel progetto: '+vis.length+' ('+vis.filter(m=>m.kind==='image').length+' foto · '+vis.filter(m=>m.kind==='video').length+' video)':'Nessuna foto o video: nessun problema, creo io gli sfondi nello stile scelto (oppure aggiungi i tuoi qui sotto).';
   const sel=d.querySelector('.ka-song'),cur=sel.value,key=songs.map(s=>s.id).join('|');
   if(sel.dataset.key!==key){sel.dataset.key=key;sel.replaceChildren(new Option('Senza canzone',''),...songs.map(s=>new Option('♫ '+(s.name||'Canzone'),s.id)));if(!cur&&songs.length&&!sel.dataset.touched)sel.value=songs[0].id;else sel.value=cur}
-  d.querySelector('.ka-go').disabled=!vis.length;
+  
  }
  function close(){clearInterval(timer);$('koreAutoDialog')?.remove()}
  function open(){
@@ -32,6 +32,7 @@
   const p=document.createElement('p');p.textContent='Scrivi cosa vuoi. KORE monta le tue foto e i tuoi video, taglia sul ritmo della canzone e sceglie transizioni, effetti e movimenti.';
   const ta=document.createElement('textarea');ta.rows=3;ta.maxLength=300;ta.placeholder='Es. video sport veloce di 20 secondi, titolo "Estate 2026"';ta.oninput=read;
   const rd=document.createElement('div');rd.className='ka-read';
+  const ll=document.createElement('label');ll.textContent='Testo o parole (una frase per riga, facoltativo)';const lyr=document.createElement('textarea');lyr.rows=3;lyr.className='ka-lyrics';lyr.placeholder='Es. le parole della canzone: compaiono a tempo sulle scene';
   const l1=document.createElement('label');l1.textContent='Stile';const l2=document.createElement('label');l2.textContent='Ritmo';
   const dl=document.createElement('label');dl.textContent='Durata (secondi)';const dur=document.createElement('input');dur.type='number';dur.className='ka-dur';dur.min=3;dur.max=180;dur.placeholder='Auto';dur.oninput=read;
   const ml=document.createElement('label');ml.textContent='Canzone';const song=document.createElement('select');song.className='ka-song';song.onchange=()=>{song.dataset.touched='1'};
@@ -44,13 +45,13 @@
   go.onclick=async()=>{
    go.disabled=true;no.disabled=true;msg.textContent='Sto creando il video…';
    try{
-    const info=await window.koreApi.autoCreate({text:ta.value,style:val('style')||undefined,pace:val('pace')||undefined,seconds:Number(dur.value)||undefined,songId:song.value||undefined,replace:rc.checked});
+    const info=await window.koreApi.autoCreate({text:ta.value,style:val('style')||undefined,pace:val('pace')||undefined,seconds:Number(dur.value)||undefined,songId:song.value||undefined,lines:lyr.value.split('\n'),replace:rc.checked});
     close();window.dispatchEvent(new CustomEvent('kore-auto-done',{detail:info}));
-    const note=document.createElement('div');note.className='ka-toast';note.textContent='✓ Video creato: '+info.scenes+' scene · '+info.seconds+' s'+(info.song?' sul ritmo della canzone':'')+' · premi Play. Non ti piace? Premi ↶ per annullare e riprova.';document.body.append(note);setTimeout(()=>note.remove(),7000);
+    const note=document.createElement('div');note.className='ka-toast';note.textContent='✓ Video creato: '+info.scenes+' scene · '+info.seconds+' s'+(info.generated?' con sfondi creati da KORE':'')+(info.song?' sul ritmo della canzone':'')+' · premi Play. Non ti piace? Premi ↶ per annullare e riprova.';document.body.append(note);setTimeout(()=>note.remove(),7000);
    }catch(e){msg.textContent='⚠ '+(e?.message||'Errore')+'';go.disabled=false;no.disabled=false;refreshMedia()}
   };
   const row=document.createElement('div');row.className='ka-actions';row.append(go,no);
-  panel.append(h,p,ta,rd,l1,chips('style',STYLES),l2,chips('pace',PACES),dl,dur,ml,song,mi,rl,add,msg,row);wrap.append(panel);document.body.append(wrap);
+  panel.append(h,p,ta,rd,ll,lyr,l1,chips('style',STYLES),l2,chips('pace',PACES),dl,dur,ml,song,mi,rl,add,msg,row);wrap.append(panel);document.body.append(wrap);
   ta.focus();refreshMedia();read();timer=setInterval(refreshMedia,900);
  }
  function mount(){

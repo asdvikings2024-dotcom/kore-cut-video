@@ -2584,11 +2584,29 @@ function koreBestWindow(song,seconds){
 }
 const AUTO_MOTION={sport:['push','whip','shake','bounce','diagUp','pull'],dj:['pulse','shake','bounce','whip','push','tilt'],street:['whip','tilt','sway','push','panLeft','diagDown'],cinema:['kenburns','pull','driftUp','breathe','panRight','push'],social:['push','tilt','bounce','pulse','sway','driftDown']};
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+async function koreGenBackdrops(style,n){
+ const P={sport:['#ff3fb4','#8b5cf6','#ffd6f0'],dj:['#7c3aed','#ec4899','#c4b5fd'],street:['#f472b6','#6366f1','#fde4f3'],cinema:['#5b3a8c','#c9a7f5','#ffe1f1'],social:['#e879f9','#a78bfa','#ffd9ec']}[style]||['#a78bfa','#f9a8d4','#ede9fe'],out=[];
+ for(let i=0;i<n;i++){
+  const w=720,h=1280,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),r=Math.random,a=r()*Math.PI*2;
+  const gr=g.createLinearGradient(w/2-Math.cos(a)*h/2,h/2-Math.sin(a)*h/2,w/2+Math.cos(a)*h/2,h/2+Math.sin(a)*h/2);gr.addColorStop(0,P[i%3]);gr.addColorStop(1,P[(i+1)%3]);g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let k=0;k<5;k++){const x=r()*w,y=r()*h,rad=160+r()*320,b=g.createRadialGradient(x,y,0,x,y,rad);b.addColorStop(0,P[(i+k)%3]+'aa');b.addColorStop(1,P[(i+k)%3]+'00');g.fillStyle=b;g.fillRect(0,0,w,h)}
+  g.globalAlpha=.22;g.fillStyle='#fff';g.strokeStyle='#fff';g.lineWidth=6;
+  if(style==='sport'){for(let k=0;k<14;k++){g.save();g.translate(r()*w,r()*h);g.rotate(-.5);g.fillRect(0,0,120+r()*420,8+r()*22);g.restore()}}
+  else if(style==='dj'){for(let k=0;k<4;k++){g.beginPath();g.arc(w/2,h*(.3+r()*.4),90+k*90+r()*40,0,7);g.stroke()}for(let k=0;k<18;k++){const bh=80+r()*340;g.fillRect(k*40+6,h-bh,26,bh)}}
+  else if(style==='street'){for(let x=0;x<w;x+=34)for(let y=0;y<h;y+=34){if(r()<.35){g.beginPath();g.arc(x,y,3+r()*5,0,7);g.fill()}}}
+  else if(style==='cinema'){for(let k=0;k<4;k++){g.fillRect(0,h*r(),w,2+r()*3)}const v=g.createRadialGradient(w/2,h/2,h*.2,w/2,h/2,h*.75);g.globalAlpha=1;v.addColorStop(0,'#0000');v.addColorStop(1,'#000000aa');g.fillStyle=v;g.fillRect(0,0,w,h)}
+  else{for(let k=0;k<8;k++){const x=r()*w,y=r()*h,s=80+r()*200;g.beginPath();g.roundRect?g.roundRect(x,y,s,s,s/4):g.rect(x,y,s,s);g.fill()}}
+  g.globalAlpha=1;
+  const blob=await new Promise(res=>cv.toBlob(res,'image/jpeg',.9));if(!blob)continue;
+  const file=new File([blob],'KORE_sfondo_'+style+'_'+(i+1)+'.jpg',{type:'image/jpeg'}),id=uid(),m=await loadMedia(id,file,file.name,'image');
+  tx('media','readwrite',{type:'put',args:[{blob:file,name:file.name,kind:'image'},id]}).then(()=>{m.saveState='saved'}).catch(()=>{m.saveState='session'});out.push(m);
+ }
+ return out;
+}
 function koreAutoMedia(){return [...media.values()].filter(m=>m.ready&&['image','video','audio'].includes(m.kind)).map(m=>({id:m.id,kind:m.kind,name:m.name||'',duration:m.kind==='image'?null:m.el?.duration||null}))}
 async function koreAutoCreate(opts={}){
  if(exporting)throw Error('Attendi la fine dell’esportazione.');
- const visuals=[...media.values()].filter(m=>m.ready&&(m.kind==='image'||m.kind==='video')&&(!opts.mediaIds||opts.mediaIds.includes(m.id)));
- if(!visuals.length)throw Error('Aggiungi almeno una foto o un video.');
+ let visuals=[...media.values()].filter(m=>m.ready&&(m.kind==='image'||m.kind==='video')&&(!opts.mediaIds||opts.mediaIds.includes(m.id)));
  const song=opts.songId?media.get(opts.songId):null;
  const req=parseRequest(opts.text||''),st=resolveSettings({...req,style:opts.style||req.style,pace:opts.pace||req.pace,seconds:opts.seconds||req.seconds},'social');
  let analysis=null;if(song){status('Ascolto la canzone: cerco battiti e parti più forti…');analysis=await koreSongAnalysis(song)}
@@ -2596,6 +2614,7 @@ async function koreAutoCreate(opts={}){
  if(analysis)total=Math.min(total,analysis.duration);total=Math.max(3,total);
  const winStart=analysis?koreBestWindow(analysis,total):0,beats=analysis?analysis.beats.filter(b=>b>winStart&&b<winStart+total).map(b=>b-winStart):[];
  const energy=analysis?analysis.energy.slice(Math.floor(winStart/.5),Math.ceil((winStart+total)/.5)):[];
+ let generated=false;if(!visuals.length){status('Non hai foto o video: creo io gli sfondi nello stile '+STYLE_LABEL[st.style]+'…');visuals=await koreGenBackdrops(st.style,6);generated=true;if(!visuals.length)throw Error('Impossibile creare gli sfondi.')}
  const [minLen,maxLen]=st.range,scenes=planCuts({beats,total,minLen,maxLen,energy});
  const pool=SOCIAL_MIX_TEMPLATES.filter(t=>t.category===STYLE_CATEGORY[st.style]&&t.effects&&t.transitions);const model=pool.length?pickOne(pool):null;
  const tr=model?.transitions?.filter(x=>x&&x!=='none')||['flash','zoomIn'],fx=model?.effects||['original'];
@@ -2613,10 +2632,12 @@ async function koreAutoCreate(opts={}){
  if(made.length)made.at(-1).fadeOut=.4;
  const extra=[];
  if(song&&analysis)extra.push({id:uid(),kind:'audio',media:song.id,track:ensureAudioTrack(),start,in:winStart,out:winStart+(cursor-start),speed:1,volume:.9,opacity:1,audioFadeIn:.1,audioFadeOut:Math.min(1.5,total/4),koreOriginal:true});
- if(st.title)extra.push({id:uid(),kind:'title',media:null,track:project.tracks[1]?.id||project.tracks[0].id,start,in:0,out:Math.min(2.4,cursor-start),speed:1,opacity:1,zoom:1,rotation:0,x:0,y:0,text:st.title,fontSize:68,fontFamily:'bebas',fontColor:'#ffffff',fontStroke:'#000000',effect:'original',fadeIn:.2,fadeOut:.3});
+ const lines=(opts.lines||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,40);
+ if(lines.length&&made.length){lines.forEach((ln,k)=>{const si=Math.min(made.length-1,Math.floor(k*made.length/lines.length)),ni=Math.min(made.length,Math.floor((k+1)*made.length/lines.length)),t0=made[si].start,t1=ni<made.length?made[ni].start:cursor;extra.push({id:uid(),kind:'title',media:null,track:project.tracks[1]?.id||project.tracks[0].id,start:t0,in:0,out:Math.max(.6,t1-t0-.05),speed:1,opacity:1,zoom:1,rotation:0,x:0,y:.22,text:ln,fontSize:60,fontFamily:'bebas',fontColor:'#ffffff',fontStroke:'#000000',effect:'original',fadeIn:.12,fadeOut:.12,titleAnimation:'none'})})}
+ if(st.title)extra.push({id:uid(),kind:'title',media:null,track:project.tracks[1]?.id||project.tracks[0].id,start,in:0,out:Math.min(2.4,cursor-start),speed:1,opacity:1,zoom:1,rotation:0,x:0,text:st.title,fontSize:68,fontFamily:'bebas',fontColor:'#ffffff',fontStroke:'#000000',y:-.2,effect:'original',fadeIn:.2,fadeOut:.3});
  mutate(()=>{if(replace)project.clips.length=0;project.clips.push(...made,...extra);selected=made[0]?.id||null});
  seek(start);
- const info={scenes:made.length,style:st.style,styleLabel:STYLE_LABEL[st.style],pace:st.pace,seconds:Math.round((cursor-start)*10)/10,beats:beats.length,song:!!analysis,model:model?.name||null,title:st.title||null};
+ const info={scenes:made.length,style:st.style,styleLabel:STYLE_LABEL[st.style],pace:st.pace,seconds:Math.round((cursor-start)*10)/10,beats:beats.length,song:!!analysis,model:model?.name||null,title:st.title||null,generated,lines:lines.length};
  status('✓ Video creato: '+info.scenes+' scene · stile '+info.styleLabel+(model?' ('+model.name+')':'')+(info.song?' · tagliato su '+info.beats+' battiti':'')+' · premi Play');
  return info;
 }
